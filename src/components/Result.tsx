@@ -1,31 +1,27 @@
+import { useState } from 'react'
 import { motion } from 'motion/react'
 import { ArrowRight, ArrowUpRight, FileDown, RotateCcw } from 'lucide-react'
-import { FR, OF, level, rota, rx, type Door } from '@/data/quiz'
+import { FR, OF, level, recommend, rx } from '@/data/quiz'
 import { NumberTicker } from '@/components/ui/number-ticker'
 import { AnimatedCircularProgressBar } from '@/components/ui/circular-progress'
 import { Highlighter } from '@/components/ui/highlighter'
 import { Magnetic } from '@/components/ui/magnetic'
 import { DOORS } from '@/components/doors'
+import { DoorArt } from '@/components/DoorArt'
+import { EASE } from '@/components/ui/kit'
+import { rxPdf } from '@/lib/pdf'
 
-const EASE = [0.16, 1, 0.3, 1] as const
 const up = (d = 0) => ({ initial: { opacity: 0, y: 14 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.7, ease: EASE, delay: d } })
 
-export function Result({ answers, onContinue, onReset }: { answers: number[][]; onContinue: () => void; onReset: () => void }) {
-  const R = rx(answers)
-  const picks = rota(answers)
-  const first = OF[picks[0]]
-  const doorSeen = new Set<Door>([first.door])
-  const more = picks.slice(1).filter(k => { const d = OF[k].door; if (doorSeen.has(d)) return false; doorSeen.add(d); return true }).slice(0, 2)
-  const D = DOORS[first.door]
-  const lvl = level(R.total)
-
+export function Result({ answers, onContinue, onReset, onGo }: { answers: number[][]; onContinue: () => void; onReset: () => void; onGo: (href: string) => void }) {
+  const R = rx(answers), rec = recommend(answers), first = OF[rec.offer], D = DOORS[rec.door], lvl = level(R.total), lowLv = level(R.s[R.low.k])
+  const [who, setWho] = useState(''), [pdf, setPdf] = useState<'' | 'busy' | 'ok' | 'err'>('')
+  const go = (href: string) => (e: React.MouseEvent) => { if (href.startsWith('#')) { e.preventDefault(); onGo(href) } }
   return (
-    <motion.div layoutId="raiox" className="relative w-full overflow-hidden rounded-[32px] border border-line bg-card"
-      style={{ boxShadow: '0 1px 2px rgba(21,18,43,.04), 0 24px 60px -36px rgba(21,18,43,.28)' }} transition={{ duration: 0.8, ease: EASE }}>
-      <div className="grid gap-0 lg:grid-cols-[1.18fr_.82fr]">
-        {/* leitura */}
+    <motion.div layoutId="raiox" className="relative w-full overflow-hidden rounded-[32px] border border-line bg-card" style={{ boxShadow: 'var(--shadow)' }} transition={{ duration: 0.8, ease: EASE }}>
+      <div className="grid lg:grid-cols-[1.18fr_.82fr]">
         <div className="p-6 md:p-10">
-          <motion.p {...up(0.25)} className="font-mono text-[12px] uppercase tracking-[0.14em] text-mut">Seu Raio-X · 4 frentes</motion.p>
+          <motion.p {...up(0.25)} className="eyebrow">Seu Raio-X · 4 frentes</motion.p>
           <motion.div {...up(0.32)} className="mt-5 flex flex-wrap items-end gap-x-5 gap-y-2">
             <span className="flex items-baseline leading-none">
               <NumberTicker value={R.total} delay={0.5} className="text-[88px] font-medium tracking-[-0.06em] text-ink md:text-[112px]" />
@@ -35,18 +31,17 @@ export function Result({ answers, onContinue, onReset }: { answers: number[][]; 
           </motion.div>
           <motion.h2 {...up(0.45)} className="mt-5 max-w-[22ch] text-[28px] font-medium leading-[1.12] tracking-[-0.03em] text-ink md:text-[34px]">
             O seu escritório trava em{' '}
-            <Highlighter action="underline" color={level(R.s[R.low.k]).c} strokeWidth={3} animationDuration={900} iterations={1} padding={1} delay={1700}>
-              <span className="serif text-[1.12em]" style={{ color: level(R.s[R.low.k]).c }}>{R.low.n.toLowerCase()}</span>
+            <Highlighter action="underline" color={lowLv.c} strokeWidth={3} animationDuration={900} iterations={1} padding={1} delay={1700}>
+              <span className="serif text-[1.12em]" style={{ color: lowLv.c }}>{R.low.n.toLowerCase()}</span>
             </Highlighter>.
           </motion.h2>
           <motion.p {...up(0.55)} className="mt-3 max-w-[48ch] text-[15.5px] leading-relaxed text-ink2">{R.low.read}</motion.p>
-
           <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
             {FR.map((f, j) => {
               const v = R.s[f.k], l = level(v), low = f.k === R.low.k
               return (
                 <motion.div key={f.k} {...up(0.6 + j * 0.08)} className="rounded-2xl border p-3 text-center"
-                  style={{ borderColor: low ? `color-mix(in srgb, ${l.c} 55%, transparent)` : 'var(--line)', background: low ? `color-mix(in srgb, ${l.c} 7%, transparent)` : 'transparent' }}>
+                  style={{ borderColor: low ? `color-mix(in srgb, ${l.c} 55%, transparent)` : 'var(--line)', background: low ? `color-mix(in srgb, ${l.c} 8%, transparent)` : 'transparent' }}>
                   <AnimatedCircularProgressBar value={v} delay={0.75 + j * 0.12} className="mx-auto size-[84px]" gaugePrimaryColor={l.c} gaugeSecondaryColor="var(--line)">
                     <NumberTicker value={v} delay={0.75 + j * 0.12} className="text-[22px] font-medium tracking-[-0.03em] text-ink" />
                   </AnimatedCircularProgressBar>
@@ -57,49 +52,47 @@ export function Result({ answers, onContinue, onReset }: { answers: number[][]; 
             })}
           </div>
           <motion.div {...up(1.05)} className="mt-4 flex flex-wrap gap-x-5 gap-y-1 font-mono text-[11.5px] text-mut">
-            <span><i className="mr-1.5 inline-block h-[3px] w-4 rounded-full align-middle" style={{ background: 'var(--lv-lo)' }} />0–39 atenção</span>
-            <span><i className="mr-1.5 inline-block h-[3px] w-4 rounded-full align-middle" style={{ background: 'var(--lv-mid)' }} />40–69 em construção</span>
-            <span><i className="mr-1.5 inline-block h-[3px] w-4 rounded-full align-middle" style={{ background: 'var(--lv-hi)' }} />70–100 em dia</span>
+            {[['--lv-lo', '0–39 atenção'], ['--lv-mid', '40–69 em construção'], ['--lv-hi', '70–100 em dia']].map(([c, t]) => <span key={c}><i className="mr-1.5 inline-block h-[3px] w-4 rounded-full align-middle" style={{ background: `var(${c})` }} />{t}</span>)}
           </motion.div>
         </div>
 
-        {/* por onde começar: a porta recomendada, já com a identidade dela */}
-        <motion.aside {...up(0.7)} className="flex flex-col gap-4 border-t border-line p-6 md:p-10 lg:border-l lg:border-t-0" style={{ background: 'color-mix(in srgb, var(--bg) 55%, var(--card))' }}>
-          <p className="font-mono text-[12px] uppercase tracking-[0.14em] text-mut">Por onde começar</p>
-          <a href={first.href} target={first.href.startsWith('http') ? '_blank' : undefined} rel="noopener"
-            className="group relative flex min-h-[250px] flex-col overflow-hidden rounded-3xl p-6 transition-transform duration-500 ease-out-expo hover:-translate-y-1"
-            style={{ background: D.bg, color: D.ink }}>
-            {D.art}
-            <span className="relative font-mono text-[11.5px] uppercase tracking-[0.14em] opacity-70">{D.label}</span>
-            <span className="relative mt-auto block text-[24px] font-medium leading-tight tracking-[-0.02em]" style={D.titleStyle}>{first.n}</span>
-            <span className="relative mt-2 block max-w-[34ch] text-[14px] leading-snug opacity-80">{first.d}</span>
-            <span className="relative mt-4 inline-flex w-fit items-center gap-2 rounded-full px-4 py-2.5 text-[14px] font-medium transition-[gap] duration-300 group-hover:gap-3" style={{ background: D.btn, color: D.btnInk }}>
+        <motion.aside {...up(0.7)} className="flex flex-col gap-4 border-t border-line p-6 md:p-10 lg:border-l lg:border-t-0" style={{ background: 'color-mix(in srgb, var(--bg) 50%, var(--card))' }}>
+          <p className="eyebrow">Por onde começar</p>
+          <a href={first.href} onClick={go(first.href)} target={first.href.startsWith('http') ? '_blank' : undefined} rel="noopener"
+            className="group relative flex min-h-[270px] flex-col overflow-hidden rounded-3xl p-6 text-white transition-transform duration-500 ease-out-expo hover:-translate-y-1" style={{ background: D.bg }}>
+            <DoorArt d={D} />
+            <span className="relative font-mono text-[11.5px] uppercase tracking-[0.14em] opacity-80">{D.label}</span>
+            <span className="relative mt-auto block text-[25px] font-medium leading-tight tracking-[-0.02em]" style={rec.door === 'ed' ? D.titleStyle : undefined}>{first.n}</span>
+            <span className="relative mt-2 block max-w-[34ch] text-[14px] leading-snug opacity-85">{first.d}</span>
+            <span className="relative mt-4 inline-flex w-fit items-center gap-2 rounded-full px-4 py-2.5 text-[14px] font-medium transition-[gap] duration-300 group-hover:gap-3" style={{ background: rec.door === 'bx' ? D.btn : '#FFFFFF', color: rec.door === 'bx' ? D.btnInk : '#15122B' }}>
               {first.cta}<ArrowUpRight className="size-4" />
             </span>
           </a>
-          {more.length > 0 && (
-            <div className="rounded-2xl border border-line bg-card">
-              <p className="px-4 pt-3 font-mono text-[11.5px] uppercase tracking-[0.14em] text-mut">Também faz sentido</p>
-              {more.map(k => (
-                <a key={k} href={OF[k].href} target={OF[k].href.startsWith('http') ? '_blank' : undefined} rel="noopener"
-                  className="group flex items-center justify-between gap-3 border-t border-line px-4 py-3 first-of-type:border-t-0 hover:bg-bg/60">
-                  <span><span className="block text-[14.5px] font-medium text-ink">{OF[k].n}</span><span className="text-[12.5px] text-ink2">{DOORS[OF[k].door].label}</span></span>
-                  <ArrowUpRight className="size-4 text-mut transition group-hover:text-ink" />
-                </a>
-              ))}
-            </div>
-          )}
-          <button type="button" className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-line2 text-[14px] font-medium text-ink transition hover:bg-card">
-            <FileDown className="size-4" />Receber o Raio-X em PDF
-          </button>
+          <div className="rounded-2xl border border-line bg-card">
+            <p className="px-4 pt-3 eyebrow !text-[11px]">Também faz sentido</p>
+            {rec.alts.map(k => (
+              <a key={k} href={OF[k].href} onClick={go(OF[k].href)} target={OF[k].href.startsWith('http') ? '_blank' : undefined} rel="noopener"
+                className="group flex items-center justify-between gap-3 border-t border-line px-4 py-3 first-of-type:border-t-0 hover:bg-bg/60">
+                <span><span className="block text-[14.5px] font-medium text-ink">{OF[k].n}</span><span className="text-[12.5px] text-ink2">{DOORS[OF[k].door].label}</span></span>
+                <ArrowUpRight className="size-4 text-mut transition group-hover:text-ink" />
+              </a>
+            ))}
+          </div>
+          <form className="flex gap-2" onSubmit={async e => { e.preventDefault(); setPdf('busy'); try { const r = await rxPdf(answers, who.trim()); setPdf(r === 'ok' ? 'ok' : 'err') } catch { setPdf('err') } }}>
+            <label className="sr-only" htmlFor="rxWho">Seu nome ou do escritório (aparece no PDF)</label>
+            <input id="rxWho" value={who} onChange={e => setWho(e.target.value)} placeholder="Seu nome (opcional)" autoComplete="name"
+              className="h-11 min-w-0 flex-1 rounded-full border border-line2 bg-card px-4 text-[14px] text-ink outline-none placeholder:text-mut focus:border-[var(--acc)]" />
+            <button type="submit" disabled={pdf === 'busy'} className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full border border-line2 px-4 text-[14px] font-medium text-ink transition hover:bg-card disabled:opacity-50">
+              <FileDown className="size-4" />{pdf === 'busy' ? 'Gerando…' : pdf === 'ok' ? 'Baixado' : 'PDF'}
+            </button>
+          </form>
+          {pdf === 'err' && <p className="text-[13px] text-[var(--lv-lo)]">Não foi possível gerar o PDF agora. Tente de novo.</p>}
         </motion.aside>
       </div>
-
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-6 py-4 md:px-10">
         <button type="button" onClick={onReset} className="inline-flex h-10 items-center gap-2 text-[14px] font-medium text-ink2 hover:text-ink"><RotateCcw className="size-4" />Refazer</button>
         <Magnetic intensity={0.25} range={120}>
-          <button type="button" onClick={onContinue}
-            className="group inline-flex h-12 items-center gap-3 rounded-full bg-ink pl-6 pr-2 text-[15px] font-medium text-bg transition active:scale-[.97]">
+          <button type="button" onClick={onContinue} className="btn-ink group inline-flex h-12 items-center gap-3 rounded-full pl-6 pr-2 text-[15px] font-medium transition active:scale-[.97]">
             Continuar para o site
             <span className="grid size-8 place-items-center rounded-full bg-bg text-ink transition-transform duration-500 ease-out-expo group-hover:translate-x-0.5"><ArrowRight className="size-4" /></span>
           </button>

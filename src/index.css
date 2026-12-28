@@ -12,40 +12,67 @@
   --font-mono: "Geist Mono Variable", ui-monospace, monospace;
   --font-serif: "Instrument Serif", Georgia, serif;
   --font-ellen: "Playfair Display", Georgia, serif;
-  --color-bg: var(--bg);
-  --color-bg2: var(--bg2);
-  --color-card: var(--card);
-  --color-ink: var(--ink);
-  --color-ink2: var(--ink2);
-  --color-mut: var(--mut);
-  --color-line: var(--line);
-  --color-acc: var(--acc);
-  --color-accs: var(--accs);
+  --color-bg: var(--bg); --color-bg2: var(--bg2); --color-card: var(--card); --color-ink: var(--ink); --color-ink2: var(--ink2);
+  --color-mut: var(--mut); --color-line: var(--line); --color-line2: var(--line2); --color-acc: var(--acc); --color-accs: var(--accs); --color-onacc: var(--on-acc);
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-marquee: marquee var(--duration) infinite linear;
+  @keyframes marquee { from { transform: translateX(0) } to { transform: translateX(calc(-100% - var(--gap))) } }
 }
 
-/* Claro: o lilás-azulado da barra do ecossistema. Escuro: azul-marinho com roxo. Sem brilho, sem sombra grande. */
+/* Claro: o lilás-azulado da barra do ecossistema (aprovado). */
 :root {
-  --bg: #ECEAF8; --bg2: #E3E0F5; --card: #FFFFFF; --ink: #15122B; --ink2: #4F4B6B; --mut: #8682A3;
+  --bg: #ECEAF8; --bg2: #E3E0F5; --card: #FFFFFF; --ink: #15122B; --ink2: #4F4B6B; --mut: #827E9E;
   --line: rgba(21, 18, 43, 0.10); --line2: rgba(21, 18, 43, 0.18);
-  --acc: #4A32C8; --accs: #E4DFFF; --on-acc: #FFFFFF;
-  --f-g: #5B3FD6; --f-o: #2E6BF0; --f-t: #0F9A86; --f-p: #E04F7A;
-  --lv-lo: #D9485F; --lv-mid: #D98A1F; --lv-hi: #12936B;
+  --acc: #4A32C8; --accs: #E4DFFF; --on-acc: #FFFFFF; --btn: #15122B; --btn-ink: #FFFFFF;
+  --lv-lo: #D9485F; --lv-mid: #C77D12; --lv-hi: #12936B;
+  --shadow: 0 1px 2px rgba(21,18,43,.04), 0 12px 32px -20px rgba(21,18,43,.18);
   color-scheme: light;
 }
+/* Escuro: neutro como o de um software sério. Roxo só no símbolo e em detalhe pequeno. Sem brilho. */
 [data-mode=dark] {
-  --bg: #0C0B19; --bg2: #121027; --card: #16142E; --ink: #F0EEFB; --ink2: #ADA8CC; --mut: #7A7599;
-  --line: rgba(240, 238, 251, 0.10); --line2: rgba(240, 238, 251, 0.18);
-  --acc: #9A86FF; --accs: rgba(154, 134, 255, 0.14); --on-acc: #0C0B19;
-  --f-g: #9A86FF; --f-o: #6E9BFF; --f-t: #3CCDB6; --f-p: #FF7FA3;
-  --lv-lo: #FF6B81; --lv-mid: #F2B04A; --lv-hi: #3CD39C;
+  --bg: #0B0B0E; --bg2: #111115; --card: #15151A; --ink: #EDEDF1; --ink2: #A3A3AE; --mut: #6E6E7A;
+  --line: rgba(255, 255, 255, 0.08); --line2: rgba(255, 255, 255, 0.15);
+  --acc: #B4A7FF; --accs: rgba(180, 167, 255, 0.10); --on-acc: #0B0B0E; --btn: #EDEDF1; --btn-ink: #0B0B0E;
+  --lv-lo: #FF6B7F; --lv-mid: #F0AD4E; --lv-hi: #3FD39A;
+  --shadow: 0 0 0 1px rgba(255,255,255,.06);
   color-scheme: dark;
 }
 
-html { background: var(--bg); color: var(--ink); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+html { background: var(--bg); color: var(--ink); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; scroll-padding-top: 88px; }
 body { font-family: var(--font-sans); font-feature-settings: "ss01", "cv11"; }
 ::selection { background: var(--acc); color: var(--on-acc); }
 .serif { font-family: var(--font-serif); font-style: italic; font-weight: 400; letter-spacing: -0.01em; }
 .tnum { font-variant-numeric: tabular-nums; }
+.eyebrow { font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; letter-spacing: .16em; color: var(--mut); }
+.btn-ink { background: var(--btn); color: var(--btn-ink); }
 :focus-visible { outline: 2px solid var(--acc); outline-offset: 3px; border-radius: 8px; }
+html.rx-done #raiox-layer { display: none; }
+html.lock { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
+
+/* Frente Educação: tom quente da marca Ellen Conrado, nos dois modos */
+.ed-scope { --e-bg: #F3E8DD; --e-ink: #2E1019; --e-ink2: #6B4A52; --e-line: rgba(46,16,25,.14); --e-acc: #8A4A5E; }
+[data-mode=dark] .ed-scope { --e-bg: #1A1013; --e-ink: #F4EAE2; --e-ink2: #C2AEB2; --e-line: rgba(244,234,226,.12); --e-acc: #E0A7B6; }
+
+/* Rodapé: SEVEN no desenho do logo, contorno que se desenha, preenchimento que sobe e um feixe fino */
+:root { --wm-a: #8B7BFF; --wm-b: #4A32C8; --wm-c: rgba(21,18,43,.75); }
+[data-mode=dark] { --wm-a: #D8D0FF; --wm-b: #9C8CFF; --wm-c: rgba(237,237,241,.35); }
+.wm2 { position: relative; user-select: none; width: 100%; margin: 28px 0 -5.2%; }
+.wm2 svg { display: block; width: 100%; height: auto; overflow: visible; }
+.wm2 .wl { transition: transform .6s cubic-bezier(.34,1.56,.64,1); transform-box: fill-box; transform-origin: 50% 100%; }
+.wm2.in .wl:hover { transform: translateY(-4px) scale(1.015); }
+.wm2 use { pointer-events: visiblePainted; }
+.wm2 .wst { fill: none; stroke: var(--acc); stroke-width: .6; stroke-linejoin: round; stroke-dasharray: 1000; stroke-dashoffset: 1000; transition: stroke-dashoffset 2.2s cubic-bezier(.16,1,.3,1); transition-delay: calc(var(--i) * 140ms); }
+.wm2.in .wst { stroke-dashoffset: 0; }
+.wm2 .wf { fill: url(#wmg); opacity: .9; }
+.wm2 .rise { transform: translateY(102px); transition: transform 1.8s cubic-bezier(.65,0,.25,1) 1.1s; }
+.wm2.in .rise { transform: none; }
+.wm2 .wbm { fill: none; stroke: url(#wmb); stroke-width: 1.1; stroke-linecap: round; stroke-dasharray: 70 930; opacity: 0; transition: opacity .8s 2.8s; animation: wbeam 5.5s linear infinite; animation-delay: calc(var(--i) * -1.1s); }
+.wm2.in .wbm { opacity: 1; }
+@keyframes wbeam { to { stroke-dashoffset: -1000; } }
+.ft2::before { content: ""; position: absolute; top: -1px; left: 0; height: 1px; width: 40%; background: linear-gradient(90deg, transparent, var(--acc), transparent); animation: topbeam 7s linear infinite; }
+@keyframes topbeam { from { transform: translateX(-100%) } to { transform: translateX(250%) } }
+@media (prefers-reduced-motion: reduce) { .wm2 .wbm, .ft2::before { animation: none; } .wm2 .wst, .wm2 .rise { transition: none; } }
+
+/* Troca de tema com a transição de visualização do navegador */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }

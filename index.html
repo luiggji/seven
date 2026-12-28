@@ -2,11 +2,26 @@
 <html lang="pt-BR">
   <head>
     <meta charset="UTF-8" />
-    <script>(function(){var m;try{m=localStorage.getItem("seven-mode")}catch(e){}if(m!=="dark"&&m!=="light")m=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.setAttribute("data-mode",m)})();</script>
-    <link rel="icon" type="image/png" href="assets/favicon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="claude:search" content="Protótipo da V3 do site da Seven: abre com o Raio-X do escritório em um cartão de etapas, resultado com anéis por frente e a porta indicada, cabeçalho Card Nav, hero editorial e quatro portas com identidade própria. Inclui a página de referências e plano para aprovação." />
-    <title>Seven V3 · protótipo e direção</title>
+    <script>(function(){var d=document.documentElement,m,s=null,h=location.hash;try{m=localStorage.getItem("seven-mode");s=localStorage.getItem("seven-raiox")}catch(e){}if(m!=="dark")m="light";d.setAttribute("data-mode",m);if(h!=="#raiox"&&((s&&s.length>4)||(h&&h!=="#")))d.classList.add("rx-done");else d.classList.add("lock")})();</script>
+    <title>Seven · Aceleradora de Negócios Jurídicos para advogados</title>
+    <meta name="description" content="Educação com Ellen Conrado, o software jurídico 7Box, Estagiários de IA e presença digital para escritórios de advocacia. Faça o Raio-X grátis do seu escritório e veja os preços na tela." />
+    <link rel="canonical" href="https://sevenjur.com/" />
+    <meta name="theme-color" content="#ECEAF8" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:site_name" content="Seven" />
+    <meta property="og:url" content="https://sevenjur.com/" />
+    <meta property="og:title" content="Seven · Aceleradora de Negócios Jurídicos" />
+    <meta property="og:description" content="Educação, o software jurídico 7Box, tecnologia e presença digital para advogados. Comece pelo Raio-X grátis: 7 perguntas, 1 minuto." />
+    <meta property="og:image" content="https://sevenjur.com/assets/og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/png" href="assets/favicon.png" />
+    <link rel="preload" as="image" href="assets/img/ed-laptop.webp" imagesrcset="assets/img/ed-laptop-m.webp 1000w, assets/img/ed-laptop.webp 2000w" imagesizes="(min-width: 1024px) 54vw, 100vw" fetchpriority="high" />
+    <meta name="claude:search" content="V4 do site da Seven, completo: Raio-X do escritório como primeira tela, resultado com PDF e recomendação equilibrada, hero com foto real, quatro portas com imagens, Educação, 7Box, Tecnologia com Estagiário de IA e GitHub real do Luiggi, Presença digital, preços com pedido e checkout em teste, fundadores, perguntas, contato e rodapé com o SEVEN animado. Com SEO, dados estruturados e HTML pré-renderizado." />
+    <noscript><style>#raiox-layer{display:none!important}html.lock{overflow:auto!important}</style></noscript>
   </head>
   <body>
     <div id="root"></div>

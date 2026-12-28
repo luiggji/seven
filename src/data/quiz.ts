@@ -81,11 +81,11 @@ export function rx(a: number[][]) {
 export const level = (v: number) => (v < 40 ? { t: 'Atenção', c: 'var(--lv-lo)' } : v < 70 ? { t: 'Em construção', c: 'var(--lv-mid)' } : { t: 'Em dia', c: 'var(--lv-hi)' });
 
 export const OF: Record<string, { n: string; door: Door; d: string; cta: string; href: string }> = {
-  ment: { n: 'Mentoria Virada Estratégica', door: 'ed', d: 'Turma pequena e encontros ao vivo com a Ellen para destravar contatos, consulta e proposta.', cta: 'Conhecer a mentoria', href: 'https://ellenconrado.com' },
-  caixa: { n: 'Caixa Forte', door: 'ed', d: 'Comunidade de gestão com um tema por mês: financeiro, IA, processos, atendimento e honorários.', cta: 'Conhecer a Caixa Forte', href: 'https://ellenconrado.com' },
-  cursos: { n: 'Cursos rápidos', door: 'ed', d: 'Aulas curtas, com prévia gratuita, para aprender gestão no seu ritmo.', cta: 'Ver os cursos', href: 'https://ellenconrado.com' },
-  gratis: { n: 'Diagnóstico gratuito com a Ellen', door: 'ed', d: 'Aponta o maior gargalo do escritório e mostra onde o cliente se perde.', cta: 'Fazer o diagnóstico', href: 'https://ellenconrado.com' },
-  box: { n: '7Box', door: 'bx', d: 'Processos, prazos, clientes e financeiro num só painel, para ver onde o escritório ganha e onde perde.', cta: 'Testar o 7Box', href: 'https://www.7bx.com.br' },
+  ment: { n: 'Mentoria Virada Estratégica', door: 'ed', d: 'Turma pequena e encontros ao vivo com a Ellen para destravar contatos, consulta e proposta.', cta: 'Conhecer a mentoria', href: 'https://ellenconrado.com/mentoria/' },
+  caixa: { n: 'Caixa Forte', door: 'ed', d: 'Comunidade de gestão com um tema por mês: financeiro, IA, processos, atendimento e honorários.', cta: 'Conhecer a Caixa Forte', href: 'https://ellenconrado.com/caixa-forte/' },
+  cursos: { n: 'Cursos rápidos', door: 'ed', d: 'Aulas curtas, com prévia gratuita, para aprender gestão no seu ritmo.', cta: 'Ver os cursos', href: 'https://ellenconrado.com/#vitrine' },
+  gratis: { n: 'Diagnóstico gratuito com a Ellen', door: 'ed', d: 'Aponta o maior gargalo do escritório e mostra onde o cliente se perde.', cta: 'Fazer o diagnóstico gratuito', href: 'https://ellenconrado.com/diagnostico/' },
+  box: { n: '7Box', door: 'bx', d: 'Processos, prazos, clientes e financeiro num só painel, para ver onde o escritório ganha e onde perde.', cta: 'Conhecer o 7Box', href: '#setebox' },
   ia: { n: 'Estagiários de IA', door: 'tc', d: 'Minutas no padrão do seu escritório, a partir dos seus modelos, sempre com a sua revisão.', cta: 'Ver os estagiários de IA', href: '#tecnologia' },
   auto: { n: 'Agendamento e automações', door: 'tc', d: 'Consultas marcadas com confirmação e tarefas repetitivas acontecendo sozinhas.', cta: 'Ver automações', href: '#tecnologia' },
   app: { n: 'Aplicativo sob medida', door: 'tc', d: 'Uma ferramenta própria para o processo que os sistemas prontos não cobrem.', cta: 'Falar com o Luiggi', href: '#tecnologia' },
@@ -96,6 +96,24 @@ export const OF: Record<string, { n: string; door: Door; d: string; cta: string;
   trafego: { n: 'Posicionamento e tráfego pago', door: 'pr', d: 'Campanhas com plano e medição por conversas.', cta: 'Ver presença digital', href: '#presenca' },
   ident: { n: 'Identidade visual', door: 'pr', d: 'Logo, cores e materiais coerentes no Google, no site e nas redes.', cta: 'Ver presença digital', href: '#presenca' },
 };
+
+const DMAX: Record<Door, number> = { ed: 22, bx: 19, tc: 35, pr: 27 }
+const DEF: Record<Door, string> = { ed: 'ment', bx: 'box', tc: 'ia', pr: 'combo' }
+// Recomendação equilibrada: soma da intenção por porta (normalizada pelo máximo de cada porta) + bônus para a frente que mais trava.
+// Simulado nas 492 mil combinações: Educação 33%, 7Box 24%, Tecnologia 21%, Presença 22%; 87% coerente com "onde trava".
+export function recommend(a: number[][]) {
+  const raw: Record<string, number> = {}
+  QS.forEach((q, qi) => (a[qi] || []).forEach(oi => Object.entries(q.o[oi].w).forEach(([k, w]) => (raw[k] = (raw[k] || 0) + w))))
+  const d: Record<Door, number> = { ed: 0, bx: 0, tc: 0, pr: 0 }
+  Object.entries(raw).forEach(([k, v]) => { if (v > 0 && OF[k]) d[OF[k].door] += v })
+  const s = { ...raw }
+  if ((s.google || 0) >= 3 && (s.landing || 0) >= 3) { s.combo = Math.max(s.google, s.landing) + 2; s.google = 0; s.landing = 0 }
+  const low = rx(a).low.door
+  const score = (x: Door) => d[x] / DMAX[x] + (x === low ? 0.35 : 0)
+  const doors = (['ed', 'bx', 'tc', 'pr'] as Door[]).sort((x, y) => score(y) - score(x))
+  const offerFor = (x: Door) => Object.keys(s).filter(k => OF[k] && OF[k].door === x && s[k] > 0).sort((p, q) => s[q] - s[p])[0] || DEF[x]
+  return { door: doors[0], offer: offerFor(doors[0]), alts: doors.slice(1, 3).map(offerFor), doors }
+}
 
 export function rota(a: number[][]) {
   const s: Record<string, number> = {};
