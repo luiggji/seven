@@ -1,9 +1,10 @@
 import { useRef, useState } from 'react'
 import { AnimatePresence, LayoutGroup, motion, useMotionValueEvent, useScroll } from 'motion/react'
-import { ArrowDown, ArrowRight, ArrowUpRight, Bell, CalendarDays, Check, FileSpreadsheet, FileText, Mail, MessageCircle, MousePointerClick, Plus, Smartphone, Stamp, UserRound, Workflow } from 'lucide-react'
+import { ArrowDown, ArrowRight, ArrowUpRight, Bell, CalendarDays, Check, FileSpreadsheet, FileText, Globe, Mail, MessageCircle, MousePointerClick, Plus, Smartphone, Stamp, UserRound, Workflow } from 'lucide-react'
 import { EASE, Section, SH, reveal } from '@/components/ui/kit'
 import { Spot, Words } from '@/components/ui/fx'
 import { AnimatedBeam } from '@/components/ui/beams'
+import { AnimatedList, Iphone } from '@/components/ui/magic'
 import { ChipTeardown } from '@/components/ChipTeardown'
 import { Logo } from '@/components/Logo'
 import { Faq } from '@/components/Faq'
@@ -20,7 +21,7 @@ function Hero() {
       <span aria-hidden="true" className="absolute inset-0 -z-10 opacity-40" style={{ backgroundImage: 'radial-gradient(rgba(255,255,255,.08) 1px, transparent 1px)', backgroundSize: '22px 22px', maskImage: 'radial-gradient(ellipse 70% 60% at 65% 50%, #000, transparent)' }} />
       <div className="mx-auto grid max-w-[1400px] gap-2 px-5 pb-14 pt-4 md:px-10 lg:min-h-[calc(100svh-72px)] lg:grid-cols-[.92fr_1.08fr] lg:items-center lg:pb-8">
         <div className="order-2 lg:order-1">
-          <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.8 }} className="font-mono text-[11.5px] uppercase tracking-[0.2em] text-white/45">Tecnologia · Estagiário de IA</motion.p>
+          <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.8 }} className="tag text-white/45">Tecnologia · Estagiário de IA</motion.p>
           <h1 id="h-tc" className="mt-6 text-[clamp(44px,5.2vw,86px)] font-medium leading-[0.98] tracking-[-0.055em]">
             <Words text="Um estagiário que escreve" className="block" delay={0.1} />
             <motion.span className="serif block text-[#B9A3FF]" initial={{ opacity: 0, y: 20, filter: 'blur(8px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} transition={{ duration: 0.9, ease: EASE, delay: 0.45 }}>no seu padrão.</motion.span>
@@ -81,7 +82,7 @@ function Semana() {
             <div className="grid gap-2.5">
               {rows.map((d, i) => (
                 <div key={DIAS[i]} className="grid grid-cols-[38px_1fr] items-center gap-3">
-                  <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-mut">{DIAS[i]}</span>
+                  <span className="tag text-mut">{DIAS[i]}</span>
                   <div className="flex h-11 gap-1.5 overflow-hidden">
                     {d.map(b => (
                       <motion.span layout key={b.k} transition={{ type: 'spring', stiffness: 260, damping: 30 }} className={`flex min-w-0 items-center overflow-hidden whitespace-nowrap rounded-xl px-3 text-[12.5px] font-medium ${COR[b.c]}`} style={{ flexGrow: b.w, flexBasis: 0 }}>
@@ -109,9 +110,9 @@ const CORPO: [string, string][] = [
 ]
 const TOTAL = CORPO.reduce((a, [, t]) => a + t.length, 0)
 const FONTES: { I: typeof FileText; t: string; d: string }[] = [
-  { I: FileText, t: 'Sua peça-modelo', d: 'alimentos-modelo.docx' },
-  { I: Stamp, t: 'Seu papel timbrado', d: 'timbrado.pdf' },
-  { I: UserRound, t: 'Dados do caso', d: 'sem dados sensíveis' },
+  { I: FileText, t: 'Sua peça-modelo', d: 'a petição que você já usa' },
+  { I: Stamp, t: 'Seu papel timbrado', d: 'logo, endereço e OAB' },
+  { I: UserRound, t: 'Dados do caso', d: 'só o necessário para a peça' },
 ]
 function Papel({ p }: { p: number }) {
   let left = Math.floor(Math.max(0, Math.min(1, (p - 0.35) / 0.5)) * TOTAL)
@@ -142,36 +143,50 @@ function Papel({ p }: { p: number }) {
     </div>
   )
 }
+function Node({ I, on, r, size = 'md' }: { I: typeof FileText; on: boolean; r?: React.Ref<HTMLSpanElement>; size?: 'md' | 'lg' }) {
+  return (
+    <span ref={r} className={`relative z-10 grid shrink-0 place-items-center rounded-full border transition-all duration-500 ${size === 'lg' ? 'size-14' : 'size-12'} ${on ? 'border-acc/60 bg-card text-acc shadow-[0_0_0_6px_color-mix(in_srgb,var(--acc)_12%,transparent)]' : 'border-line bg-card text-mut shadow-[0_0_0_6px_color-mix(in_srgb,var(--ink)_4%,transparent)]'}`}>
+      <I className="size-[19px]" />
+    </span>
+  )
+}
 function ModeloMinuta() {
   const ref = useRef<HTMLDivElement>(null), box = useRef<HTMLDivElement>(null), hub = useRef<HTMLDivElement>(null), paper = useRef<HTMLDivElement>(null)
-  const src = [useRef<HTMLDivElement>(null), useRef<HTMLDivElement>(null), useRef<HTMLDivElement>(null)]
+  const src = [useRef<HTMLSpanElement>(null), useRef<HTMLSpanElement>(null), useRef<HTMLSpanElement>(null)]
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start 75%', 'end 85%'] })
   const [p, setP] = useState(0)
   useMotionValueEvent(scrollYProgress, 'change', v => setP(Math.round(v * 300) / 300))
+  const on = (j: number) => p > 0.04 + j * 0.07
   return (
     <section id="como" aria-labelledby="h-como" ref={ref} className="relative lg:h-[230vh]">
       <div className="mx-auto max-w-[1240px] px-5 py-24 md:px-10 lg:sticky lg:top-0 lg:flex lg:h-[100svh] lg:flex-col lg:justify-center lg:pb-6 lg:pt-[84px]">
-        <div ref={box} className="relative grid items-center gap-8 lg:grid-cols-[1fr_auto_minmax(0,400px)] lg:gap-12">
+        <div ref={box} className="relative grid items-center gap-10 lg:grid-cols-[1fr_minmax(0,390px)] lg:gap-20">
           <div>
             <SH className="md:grid-cols-1" k="Como funciona" title={<>As suas fontes entram. <span className="serif text-acc">A sua peça sai.</span></>} lead="Role a página: o estagiário junta o seu modelo, o seu papel timbrado e os dados do caso numa minuta pronta para você revisar e assinar." />
-            <div className="mt-8 grid gap-2.5 lg:max-w-[400px]">
-              {FONTES.map(({ I, t, d }, j) => (
-                <div key={t} ref={src[j]} className={`relative z-10 flex items-center gap-3 rounded-2xl border bg-card p-3 transition-all duration-500 ${p > 0.05 + j * 0.08 ? 'border-line2 opacity-100' : 'border-line opacity-40'}`}>
-                  <span className="grid size-10 place-items-center rounded-xl bg-accs text-acc"><I className="size-[18px]" /></span>
-                  <span className="min-w-0"><span className="block text-[15px] font-medium text-ink">{t}</span><span className="block truncate font-mono text-[11.5px] text-mut">{d}</span></span>
-                  {p > 0.3 + j * 0.03 && <Check className="ml-auto size-4 text-acc" />}
-                </div>
-              ))}
+            {/* o diagrama: três fontes, o estagiário no meio */}
+            <div className="mt-10 flex items-center gap-10 md:gap-16">
+              <div className="grid gap-5">
+                {FONTES.map(({ I, t, d }, j) => (
+                  <div key={t} className={`flex items-center justify-end gap-4 text-right transition-opacity duration-500 ${on(j) ? 'opacity-100' : 'opacity-45'}`}>
+                    <span className="min-w-0"><span className="block text-[15px] font-medium leading-tight text-ink">{t}</span><span className="block text-[13px] text-mut">{d}</span></span>
+                    <Node I={I} on={on(j)} r={src[j]} />
+                  </div>
+                ))}
+              </div>
+              <div ref={hub} className="relative z-10 ml-auto grid size-[88px] shrink-0 place-items-center rounded-full border border-acc/40 bg-[#15122B] shadow-[0_0_0_10px_color-mix(in_srgb,var(--acc)_10%,transparent),0_0_60px_rgba(124,92,255,.45)] lg:mr-[-44px]">
+                <img src="assets/seven-symbol.png" alt="" className="w-[46%]" />
+                <motion.span aria-hidden="true" className="absolute inset-[-10px] rounded-full border border-acc/30" animate={p > 0.2 && p < 0.9 ? { scale: [1, 1.18], opacity: [0.8, 0] } : { opacity: 0 }} transition={{ duration: 1.6, repeat: Infinity }} />
+                <span className="tag absolute -bottom-8 whitespace-nowrap text-mut">Estagiário de IA</span>
+              </div>
             </div>
           </div>
-          <div ref={hub} className="relative z-10 mx-auto grid size-20 place-items-center rounded-[24px] border border-line2 bg-[#15122B] shadow-[0_0_50px_rgba(124,92,255,.4)]">
-            <img src="assets/seven-symbol.png" alt="" className="w-[50%]" />
-            <span className="absolute -bottom-7 whitespace-nowrap font-mono text-[10.5px] uppercase tracking-[0.14em] text-mut">Estagiário</span>
-          </div>
           <div ref={paper} className="relative z-10"><Papel p={p} /></div>
-          <div className="hidden lg:block">{src.map((r, j) => <AnimatedBeam key={j} container={box} from={r} to={hub} curvature={(j - 1) * -30} duration={3} delay={j * 0.3} active={p > 0.05} />)}<AnimatedBeam container={box} from={hub} to={paper} duration={2.6} delay={0.6} c1="#B9A3FF" c2="#F9DB5B" active={p > 0.25} /></div>
+          <div className="hidden lg:block">
+            {src.map((r, j) => <AnimatedBeam key={j} container={box} from={r} to={hub} fromSide="right" toSide="left" duration={2.2} delay={j * 0.35} active={on(j)} hot={on(j)} />)}
+            <AnimatedBeam container={box} from={hub} to={paper} fromSide="right" toSide="left" duration={2.2} delay={0.4} c1="#B9A3FF" c2="#E6DCFF" width={2} active={p > 0.25} hot={p > 0.25} />
+          </div>
         </div>
-        <p className="mt-6 text-center text-[12.5px] text-mut lg:text-left">Exemplo com nomes fictícios. O papel timbrado da imagem é o da Seven, só para ilustrar: o seu leva o logo do seu escritório.</p>
+        <p className="mt-8 text-center text-[12.5px] text-mut lg:text-left">Exemplo com nomes fictícios. O papel timbrado da imagem é o da Seven, só para ilustrar: o seu leva o logo do seu escritório.</p>
       </div>
     </section>
   )
@@ -206,16 +221,16 @@ function Montar() {
               const on = areas.includes(a)
               return (
                 <motion.button key={a} ref={el => { refs.current[i].current = el }} type="button" onClick={() => tog(a)} aria-pressed={on} whileHover={{ scale: 1.06 }} whileTap={{ scale: 0.94 }}
-                  className={`absolute z-10 flex -translate-x-1/2 -translate-y-1/2 items-center gap-2 rounded-full border px-3.5 py-2 text-[13px] font-medium backdrop-blur transition-colors duration-300 ${on ? 'border-[#B9A3FF]/70 bg-[#7C5CFF]/25 text-white shadow-[0_0_24px_rgba(124,92,255,.45)]' : 'border-white/12 bg-white/[.04] text-white/55 hover:text-white'}`}
+                  className={`absolute z-10 flex -translate-x-1/2 -translate-y-1/2 items-center gap-2 rounded-full border py-1.5 pl-1.5 pr-3.5 text-[13px] font-medium transition-colors duration-300 ${on ? 'border-[#B9A3FF]/60 bg-[#1A1440] text-white shadow-[0_0_28px_rgba(124,92,255,.45)]' : 'border-white/10 bg-[#0E0C1C] text-white/50 hover:border-white/25 hover:text-white'}`}
                   style={{ left: `${50 + 40 * Math.cos(ang)}%`, top: `${50 + 40 * Math.sin(ang)}%` }}>
-                  <span className={`size-2 rounded-full transition-colors ${on ? 'bg-[#E5DCFF]' : 'bg-white/25'}`} />{a}
+                  <span className={`grid size-6 place-items-center rounded-full transition-colors ${on ? 'bg-[#7C5CFF] text-white' : 'bg-white/[.06] text-white/40'}`}>{on ? <Check className="size-3.5" /> : <Plus className="size-3.5" />}</span>{a}
                 </motion.button>
               )
             })}
-            <motion.div ref={hub} key={n} initial={{ scale: 0.92 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 380, damping: 14 }} className="absolute left-1/2 top-1/2 z-10 grid size-[22%] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-[#B9A3FF]/50 text-center" style={{ background: 'radial-gradient(circle at 35% 30%, #6B4DF0, #2A1F5C 70%)', boxShadow: `0 0 ${30 + areas.length * 8}px rgba(124,92,255,${0.3 + areas.length * 0.05})` }}>
+            <motion.div ref={hub} key={n} initial={{ scale: 0.92 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 380, damping: 14 }} className="absolute left-1/2 top-1/2 z-10 grid size-[20%] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-[#B9A3FF]/50 text-center" style={{ background: 'radial-gradient(circle at 35% 30%, #6B4DF0, #1E1650 72%)', boxShadow: `0 0 0 10px rgba(124,92,255,.10), 0 0 0 22px rgba(124,92,255,.05), 0 0 ${40 + areas.length * 8}px rgba(124,92,255,${0.3 + areas.length * 0.05})` }}>
               <span><img src="assets/seven-symbol.png" alt="" className="mx-auto w-[38%]" /><span className="mt-1.5 block text-[12.5px] text-white/80">{areas.length} {areas.length === 1 ? 'área' : 'áreas'}</span></span>
             </motion.div>
-            {AREAS.map((a, i) => areas.includes(a) && <AnimatedBeam key={a} container={box} from={refs.current[i]} to={hub} curvature={i % 2 ? 24 : -24} duration={2.4 + (i % 3) * 0.4} delay={i * 0.12} />)}
+            {AREAS.map((a, i) => <AnimatedBeam key={a} container={box} from={refs.current[i]} to={hub} fromSide="center" toSide="center" duration={2.2 + (i % 3) * 0.35} delay={i * 0.15} active={areas.includes(a)} hot={areas.includes(a)} dots={false} c1="#7C5CFF" c2="#E6DCFF" />)}
           </div>
           <div className="relative grid grid-cols-2 gap-2 p-5 md:hidden">
             {AREAS.map(a => { const on = areas.includes(a); return <button key={a} type="button" onClick={() => tog(a)} aria-pressed={on} className={`flex h-11 items-center gap-2 rounded-full border px-3 text-left text-[13px] font-medium ${on ? 'border-[#7C5CFF] bg-[#7C5CFF]/20 text-white' : 'border-white/10 text-white/60'}`}><span className={`size-2 shrink-0 rounded-full ${on ? 'bg-[#E5DCFF]' : 'bg-white/25'}`} /><span className="truncate">{a}</span></button> })}
@@ -235,55 +250,86 @@ function Montar() {
   )
 }
 
-/* ───────── Sob medida: automações e aplicativos, desenhados de um jeito mais lúdico ───────── */
-function Fluxo() {
-  const box = useRef<HTMLDivElement>(null), a = useRef<HTMLDivElement>(null), hub = useRef<HTMLDivElement>(null)
-  const outs = [useRef<HTMLDivElement>(null), useRef<HTMLDivElement>(null), useRef<HTMLDivElement>(null)]
-  const tile = (I: typeof Mail, bg: string, fg: string, t: string, r?: React.RefObject<HTMLDivElement | null>) => (
-    <div ref={r} className="relative z-10 flex flex-col items-center gap-1.5">
-      <span className="grid size-12 place-items-center rounded-2xl shadow-lg" style={{ background: bg, color: fg }}><I className="size-5" /></span>
-      <span className="text-[11px] text-white/60">{t}</span>
-    </div>
-  )
+/* ───────── Sob medida: a automação acontecendo e um aplicativo de verdade na tela ───────── */
+const EVENTOS: { I: typeof Mail; c: string; t: string; d: string; q: string }[] = [
+  { I: MessageCircle, c: '#34C77B', t: 'Mensagem no WhatsApp', d: 'Maria quer saber sobre pensão', q: 'agora' },
+  { I: FileSpreadsheet, c: '#7C5CFF', t: 'Contato salvo na planilha', d: 'Área: Família · origem: Google', q: 'agora' },
+  { I: CalendarDays, c: '#F2B705', t: 'Consulta marcada na agenda', d: 'Quinta, 14h · confirmação enviada', q: '1 min' },
+  { I: Stamp, c: '#E05D8C', t: 'Contrato enviado para assinatura', d: 'Honorários · assinatura digital', q: '2 min' },
+  { I: Bell, c: '#4C9BFF', t: 'Lembrete para a cliente', d: 'Documentos para levar na consulta', q: '3 min' },
+]
+function Toast({ I, c, t, d, q }: (typeof EVENTOS)[number]) {
   return (
-    <div ref={box} className="relative flex h-[210px] items-center justify-between px-4">
-      {tile(MessageCircle, '#DDF5E7', '#11643B', 'Mensagem', a)}
-      <div ref={hub} className="relative z-10 grid size-14 place-items-center rounded-2xl border border-white/15 bg-[#15122B] shadow-[0_0_30px_rgba(124,92,255,.5)]"><img src="assets/seven-symbol.png" alt="" className="w-[55%]" /></div>
-      <div className="grid gap-3">
-        {tile(FileSpreadsheet, '#E4DFFF', '#3B2B92', 'Planilha', outs[0])}
-        {tile(CalendarDays, '#FFF1C7', '#7A5600', 'Agenda', outs[1])}
-        {tile(Mail, '#FFE0E6', '#9A2C46', 'E-mail', outs[2])}
-      </div>
-      <AnimatedBeam container={box} from={a} to={hub} duration={2.4} />
-      {outs.map((o, j) => <AnimatedBeam key={j} container={box} from={hub} to={o} curvature={(j - 1) * -26} duration={2.4} delay={0.5 + j * 0.2} c1="#B9A3FF" c2="#F9DB5B" />)}
-      <motion.span className="absolute left-4 top-3 rounded-full bg-white px-3 py-1.5 text-[11px] font-medium text-[#15122B] shadow-lg" animate={{ y: [6, 0, 0, -6], opacity: [0, 1, 1, 0] }} transition={{ duration: 3.4, repeat: Infinity, times: [0, 0.15, 0.8, 1] }}>Novo contato: Maria · Família</motion.span>
+    <div className="flex items-center gap-3 rounded-2xl border border-white/[.08] bg-[#14112A]/95 p-3 shadow-[0_10px_30px_-12px_rgba(0,0,0,.6)] backdrop-blur">
+      <span className="grid size-9 shrink-0 place-items-center rounded-xl" style={{ background: `${c}26`, color: c }}><I className="size-[17px]" /></span>
+      <span className="min-w-0 flex-1"><span className="flex items-center gap-2 text-[13px] font-medium text-white">{t}<span className="text-[11px] font-normal text-white/35">{q}</span></span><span className="block truncate text-[12px] text-white/55">{d}</span></span>
     </div>
   )
 }
-function AppMock() {
-  const items = [['#F9DB5B', 'Contestação', 'qui'], ['#B9A3FF', 'Audiência', 'sex'], ['#7DD3A8', 'Recurso', 'seg']]
+function Fluxo() {
+  const box = useRef<HTMLDivElement>(null), hub = useRef<HTMLDivElement>(null)
+  const ins = [useRef<HTMLSpanElement>(null), useRef<HTMLSpanElement>(null), useRef<HTMLSpanElement>(null)]
+  const outs = [useRef<HTMLSpanElement>(null), useRef<HTMLSpanElement>(null), useRef<HTMLSpanElement>(null)]
+  const node = (I: typeof Mail, c: string, t: string, r: React.Ref<HTMLSpanElement>) => (
+    <span className="flex flex-col items-center gap-1">
+      <span ref={r} className="relative z-10 grid size-10 place-items-center rounded-full border border-white/12 bg-[#120F24] shadow-[0_0_0_5px_rgba(255,255,255,.03)]" style={{ color: c }}><I className="size-[18px]" /></span>
+      <span className="text-[11px] text-white/50">{t}</span>
+    </span>
+  )
   return (
-    <div className="relative flex h-[210px] items-center justify-center">
-      <motion.div animate={{ y: [0, -6, 0] }} transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }} className="relative h-[200px] w-[128px] rounded-[24px] border-[4px] border-[#2A2340] bg-[#0E0C1A] p-2.5 shadow-2xl">
-        <span className="mx-auto block h-1 w-8 rounded-full bg-white/15" />
-        <p className="mt-2.5 text-[9px] font-medium text-white">Prazos da semana</p>
-        <div className="mt-2 grid gap-1.5">{items.map(([c, t, d], j) => (
-          <span key={t} className="flex items-center gap-1.5 rounded-lg bg-white/[.06] px-2 py-1.5">
-            <motion.span className="grid size-3 place-items-center rounded-full border" style={{ borderColor: c }} animate={{ backgroundColor: ['rgba(0,0,0,0)', c, c, 'rgba(0,0,0,0)'] }} transition={{ duration: 4.5, repeat: Infinity, delay: j * 1.1, times: [0, 0.2, 0.85, 1] }} />
-            <span className="flex-1 text-[8.5px] text-white/80">{t}</span><span className="text-[7.5px] text-white/40">{d}</span>
-          </span>
-        ))}</div>
-        <span className="absolute bottom-3 right-3 grid size-7 place-items-center rounded-full bg-[#7C5CFF] text-white shadow-lg"><Plus className="size-3.5" /></span>
-      </motion.div>
-      <motion.div className="absolute right-[6%] top-5 flex items-center gap-2 rounded-2xl border border-white/10 bg-[#17132B]/95 px-3 py-2 text-[10.5px] text-white shadow-xl" animate={{ x: [24, 0, 0, 24], opacity: [0, 1, 1, 0] }} transition={{ duration: 4.2, repeat: Infinity, times: [0, 0.15, 0.8, 1] }}>
-        <Bell className="size-3.5 text-[#F9DB5B]" />Prazo amanhã: Contestação
+    <div className="relative">
+      <div ref={box} className="relative flex items-center justify-between px-2 py-2">
+        <div className="grid gap-3">{node(MessageCircle, '#34C77B', 'WhatsApp', ins[0])}{node(Globe, '#9C8CFF', 'Site', ins[1])}{node(Mail, '#4C9BFF', 'E-mail', ins[2])}</div>
+        <div ref={hub} className="relative z-10 grid size-16 place-items-center rounded-full border border-[#B9A3FF]/50 bg-[#1A1440] shadow-[0_0_0_8px_rgba(124,92,255,.10),0_0_40px_rgba(124,92,255,.5)]"><img src="assets/seven-symbol.png" alt="" className="w-[46%]" /></div>
+        <div className="grid gap-3">{node(FileSpreadsheet, '#B9A3FF', 'Planilha', outs[0])}{node(CalendarDays, '#F2B705', 'Agenda', outs[1])}{node(Stamp, '#E05D8C', 'Contrato', outs[2])}</div>
+        {ins.map((r, j) => <AnimatedBeam key={'i' + j} container={box} from={r} to={hub} fromSide="right" toSide="left" duration={2.4} delay={j * 0.5} dots={false} c1="#34C77B" c2="#B9A3FF" />)}
+        {outs.map((r, j) => <AnimatedBeam key={'o' + j} container={box} from={hub} to={r} fromSide="right" toSide="left" duration={2.4} delay={0.9 + j * 0.5} dots={false} c1="#B9A3FF" c2="#F2B705" />)}
+      </div>
+      <div className="relative mt-2 h-[128px] overflow-hidden" style={{ maskImage: 'linear-gradient(180deg, #000 50%, transparent)' }}>
+        <AnimatedList delay={1500}>{EVENTOS.map(e => <Toast key={e.t} {...e} />)}</AnimatedList>
+      </div>
+    </div>
+  )
+}
+const AGENDA: { c: string; t: string; d: string; I: typeof Mail }[] = [
+  { I: Bell, c: '#F2B705', t: 'Prazo amanhã', d: 'Contestação · Vara de Família' },
+  { I: FileText, c: '#B9A3FF', t: 'Peça pronta para revisar', d: 'Ação de alimentos · minuta' },
+  { I: UserRound, c: '#34C77B', t: 'Cliente enviou documentos', d: 'RG e comprovante de renda' },
+  { I: CalendarDays, c: '#4C9BFF', t: 'Audiência sexta, 9h', d: 'Lembrete enviado à cliente' },
+]
+function AppMock() {
+  return (
+    <div className="relative h-[322px] overflow-hidden" style={{ maskImage: 'linear-gradient(180deg, #000 72%, transparent)' }}>
+      <motion.div initial={{ y: 40 }} whileInView={{ y: 0 }} viewport={{ once: true }} transition={{ duration: 1.2, ease: EASE }} className="mx-auto w-[236px]">
+        <Iphone>
+          <div className="flex size-full flex-col bg-[linear-gradient(180deg,#191433,#0D0B1A)] px-3.5 pt-11 text-white">
+            <div className="flex items-center justify-between">
+              <span><span className="block text-[10px] text-white/45">Segunda, 21</span><span className="block text-[15px] font-medium tracking-[-0.01em]">Seu escritório</span></span>
+              <span className="grid size-7 place-items-center rounded-full bg-[#7C5CFF] text-[10px] font-medium">EC</span>
+            </div>
+            <div className="mt-3 grid grid-cols-3 gap-1.5">
+              {[['3', 'prazos'], ['2', 'peças'], ['5', 'clientes']].map(([n, t]) => <span key={t} className="rounded-xl bg-white/[.06] px-2 py-1.5"><span className="block text-[14px] font-medium">{n}</span><span className="block text-[8.5px] text-white/50">{t} hoje</span></span>)}
+            </div>
+            <p className="mt-3 text-[9.5px] text-white/45">Agora</p>
+            <div className="mt-1.5">
+              <AnimatedList delay={1700}>
+                {AGENDA.map(x => (
+                  <div key={x.t} className="flex items-center gap-2 rounded-xl bg-white/[.07] p-2">
+                    <span className="grid size-6 shrink-0 place-items-center rounded-lg" style={{ background: `${x.c}2E`, color: x.c }}><x.I className="size-3" /></span>
+                    <span className="min-w-0"><span className="block text-[9.5px] font-medium leading-tight">{x.t}</span><span className="block truncate text-[8.5px] text-white/50">{x.d}</span></span>
+                  </div>
+                ))}
+              </AnimatedList>
+            </div>
+          </div>
+        </Iphone>
       </motion.div>
     </div>
   )
 }
 function SobMedida() {
   const cards = [
-    { id: 'diag', I: Workflow, t: 'Automações sob medida', price: brl(PK.diag.p), sub: `diagnóstico · projetos a partir de ${brl(PK.diag.proj || 0)}`, vis: <Fluxo />, cap: 'Exemplo: uma mensagem chega e o resto acontece sozinho.' },
+    { id: 'diag', I: Workflow, t: 'Automações sob medida', price: brl(PK.diag.p), sub: `diagnóstico · projetos a partir de ${brl(PK.diag.proj || 0)}`, vis: <Fluxo />, cap: 'Exemplo com nomes fictícios: uma mensagem chega e o resto acontece sozinho.' },
     { id: 'proto', I: Smartphone, t: 'Aplicativo sob medida', price: brl(PK.proto.p), sub: `protótipo · projetos a partir de ${brl(PK.proto.proj || 0)}`, vis: <AppMock />, cap: 'Exemplo de tela. O seu aplicativo nasce do problema que só o seu escritório tem.' },
   ]
   return (
@@ -294,7 +340,10 @@ function SobMedida() {
           <motion.div key={id} {...reveal(j * 0.06)}>
             <Spot className="h-full rounded-[28px]">
               <article className="flex h-full flex-col overflow-hidden rounded-[28px] border border-line bg-card">
-                <div data-mode="dark" className="relative p-5 pb-4" style={{ background: 'radial-gradient(80% 90% at 50% 10%, #2A1F5C, #0E0C1A)' }}>{vis}<p className="mt-2 text-center text-[11.5px] text-white/40">{cap}</p></div>
+                <div data-mode="dark" className="relative overflow-hidden p-5 pb-4" style={{ background: 'radial-gradient(80% 90% at 50% 0%, #2A1F5C, #0B0A16 75%)' }}>
+                  <span aria-hidden="true" className="absolute inset-0 opacity-50" style={{ backgroundImage: 'radial-gradient(rgba(185,163,255,.14) 1px, transparent 1px)', backgroundSize: '18px 18px', maskImage: 'radial-gradient(ellipse at 50% 30%, #000, transparent 70%)' }} />
+                  <div className="relative h-[338px]">{vis}</div><p className="relative mt-1 text-center text-[11.5px] text-white/40">{cap}</p>
+                </div>
                 <div className="flex flex-1 flex-col p-7 md:p-8">
                   <I className="size-6 text-acc" />
                   <h3 className="mt-5 text-[24px] font-medium tracking-[-0.02em] text-ink">{t}</h3>

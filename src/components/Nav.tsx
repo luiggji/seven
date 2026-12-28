@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { ArrowRight, ArrowUpRight, CalendarDays, Check, ChevronDown, ChevronRight, CreditCard, FileText, Globe, GraduationCap, LayoutDashboard, LogIn, MapPin, Moon, Palette, PlayCircle, Search, ShoppingBag, Smartphone, Sparkle, Sun, Users, Workflow, X } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Check, ChevronDown, ChevronRight, Moon, ShoppingBag, Sun, X } from 'lucide-react'
+import { MenuIcon } from '@/components/MenuIcons'
 import { Logo } from '@/components/Logo'
 import { EASE } from '@/components/ui/kit'
-import { FRONTS, FrontArt } from '@/components/fronts'
+import { FRONTS } from '@/components/fronts'
 import { cart, useCart } from '@/data/cart'
 import { PK } from '@/data/catalog'
 import { nm } from '@/data/catalog'
@@ -11,35 +12,34 @@ import { href, type Route } from '@/lib/router'
 
 type R = { total: number; low: { n: string } } | null
 const FRONT_ROUTES: Route[] = ['educacao', '7box', 'tecnologia', 'presenca']
-const MENU_TINT = { ed: '#E8B9A6', bx: '#F9DB5B', tc: '#B9A3FF', pr: '#9C8CFF' }
 const EC = 'https://ellenconrado.com'
-type It = { n: string; s: string; href: string; I: typeof GraduationCap; ext?: boolean }
-const MENU: Record<'ed' | 'bx' | 'tc' | 'pr', { t: string; d: string; items: It[] }> = {
-  ed: { t: 'Educação · com Ellen Conrado', d: 'A compra é feita no site da Ellen, no Pix ou no cartão.', items: [
-    { n: 'Mentoria Virada Estratégica', s: '12 semanas em turma pequena, com a Ellen de perto', href: `${EC}/mentoria/`, I: Users, ext: true },
-    { n: 'Caixa Forte', s: 'Um tema de gestão por mês, encontro ao vivo toda semana', href: `${EC}/caixa-forte/`, I: CalendarDays, ext: true },
-    { n: 'A consulta que fecha contrato', s: 'Curso rápido de uma hora', href: `${EC}/curso/a-consulta-que-fecha-contrato`, I: PlayCircle, ext: true },
-    { n: 'Seu escritório no Google', s: 'Curso rápido, dentro das regras da OAB', href: `${EC}/seu-escritorio-no-google/`, I: PlayCircle, ext: true },
-    { n: 'Aula e diagnóstico grátis', s: 'Com a conta grátis na área do aluno', href: `${EC}/gratis/`, I: GraduationCap, ext: true },
+type It = { id: string; n: string; s: string; href: string; ext?: boolean }
+const MENU: Record<'ed' | 'bx' | 'tc' | 'pr', { t: string; sub: string; d: string; items: It[] }> = {
+  ed: { t: 'Educação', sub: 'com Ellen Conrado', d: 'Programas, valores e inscrição ficam no site da Ellen.', items: [
+    { id: 'mentoria', n: 'Mentoria Virada Estratégica', s: 'Turma pequena, com a Ellen olhando o seu caso de perto', href: `${EC}/mentoria/`, ext: true },
+    { id: 'caixaforte', n: 'Caixa Forte', s: 'Um tema de gestão por mês e encontro ao vivo toda semana', href: `${EC}/caixa-forte/`, ext: true },
+    { id: 'consulta', n: 'A consulta que fecha contrato', s: 'Curso rápido sobre a conversa que vira contrato', href: `${EC}/curso/a-consulta-que-fecha-contrato`, ext: true },
+    { id: 'google', n: 'Seu escritório no Google', s: 'Curso rápido, dentro das regras da OAB', href: `${EC}/seu-escritorio-no-google/`, ext: true },
+    { id: 'gratis', n: 'Aula e diagnóstico grátis', s: 'Para começar sem pagar nada', href: `${EC}/gratis/`, ext: true },
   ] },
-  bx: { t: '7Box · software jurídico', d: 'Planos, teste grátis e cadastro no site oficial do 7Box.', items: [
-    { n: 'Conhecer o 7Box', s: 'Operação, financeiro e inteligência num painel só', href: 'https://www.7bx.com.br', I: LayoutDashboard, ext: true },
-    { n: 'Planos', s: 'Quatro planos mensais, sem fidelidade', href: 'https://www.7bx.com.br/#planos', I: CreditCard, ext: true },
-    { n: 'Testar 15 dias grátis', s: 'Tudo liberado, sem cartão', href: 'https://www.7bx.com.br', I: Sparkle, ext: true },
-    { n: 'Já sou cliente', s: 'Entrar no 7Box', href: 'https://app.7bx.com.br', I: LogIn, ext: true },
+  bx: { t: '7Box', sub: 'software jurídico', d: 'Planos, teste grátis e cadastro no site oficial do 7Box.', items: [
+    { id: 'box7', n: 'Conhecer o 7Box', s: 'Operação, financeiro e inteligência num painel só', href: 'https://www.7bx.com.br', ext: true },
+    { id: 'planos', n: 'Planos', s: 'Quatro planos mensais, sem fidelidade', href: 'https://www.7bx.com.br/#planos', ext: true },
+    { id: 'teste', n: 'Testar 15 dias grátis', s: 'Tudo liberado, sem cartão de crédito', href: 'https://www.7bx.com.br', ext: true },
+    { id: 'cliente', n: 'Já sou cliente', s: 'Entrar no painel do 7Box', href: 'https://app.7bx.com.br', ext: true },
   ] },
-  tc: { t: 'Tecnologia', d: 'Contratação e pagamento aqui mesmo, na Seven.', items: [
-    { n: 'Estagiário de IA', s: 'Minutas no padrão do seu escritório', href: '#/tecnologia/montar', I: FileText },
-    { n: 'Automações sob medida', s: 'O que se repete passa a acontecer sozinho', href: '#/tecnologia/sob-medida', I: Workflow },
-    { n: 'Aplicativo sob medida', s: 'Uma ferramenta só do seu escritório', href: '#/tecnologia/sob-medida', I: Smartphone },
-    { n: 'Como funciona', s: 'Do seu modelo à minuta pronta', href: '#/tecnologia/como', I: ArrowRight },
+  tc: { t: 'Tecnologia', sub: 'IA e automação', d: 'Contratação e pagamento aqui mesmo, na Seven.', items: [
+    { id: 'estagiario', n: 'Estagiário de IA', s: 'Minutas no padrão do seu escritório, para revisar e assinar', href: '#/tecnologia/montar' },
+    { id: 'automacao', n: 'Automações sob medida', s: 'O que se repete toda semana passa a acontecer sozinho', href: '#/tecnologia/sob-medida' },
+    { id: 'app', n: 'Aplicativo sob medida', s: 'Uma ferramenta feita só para o seu escritório', href: '#/tecnologia/sob-medida' },
+    { id: 'como', n: 'Como funciona', s: 'Do seu modelo de peça à minuta pronta', href: '#/tecnologia/como' },
   ] },
-  pr: { t: 'Presença digital', d: 'Contratação e pagamento aqui mesmo, na Seven.', items: [
-    { n: 'Perfil da Empresa no Google', s: 'A ficha que aparece quando pesquisam você', href: '#/presenca/pacotes', I: MapPin },
-    { n: 'Google + landing page', s: 'Os dois juntos, um levando ao outro', href: '#/presenca/pacotes', I: Globe },
-    { n: 'Site profissional', s: 'Páginas por área de atuação', href: '#/presenca/pacotes', I: Globe },
-    { n: 'Identidade visual', s: 'Logo, cores e papelaria do escritório', href: '#/presenca/pacotes', I: Palette },
-    { n: 'Como a pessoa encontra você', s: 'Do Google ao WhatsApp', href: '#/presenca/caminho', I: Search },
+  pr: { t: 'Presença digital', sub: 'Google, sites e marca', d: 'Contratação e pagamento aqui mesmo, na Seven.', items: [
+    { id: 'perfil', n: 'Perfil da Empresa no Google', s: 'A ficha que aparece quando pesquisam a sua área', href: '#/presenca/pacotes' },
+    { id: 'landing', n: 'Google + landing page', s: 'Os dois juntos, um levando ao outro', href: '#/presenca/pacotes' },
+    { id: 'site', n: 'Site profissional', s: 'Uma página para cada área de atuação', href: '#/presenca/pacotes' },
+    { id: 'marca', n: 'Identidade visual', s: 'Logo, cores e papelaria do escritório', href: '#/presenca/pacotes' },
+    { id: 'caminho', n: 'Como a pessoa encontra você', s: 'Do Google ao seu WhatsApp, passo a passo', href: '#/presenca/caminho' },
   ] },
 }
 
@@ -58,9 +58,12 @@ export function Header({ R, mode, onToggle, onRaioX, route, tone, lock }: { R: R
   useEffect(() => { const f = () => setBump(b => b + 1); addEventListener('seven:added', f); return () => removeEventListener('seven:added', f) }, [])
   const click = () => setOpen(o => !o)
   const forced = lock ? tone : open || mob ? undefined : !solid ? tone : undefined
+  // links de texto: o fundo em cápsula só aparece no hover e desliza de um item para outro
+  const [hov, setHov] = useState<string | null>(null)
+  const cap = (k: string) => hov === k && <motion.span layoutId="nav-cap" className="absolute inset-0 -z-10 rounded-full bg-ink/[.07]" transition={{ type: 'spring', stiffness: 500, damping: 40 }} />
   const link = (r: Route, label: string) => (
-    <a href={href(r)} className={`relative inline-flex h-9 items-center rounded-full border px-4 text-[14.5px] font-medium transition-colors ${route === r ? 'border-line2 text-ink' : 'border-line text-ink2 hover:border-line2 hover:text-ink'}`}>
-      {label}{route === r && <motion.span layoutId="nav-dot" className="absolute -bottom-0.5 left-1/2 size-1 -translate-x-1/2 rounded-full bg-acc" />}
+    <a href={href(r)} onMouseEnter={() => setHov(r)} className={`relative isolate inline-flex h-9 items-center rounded-full px-3.5 text-[14.5px] font-medium transition-colors ${route === r ? 'text-ink' : 'text-ink2 hover:text-ink'}`}>
+      {cap(r)}{label}{route === r && <motion.span layoutId="nav-dot" className="absolute bottom-0.5 left-1/2 size-1 -translate-x-1/2 rounded-full bg-acc" />}
     </a>
   )
   return (
@@ -70,11 +73,12 @@ export function Header({ R, mode, onToggle, onRaioX, route, tone, lock }: { R: R
       style={{ background: solid || open || mob ? 'color-mix(in srgb, var(--bg) 86%, transparent)' : 'transparent' }}>
       <div className="relative mx-auto flex h-[72px] max-w-[1400px] items-center justify-between gap-4 px-5 md:px-10">
         <a href="#/" aria-label="Seven, início" className="text-ink"><Logo h={28} /></a>
-        <nav aria-label="Principal" className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-1 lg:flex">
-          <button type="button" onClick={click} aria-expanded={open} aria-controls="solucoes"
-            className={`relative inline-flex h-9 items-center gap-1.5 rounded-full border px-4 text-[14.5px] font-medium transition-colors ${open ? 'border-ink/60 text-ink' : FRONT_ROUTES.includes(route) ? 'border-line2 text-ink' : 'border-line text-ink2 hover:border-line2 hover:text-ink'}`}>
+        <nav aria-label="Principal" onMouseLeave={() => setHov(null)} className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-0.5 lg:flex">
+          <button type="button" onClick={click} onMouseEnter={() => setHov('sol')} aria-expanded={open} aria-controls="solucoes"
+            className={`relative isolate inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-[14.5px] font-medium transition-colors ${open || FRONT_ROUTES.includes(route) ? 'text-ink' : 'text-ink2 hover:text-ink'}`}>
+            {(open && hov !== 'precos' && hov !== 'contato') ? <span className="absolute inset-0 -z-10 rounded-full bg-ink/[.07]" /> : cap('sol')}
             Soluções<ChevronDown className={`size-4 transition-transform duration-300 ${open ? 'rotate-180' : ''}`} />
-            {FRONT_ROUTES.includes(route) && <motion.span layoutId="nav-dot" className="absolute -bottom-0.5 left-1/2 size-1 -translate-x-1/2 rounded-full bg-acc" />}
+            {FRONT_ROUTES.includes(route) && <motion.span layoutId="nav-dot" className="absolute bottom-0.5 left-1/2 size-1 -translate-x-1/2 rounded-full bg-acc" />}
           </button>
           <span className="flex items-center gap-1">{link('precos', 'Preços')}{link('contato', 'Contato')}</span>
         </nav>
@@ -105,69 +109,52 @@ export function Header({ R, mode, onToggle, onRaioX, route, tone, lock }: { R: R
         </div>
       </div>
 
-      {/* painel Soluções (desktop), como o "Aprender" da Rocketseat: frentes, itens e destaque, em tamanho fixo */}
+      {/* painel Soluções (desktop), no espírito da Rocketseat: frentes à esquerda e todos os itens à vista, sem rolagem, em tamanho fixo */}
       <AnimatePresence>
         {open && (
           <motion.div id="solucoes" data-mode="dark" initial={{ opacity: 0, y: -8, scale: 0.985 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -6, scale: 0.99 }} transition={{ duration: 0.28, ease: EASE }}
-            className="absolute left-1/2 top-[64px] hidden h-[452px] w-[min(1080px,calc(100vw-40px))] -translate-x-1/2 origin-top overflow-hidden rounded-[20px] border border-white/10 text-[#EDEBFA] shadow-[0_40px_120px_-30px_rgba(0,0,0,.8)] lg:grid lg:grid-rows-[1fr_auto]" style={{ background: '#0E0E18' }}>
-            <div className="grid min-h-0 grid-cols-[230px_1fr_300px]">
-              {/* coluna 1: frentes */}
+            className="absolute left-1/2 top-[64px] hidden h-[404px] w-[min(940px,calc(100vw-40px))] -translate-x-1/2 origin-top overflow-hidden rounded-[22px] border border-white/10 text-[#EDEBFA] shadow-[0_40px_120px_-30px_rgba(0,0,0,.8)] lg:grid lg:grid-rows-[1fr_auto]" style={{ background: 'linear-gradient(180deg, #11101C, #0C0B15)' }}>
+            <div className="grid min-h-0 grid-cols-[236px_1fr]">
               <div className="border-r border-white/[.07] p-3">
-                <p className="px-3 pb-3 pt-2 font-mono text-[10.5px] uppercase tracking-[0.18em] text-white/40">Soluções</p>
+                <p className="tag px-3 pb-2.5 pt-2 text-white/40">Soluções</p>
                 {FRONTS.map((f, j) => {
                   const on = hi === j
                   return (
-                    <button key={f.k} type="button" onMouseEnter={() => setHi(j)} onFocus={() => setHi(j)} onClick={() => setHi(j)} className={`relative flex w-full items-center justify-between rounded-[12px] px-3 py-2.5 text-left text-[14.5px] font-medium transition-colors ${on ? 'text-white' : 'text-white/55 hover:text-white'}`}>
-                      {on && <motion.span layoutId="mega-col1" className="absolute inset-0 rounded-[12px] bg-white/[.07]" transition={{ type: 'spring', stiffness: 520, damping: 42 }} />}
-                      <span className="relative">{f.n}</span><ChevronRight className={`relative size-4 transition-opacity ${on ? 'opacity-80' : 'opacity-30'}`} />
+                    <button key={f.k} type="button" onMouseEnter={() => setHi(j)} onFocus={() => setHi(j)} onClick={() => setHi(j)} className={`relative flex w-full items-center gap-3 rounded-[13px] p-2 pr-3 text-left text-[14.5px] font-medium transition-colors ${on ? 'text-white' : 'text-white/55 hover:text-white'}`}>
+                      {on && <motion.span layoutId="mega-col1" className="absolute inset-0 rounded-[13px] bg-white/[.07]" transition={{ type: 'spring', stiffness: 520, damping: 42 }} />}
+                      <span className={`relative transition-opacity ${on ? 'opacity-100' : 'opacity-60'}`}><MenuIcon id={f.k === 'bx' ? 'box7' : f.k} k={f.k} size="sm" /></span>
+                      <span className="relative flex-1">{f.n}</span><ChevronRight className={`relative size-4 transition-opacity ${on ? 'opacity-80' : 'opacity-0'}`} />
                     </button>
                   )
                 })}
               </div>
-              {/* coluna 2: o que tem dentro */}
-              <div className="flex min-h-0 flex-col border-r border-white/[.07]">
+              <div className="relative min-h-0">
                 <AnimatePresence mode="wait" initial={false}>
                   {(() => {
                     const f = FRONTS[Math.max(0, hi)], m = MENU[f.k]
                     return (
-                      <motion.div key={f.k} initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -6 }} transition={{ duration: 0.2, ease: EASE }} className="flex min-h-0 flex-1 flex-col">
-                        <div className="flex items-start justify-between gap-4 px-6 pb-3 pt-5">
-                          <div><p className="text-[16px] font-medium">{m.t}</p><p className="mt-1 text-[13px] text-white/50">{m.d}</p></div>
-                          <a href={href(f.r)} className="shrink-0 font-mono text-[11px] uppercase tracking-[0.14em] text-white/70 transition hover:text-white">Ver tudo</a>
+                      <motion.div key={f.k} initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -6 }} transition={{ duration: 0.2, ease: EASE }} className="flex h-full flex-col p-3">
+                        <div className="flex items-end justify-between gap-4 px-3 pb-3 pt-2">
+                          <div>
+                            <p className="text-[19px] font-medium tracking-[-0.02em]">{m.t} <span className="serif text-[#C4B2FF]">{m.sub}</span></p>
+                            <p className="mt-1 text-[13px] text-white/50">{m.d}</p>
+                          </div>
+                          <a href={href(f.r)} className="group inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/12 px-3.5 py-1.5 text-[13px] font-medium text-white/80 transition hover:border-white/25 hover:text-white">Ver a página<ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" /></a>
                         </div>
-                        <ul className="min-h-0 flex-1 overflow-y-auto px-3 pb-3">
-                          {m.items.map(it => {
-                            const I = it.I
-                            return (
-                              <li key={it.n}>
-                                <a href={it.href} target={it.ext ? '_blank' : undefined} rel={it.ext ? 'noopener' : undefined} className="group flex items-center gap-3.5 rounded-[12px] border-b border-white/[.05] px-3 py-3 transition-colors last:border-0 hover:bg-white/[.05]">
-                                  <span className="grid size-9 shrink-0 place-items-center rounded-[10px] border border-white/10" style={{ background: `${MENU_TINT[f.k]}1F`, color: MENU_TINT[f.k] }}><I className="size-[17px]" /></span>
-                                  <span className="min-w-0 flex-1"><span className="block text-[14.5px] font-medium leading-tight">{it.n}</span><span className="mt-0.5 block truncate text-[12.5px] text-white/45">{it.s}</span></span>
-                                  {it.ext ? <ArrowUpRight className="size-4 shrink-0 text-white/35 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-white" /> : <ArrowRight className="size-4 shrink-0 text-white/35 transition group-hover:translate-x-0.5 group-hover:text-white" />}
-                                </a>
-                              </li>
-                            )
-                          })}
+                        <ul className="grid grid-cols-2 gap-1">
+                          {m.items.map((it, j) => (
+                            <motion.li key={it.n} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25, delay: 0.03 * j }}>
+                              <a href={it.href} target={it.ext ? '_blank' : undefined} rel={it.ext ? 'noopener' : undefined} className="group flex h-full items-start gap-3.5 rounded-[14px] p-3 transition-colors hover:bg-white/[.05]">
+                                <span className="transition-transform duration-300 group-hover:-translate-y-0.5"><MenuIcon id={it.id} k={f.k} /></span>
+                                <span className="min-w-0 flex-1">
+                                  <span className="flex items-center gap-1.5 text-[14.5px] font-medium leading-tight">{it.n}{it.ext ? <ArrowUpRight className="size-3.5 text-white/30 transition group-hover:text-white" /> : null}</span>
+                                  <span className="mt-1 block text-[12.5px] leading-snug text-white/48">{it.s}</span>
+                                </span>
+                              </a>
+                            </motion.li>
+                          ))}
                         </ul>
                       </motion.div>
-                    )
-                  })()}
-                </AnimatePresence>
-              </div>
-              {/* coluna 3: destaque */}
-              <div className="p-3">
-                <AnimatePresence mode="wait" initial={false}>
-                  {(() => {
-                    const f = FRONTS[Math.max(0, hi)]
-                    return (
-                      <motion.a key={f.k} href={href(f.r)} initial={{ opacity: 0, filter: 'blur(6px)' }} animate={{ opacity: 1, filter: 'blur(0px)' }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }} className="group relative flex h-full flex-col overflow-hidden rounded-[16px] border border-white/10">
-                        <span className="relative block h-[54%] overflow-hidden"><FrontArt k={f.k} zoom small /></span>
-                        <span className="flex flex-1 flex-col p-4">
-                          <span className="text-[17px] font-medium leading-tight" style={f.k === 'ed' ? { fontFamily: 'var(--font-ellen)', fontStyle: 'italic' } : undefined}>{f.n}</span>
-                          <span className="mt-1.5 text-[13px] leading-snug text-white/55">{f.line}</span>
-                          <span className="mt-auto inline-flex items-center gap-1.5 text-[13.5px] font-medium">{f.cta}<ArrowRight className="size-3.5 transition-transform group-hover:translate-x-1" /></span>
-                        </span>
-                      </motion.a>
                     )
                   })()}
                 </AnimatePresence>
@@ -189,11 +176,11 @@ export function Header({ R, mode, onToggle, onRaioX, route, tone, lock }: { R: R
         {mob && (
           <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.35, ease: EASE }} className="overflow-hidden border-t border-line lg:hidden">
             <div className="max-h-[calc(100svh-72px)] overflow-y-auto px-5 pb-6 pt-3" data-lenis-prevent>
-              <p className="px-1 pb-2 font-mono text-[11px] uppercase tracking-[0.16em] text-mut">Soluções</p>
+              <p className="px-1 pb-2 tag text-mut">Soluções</p>
               <div className="grid gap-1">
                 {FRONTS.map((f, j) => (
                   <motion.a key={f.k} href={href(f.r)} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.05 + j * 0.04 }} className="flex items-center gap-3 rounded-2xl p-2 active:bg-card">
-                    <span className="relative size-12 shrink-0 overflow-hidden rounded-xl"><FrontArt k={f.k} small /></span>
+                    <MenuIcon id={f.k === 'bx' ? 'box7' : f.k} k={f.k} />
                     <span><span className="block text-[15.5px] font-medium text-ink">{f.n}</span><span className="block text-[13px] text-ink2">{f.tag}</span></span>
                   </motion.a>
                 ))}

@@ -1,48 +1,81 @@
 import { useEffect, useId, useState, type RefObject } from 'react'
-import { motion } from 'motion/react'
+import { motion, useReducedMotion } from 'motion/react'
 
-// Feixe animado entre dois elementos (no espírito do Animated Beam do Magic UI):
-// uma linha curva fixa e um brilho que corre por ela.
+// Feixe entre dois elementos, no espírito do Animated Beam do Magic UI, refeito para parecer um cabo:
+// sai da borda de um elemento e entra na borda do outro (nunca passa por baixo dos cartões),
+// tem um trilho discreto, um pulso de luz que percorre o caminho todo e um brilho borrado por baixo.
+type Side = 'auto' | 'center' | 'left' | 'right' | 'top' | 'bottom'
 type P = {
   container: RefObject<HTMLElement | null>; from: RefObject<HTMLElement | null>; to: RefObject<HTMLElement | null>
-  curvature?: number; reverse?: boolean; duration?: number; delay?: number
-  c1?: string; c2?: string; width?: number; dim?: boolean; active?: boolean
+  curvature?: number; reverse?: boolean; duration?: number; delay?: number; repeatDelay?: number
+  c1?: string; c2?: string; width?: number; dim?: boolean; active?: boolean; hot?: boolean
+  fromSide?: Side; toSide?: Side; dots?: boolean
 }
-export function AnimatedBeam({ container, from, to, curvature = 0, reverse = false, duration = 4, delay = 0, c1 = '#7C5CFF', c2 = '#C9B8FF', width = 2, dim = false, active = true }: P) {
+const pt = (r: DOMRect, c: DOMRect, s: Exclude<Side, 'auto'>) => {
+  const x = r.left - c.left, y = r.top - c.top
+  if (s === 'left') return [x, y + r.height / 2]
+  if (s === 'right') return [x + r.width, y + r.height / 2]
+  if (s === 'top') return [x + r.width / 2, y]
+  if (s === 'bottom') return [x + r.width / 2, y + r.height]
+  return [x + r.width / 2, y + r.height / 2]
+}
+export function AnimatedBeam({ container, from, to, curvature = 0, reverse = false, duration = 3.2, delay = 0, repeatDelay = 0.6, c1 = '#7C5CFF', c2 = '#C9B8FF', width = 1.6, dim = false, active = true, hot = false, fromSide = 'auto', toSide = 'auto', dots = true }: P) {
   const id = useId().replace(/:/g, '')
-  const [d, setD] = useState(''), [box, setBox] = useState({ w: 0, h: 0 })
+  const rm = useReducedMotion()
+  const [g, setG] = useState({ d: '', w: 0, h: 0, a: [0, 0], b: [0, 0] })
   useEffect(() => {
     const calc = () => {
-      const c = container.current, a = from.current, b = to.current
-      if (!c || !a || !b) return
-      const r = c.getBoundingClientRect(), ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect()
-      const sx = ra.left - r.left + ra.width / 2, sy = ra.top - r.top + ra.height / 2
-      const ex = rb.left - r.left + rb.width / 2, ey = rb.top - r.top + rb.height / 2
-      setBox({ w: r.width, h: r.height })
-      setD(`M ${sx},${sy} Q ${(sx + ex) / 2},${(sy + ey) / 2 - curvature} ${ex},${ey}`)
+      const c = container.current, A = from.current, B = to.current
+      if (!c || !A || !B) return
+      const r = c.getBoundingClientRect(), ra = A.getBoundingClientRect(), rb = B.getBoundingClientRect()
+      const horiz = Math.abs((ra.left + ra.width / 2) - (rb.left + rb.width / 2)) >= Math.abs((ra.top + ra.height / 2) - (rb.top + rb.height / 2))
+      const aS = fromSide !== 'auto' ? fromSide : horiz ? (ra.left < rb.left ? 'right' : 'left') : (ra.top < rb.top ? 'bottom' : 'top')
+      const bS = toSide !== 'auto' ? toSide : horiz ? (ra.left < rb.left ? 'left' : 'right') : (ra.top < rb.top ? 'top' : 'bottom')
+      const [sx, sy] = pt(ra, r, aS), [ex, ey] = pt(rb, r, bS)
+      let d: string
+      if (curvature) d = `M ${sx},${sy} Q ${(sx + ex) / 2},${(sy + ey) / 2 - curvature} ${ex},${ey}`
+      else if (horiz) { const k = Math.max(24, Math.abs(ex - sx) * 0.5); const sgn = ex > sx ? 1 : -1; d = `M ${sx},${sy} C ${sx + k * sgn},${sy} ${ex - k * sgn},${ey} ${ex},${ey}` }
+      else { const k = Math.max(24, Math.abs(ey - sy) * 0.5); const sgn = ey > sy ? 1 : -1; d = `M ${sx},${sy} C ${sx},${sy + k * sgn} ${ex},${ey - k * sgn} ${ex},${ey}` }
+      setG({ d, w: r.width, h: r.height, a: [sx, sy], b: [ex, ey] })
     }
     calc()
     const ro = new ResizeObserver(calc)
     if (container.current) ro.observe(container.current)
+    if (from.current) ro.observe(from.current)
+    if (to.current) ro.observe(to.current)
     addEventListener('resize', calc)
     return () => { ro.disconnect(); removeEventListener('resize', calc) }
-  }, [container, from, to, curvature])
-  const g = reverse ? { x1: ['90%', '-10%'], x2: ['100%', '0%'] } : { x1: ['10%', '110%'], x2: ['0%', '100%'] }
+  }, [container, from, to, curvature, fromSide, toSide])
+  const run = active && !rm
+  const off = reverse ? [-0.22, 1] : [1, -0.22]
   return (
-    <svg aria-hidden="true" width={box.w} height={box.h} viewBox={`0 0 ${box.w} ${box.h}`} className="pointer-events-none absolute left-0 top-0 transition-opacity duration-500" style={{ opacity: dim ? 0.25 : 1 }}>
-      <path d={d} fill="none" stroke="currentColor" strokeOpacity={0.14} strokeWidth={width} strokeLinecap="round" />
-      {active && (
-        <path d={d} fill="none" stroke={`url(#${id})`} strokeWidth={width} strokeLinecap="round" />
-      )}
+    <svg aria-hidden="true" width={g.w} height={g.h} viewBox={`0 0 ${g.w} ${g.h}`} className="pointer-events-none absolute left-0 top-0 overflow-visible transition-opacity duration-500" style={{ opacity: dim ? 0.22 : 1 }}>
       <defs>
-        <motion.linearGradient id={id} gradientUnits="userSpaceOnUse" initial={{ x1: '0%', x2: '0%', y1: '0%', y2: '0%' }}
-          animate={{ x1: g.x1, x2: g.x2, y1: ['0%', '0%'], y2: ['0%', '0%'] }} transition={{ delay, duration, ease: [0.16, 1, 0.3, 1], repeat: Infinity, repeatDelay: 0 }}>
-          <stop stopColor={c1} stopOpacity="0" />
-          <stop stopColor={c1} />
-          <stop offset="32.5%" stopColor={c2} />
-          <stop offset="100%" stopColor={c2} stopOpacity="0" />
-        </motion.linearGradient>
+        <linearGradient id={`g${id}`} gradientUnits="userSpaceOnUse" x1={g.a[0]} y1={g.a[1]} x2={g.b[0]} y2={g.b[1]}>
+          <stop offset="0" stopColor={reverse ? c2 : c1} /><stop offset="1" stopColor={reverse ? c1 : c2} />
+        </linearGradient>
+        <filter id={`f${id}`} x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3.2" /></filter>
       </defs>
+      {/* trilho */}
+      <path d={g.d} fill="none" stroke="currentColor" strokeOpacity={hot ? 0.28 : 0.13} strokeWidth={width} strokeLinecap="round" className="transition-[stroke-opacity] duration-500" />
+      {hot && <path d={g.d} fill="none" stroke={`url(#g${id})`} strokeOpacity={0.55} strokeWidth={width} strokeLinecap="round" />}
+      {/* pulso: brilho borrado + núcleo */}
+      {run && g.d && (
+        <>
+          <motion.path d={g.d} fill="none" stroke={`url(#g${id})`} strokeWidth={width * 5} strokeLinecap="round" pathLength={1} strokeDasharray="0.2 1.2" filter={`url(#f${id})`} opacity={0.75}
+            initial={{ strokeDashoffset: off[0] }} animate={{ strokeDashoffset: off[1] }} transition={{ duration, delay, repeat: Infinity, repeatDelay, ease: [0.45, 0, 0.25, 1] }} />
+          <motion.path d={g.d} fill="none" stroke={`url(#g${id})`} strokeWidth={width * 1.4} strokeLinecap="round" pathLength={1} strokeDasharray="0.16 1.2"
+            initial={{ strokeDashoffset: off[0] }} animate={{ strokeDashoffset: off[1] }} transition={{ duration, delay, repeat: Infinity, repeatDelay, ease: [0.45, 0, 0.25, 1] }} />
+        </>
+      )}
+      {rm && active && <path d={g.d} fill="none" stroke={`url(#g${id})`} strokeOpacity={0.6} strokeWidth={width} strokeLinecap="round" />}
+      {/* encaixes nas pontas */}
+      {dots && g.d && [g.a, g.b].map(([x, y], j) => (
+        <g key={j}>
+          <circle cx={x} cy={y} r={4.2} fill="var(--dot-bg, #0B0A16)" stroke={j ? c2 : c1} strokeOpacity={0.7} strokeWidth={1.2} />
+          <circle cx={x} cy={y} r={1.6} fill={j ? c2 : c1} />
+        </g>
+      ))}
     </svg>
   )
 }

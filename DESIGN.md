@@ -21,3 +21,14 @@ Paleta, fontes e tokens: `src/index.css` (@theme). Modo claro lavanda e modo esc
 - Faixas de chamada (banners) não ficam com fundo liso: luz, textura ou movimento discreto.
 - Modo escuro mais fechado, entre roxo e azul (#07070D, #0C0C16, #11111C).
 - Fotos da Ellen e do Luiggi: manter as escolhidas (Luiggi com a foto do GitHub).
+
+## Regras pedidas pelo Luiggi na revisão da V8 (21/12/2026)
+- Rótulos e nomes de seção em frase normal (Geist 14,5px, acento roxo e um losango pequeno), nunca em caixa alta com espaço entre letras ou em fonte mono.
+- Títulos em duas vozes: Geist para a primeira parte, Fraunces itálico (macio, com WONK) em lilás para a segunda.
+- Cabeçalho: links de texto, com a cápsula de fundo só no hover; o único botão em pílula é o Fazer o Raio-X.
+- Menu Soluções: sem coluna de destaque, todos os itens à vista sem rolagem, ícones próprios por frente (o 7Box com o 7 amarelo e lilás).
+- Hero da início: palco escuro e cinematográfico, o 7 de vidro montado lâmina por lâmina; clicar no 7 monta de novo. Nada de cartões saindo do 7.
+- Animated beams como cabos: saem da borda de um elemento e entram na borda do outro, com trilho discreto e pulso de luz; nós redondos, nada de cartão quadrado nas pontas.
+- Educação dentro da Seven é porta de entrada: nenhum valor, plano ou condição; tudo leva ao site da Ellen.
+- Cartão do 7Box: azul-noite parado, lilás no hover.
+- Foto do Luiggi inteira, sem zoom.

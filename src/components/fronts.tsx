@@ -1,10 +1,12 @@
-import { motion } from 'motion/react'
+import { useState } from 'react'
+import { AnimatePresence, motion } from 'motion/react'
 import { ArrowUpRight, Check } from 'lucide-react'
 import { EASE } from '@/components/ui/kit'
 import { Spot } from '@/components/ui/fx'
 import { href, type Route } from '@/lib/router'
 import type { Door } from '@/data/quiz'
 import { PresArt, TecArt } from '@/components/arts'
+import { MenuIcon } from '@/components/MenuIcons'
 
 export type Front = { k: Door; r: Route; n: string; tag: string; line: string; cta: string; pts: string[] }
 export const FRONTS: Front[] = [
@@ -16,13 +18,19 @@ export const FRONTS: Front[] = [
 export const FR_BY = Object.fromEntries(FRONTS.map(f => [f.k, f])) as Record<Door, Front>
 export const ART_BG: Record<Door, string> = { ed: '#2A1A1E', bx: '#0A1022', tc: '#1C1540', pr: '#0F0C1E' }
 
-// 7Box: só o logo, num fundo vivo (violeta, lilás e o amarelo da marca)
-export function BoxArt({ className = '', logo = 'w-[34%] max-w-[190px]' }: { className?: string; logo?: string }) {
-  // minimalista: azul-noite do 7Box, uma luz suave e o logo menor, no centro
+// 7Box: azul-noite do 7Box, o 7 da marca enorme e vazado ao fundo e o logo pequeno no centro.
+// No hover do cartão, a luz vira lilás (a cor da peça do 7 do 7Box).
+const BOX_7 = 'M1412,123L1394,88L90,88L357,494L478,476L429,287L1089,287L679,1026L777,1199Z'
+export function BoxArt({ className = '', logo = 'w-[30%] max-w-[170px]' }: { className?: string; logo?: string }) {
   return (
-    <span className={`absolute inset-0 overflow-hidden ${className}`} style={{ background: 'radial-gradient(80% 90% at 50% 45%, #14203F, #0A1022 70%)' }} aria-hidden="true">
-      <span className="absolute inset-0 opacity-[.10]" style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,.6) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.6) 1px, transparent 1px)', backgroundSize: '32px 32px', maskImage: 'radial-gradient(circle at 50% 50%, #000 15%, transparent 60%)' }} />
-      <img src="assets/7box-logo.svg" alt="" className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 ${logo}`} />
+    <span className={`absolute inset-0 overflow-hidden ${className}`} style={{ background: 'radial-gradient(80% 90% at 50% 45%, #15214A, #0A1022 72%)' }} aria-hidden="true">
+      <span className="absolute inset-0 opacity-0 transition-opacity duration-700 ease-out group-hover:opacity-100" style={{ background: 'radial-gradient(75% 85% at 50% 50%, #A98CF2, #5B3FC4 45%, #231A57 85%)' }} />
+      <span className="absolute inset-0 opacity-[.08]" style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,.7) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.7) 1px, transparent 1px)', backgroundSize: '30px 30px', maskImage: 'radial-gradient(circle at 50% 50%, #000 10%, transparent 62%)' }} />
+      <svg viewBox="48 39 1408 1202" className="absolute -right-[12%] -top-[22%] h-[150%] w-auto rotate-[-8deg] transition-transform duration-[1200ms] ease-out-expo group-hover:-translate-x-[3%] group-hover:rotate-[-4deg]">
+        <path d={BOX_7} fill="none" stroke="rgba(255,255,255,.10)" strokeWidth="6" />
+        <path d="M819,447L626,447L477,689L572,878Z" fill="none" stroke="rgba(198,161,248,.22)" strokeWidth="6" />
+      </svg>
+      <img src="assets/7box-logo.svg" alt="" className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 transition-transform duration-700 ease-out-expo group-hover:-translate-y-[54%] ${logo}`} />
     </span>
   )
 }
@@ -35,10 +43,10 @@ export function FrontArt({ k, zoom = false, small = false }: { k: Door; zoom?: b
       <img src={small ? 'assets/img/ed-desk-m.webp' : 'assets/img/ed-desk.webp'} srcSet={small ? undefined : 'assets/img/ed-desk-m.webp 1000w, assets/img/ed-desk.webp 2000w'} sizes="(min-width: 1024px) 40vw, 100vw" alt="" loading="lazy" className={`absolute inset-0 size-full object-cover ${z}`} style={{ objectPosition: '46% 30%' }} />
     </span>
   )
-  if (k === 'bx') return <span className={`pointer-events-none absolute inset-0 ${z}`}><BoxArt logo={small ? 'w-[70%]' : 'w-[46%] max-w-[260px]'} /></span>
+  if (k === 'bx') return <span className={`pointer-events-none absolute inset-0 ${z}`}><BoxArt logo={small ? 'w-[52%]' : 'w-[30%] max-w-[170px]'} /></span>
   return (
     <span className="pointer-events-none absolute inset-0 overflow-hidden" style={{ background: ART_BG[k] }} aria-hidden="true">
-      <span className={`absolute inset-0 ${z}`}>{k === 'tc' ? <TecArt labels={!small} /> : <PresArt />}</span>
+      <span className={`absolute inset-0 ${z}`}>{k === 'tc' ? <TecArt /> : <PresArt />}</span>
     </span>
   )
 }
@@ -47,7 +55,7 @@ export function FrontArt({ k, zoom = false, small = false }: { k: Door; zoom?: b
 export function SolutionCard({ f, i, rec }: { f: Front; i: number; rec?: boolean }) {
   return (
     <motion.div initial={{ opacity: 0, y: 30, filter: 'blur(8px)' }} whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }} viewport={{ once: true, margin: '-8%' }} transition={{ duration: 0.9, ease: EASE, delay: (i % 2) * 0.08 }}>
-      <Spot className="rounded-[30px]" color={f.k === 'bx' ? '#F9DB5B' : 'var(--acc)'}>
+      <Spot className="rounded-[30px]" color={f.k === 'bx' ? '#C6A1F8' : 'var(--acc)'}>
         <a href={href(f.r)} className="group flex h-full flex-col overflow-hidden rounded-[30px] border border-line bg-card">
           <span className="relative block aspect-[16/10] overflow-hidden">
             <FrontArt k={f.k} />
@@ -57,7 +65,7 @@ export function SolutionCard({ f, i, rec }: { f: Front; i: number; rec?: boolean
           <span className="flex flex-1 flex-col p-7 md:p-8">
             <span className="flex items-start justify-between gap-4">
               <span>
-                <span className="font-mono text-[11.5px] uppercase tracking-[0.14em] text-mut">0{i + 1} · {f.tag}</span>
+                <span className="tag text-mut">{f.tag}</span>
                 <span className="mt-2 block text-[30px] font-medium leading-tight tracking-[-0.03em] text-ink" style={f.k === 'ed' ? { fontFamily: 'var(--font-ellen)', fontStyle: 'italic' } : undefined}>{f.n}</span>
               </span>
               <span className="btn-ink grid size-11 shrink-0 place-items-center rounded-full transition-transform duration-500 ease-out-expo group-hover:rotate-45"><ArrowUpRight className="size-4" /></span>
@@ -70,6 +78,52 @@ export function SolutionCard({ f, i, rec }: { f: Front; i: number; rec?: boolean
         </a>
       </Spot>
     </motion.div>
+  )
+}
+
+// As quatro frentes como faixas lado a lado: a escolhida abre, as outras viram tiras.
+// A moldura acende, a imagem se afasta e o título entra deslizando ao lado do ícone.
+export function FrontSelector({ rec }: { rec?: Door | null }) {
+  const [a, setA] = useState(Math.max(0, FRONTS.findIndex(f => f.k === rec)))
+  return (
+    <div className="mt-14 flex flex-col gap-2.5 lg:h-[580px] lg:flex-row lg:gap-3" role="list">
+      {FRONTS.map((f, j) => {
+        const on = a === j
+        return (
+          <a key={f.k} role="listitem" href={href(f.r)} onPointerEnter={e => { if (e.pointerType === 'mouse') setA(j) }} onFocus={() => setA(j)} onClick={e => { if (!on && innerWidth < 1024) { e.preventDefault(); setA(j) } }}
+            aria-label={`${f.n}: ${f.line}`}
+            className={`group relative isolate overflow-hidden rounded-[28px] text-white transition-[flex-grow,height,box-shadow] duration-700 ease-out-expo lg:h-auto lg:min-w-[88px] lg:[flex:var(--g)_1_0%] ${on ? 'h-[460px] shadow-[0_0_0_1.5px_var(--acc),0_30px_80px_-30px_color-mix(in_srgb,var(--acc)_70%,transparent)]' : 'h-[92px] shadow-[0_0_0_1px_var(--line)]'}`}
+            style={{ ['--g' as string]: on ? 5 : 1 }}>
+            <span className={`absolute inset-0 transition-transform duration-[1200ms] ease-out-expo ${on ? 'scale-100' : 'scale-[1.12]'}`}><FrontArt k={f.k} /></span>
+            <span className={`absolute inset-0 transition-opacity duration-700 ${on ? 'opacity-100' : 'opacity-90'}`} style={{ background: on ? 'linear-gradient(180deg, rgba(10,8,22,0) 30%, rgba(10,8,22,.55) 58%, rgba(10,8,22,.94))' : 'linear-gradient(180deg, rgba(10,8,22,.35), rgba(10,8,22,.85))' }} />
+            {/* fechada: o nome em pé, com o ícone embaixo (no celular, deitado) */}
+            <span className={`absolute inset-x-0 bottom-0 flex items-center gap-3 p-5 transition-opacity duration-300 lg:inset-y-0 lg:flex-col lg:justify-end lg:p-0 lg:pb-6 ${on ? 'pointer-events-none opacity-0' : 'opacity-100 delay-200'}`}>
+              <MenuIcon id={f.k === 'bx' ? 'box7' : f.k} k={f.k} />
+              <span className="text-[19px] font-medium tracking-[-0.02em] lg:mb-3 lg:[transform:rotate(180deg)] lg:[writing-mode:vertical-rl]">{f.n}</span>
+            </span>
+            {/* aberta: o conteúdo */}
+            <AnimatePresence>
+              {on && (
+                <motion.span key="o" className="absolute inset-x-0 bottom-0 block p-6 md:p-8" initial="h" animate="v" exit="h" variants={{ h: {}, v: { transition: { staggerChildren: 0.06, delayChildren: 0.18 } } }}>
+                  <motion.span variants={{ h: { opacity: 0, x: -18 }, v: { opacity: 1, x: 0 } }} transition={{ duration: 0.5, ease: EASE }} className="flex items-center gap-3">
+                    <MenuIcon id={f.k === 'bx' ? 'box7' : f.k} k={f.k} />
+                    <span><span className="block text-[13px] text-white/60">{f.tag}</span><span className="block text-[clamp(26px,2.6vw,36px)] font-medium leading-none tracking-[-0.035em]" style={f.k === 'ed' ? { fontFamily: 'var(--font-ellen)', fontStyle: 'italic' } : undefined}>{f.n}</span></span>
+                  </motion.span>
+                  <motion.span variants={{ h: { opacity: 0, y: 10 }, v: { opacity: 1, y: 0 } }} transition={{ duration: 0.5, ease: EASE }} className="mt-4 block max-w-[46ch] text-[15.5px] leading-relaxed text-white/80">{f.line}</motion.span>
+                  <motion.span variants={{ h: { opacity: 0, y: 10 }, v: { opacity: 1, y: 0 } }} transition={{ duration: 0.5, ease: EASE }} className="mt-4 flex flex-wrap gap-x-5 gap-y-1.5">
+                    {f.pts.map(t => <span key={t} className="flex items-center gap-1.5 text-[13.5px] text-white/85"><Check className="size-3.5 text-[#C4B2FF]" />{t}</span>)}
+                  </motion.span>
+                  <motion.span variants={{ h: { opacity: 0, y: 10 }, v: { opacity: 1, y: 0 } }} transition={{ duration: 0.5, ease: EASE }} className="mt-6 flex items-center justify-between gap-4">
+                    <span className="inline-flex h-11 items-center gap-2 rounded-full bg-white pl-5 pr-1.5 text-[14.5px] font-medium text-[#0B0A16]">{f.cta}<span className="grid size-8 place-items-center rounded-full bg-[#0B0A16] text-white transition-transform duration-500 group-hover:rotate-45"><ArrowUpRight className="size-4" /></span></span>
+                    {rec === f.k && <span className="text-[13px] text-white/70">Indicada pelo seu Raio-X</span>}
+                  </motion.span>
+                </motion.span>
+              )}
+            </AnimatePresence>
+          </a>
+        )
+      })}
+    </div>
   )
 }
 

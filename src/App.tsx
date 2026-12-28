@@ -115,7 +115,7 @@ export default function App({ initialRoute = '' as Route }: { initialRoute?: Rou
 
   const R = useMemo(() => (done ? rx(done) : null), [done])
   const chip = phase === 'site' ? R : null
-  const tone = route === '7box' || route === 'presenca' || route === 'tecnologia' ? 'dark' : undefined
+  const tone = route === '' || route === '7box' || route === 'presenca' || route === 'tecnologia' ? 'dark' : undefined
   const lock = route === '7box' || route === 'presenca'
 
   return (
@@ -125,7 +125,7 @@ export default function App({ initialRoute = '' as Route }: { initialRoute?: Rou
       <main id="conteudo">
         <AnimatePresence mode="wait" initial={false}>
           <motion.div key={route || 'inicio'} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}>
-            {route === '' && <HomePage done={done} onRaioX={openRaioX} onReset={onReset} />}
+            {route === '' && <HomePage live={phase === 'site'} done={done} onRaioX={openRaioX} onReset={onReset} />}
             {route === 'educacao' && <EducacaoPage />}
             {route === '7box' && <SeteBoxPage />}
             {route === 'tecnologia' && <TecnologiaPage />}

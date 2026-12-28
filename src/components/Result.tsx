@@ -68,7 +68,7 @@ export function Result({ answers, onContinue, onReset, onGo, inline = false, cta
           <a href={first.href} onClick={go(first.href)} target={first.href.startsWith('http') ? '_blank' : undefined} rel="noopener"
             className="group relative flex min-h-[300px] flex-col overflow-hidden rounded-3xl p-6 transition-transform duration-500 ease-out-expo hover:-translate-y-1" style={{ background: C.bg, color: C.ink }}>
             <span className="absolute inset-x-0 top-0 h-[58%] overflow-hidden"><FrontArt k={rec.door} small /><span className="absolute inset-x-0 bottom-0 h-1/2" style={{ background: `linear-gradient(180deg, transparent, ${C.bg})` }} /></span>
-            <span className="relative w-fit rounded-full px-2.5 py-1 font-mono text-[10.5px] uppercase tracking-[0.14em] backdrop-blur" style={{ background: C.chip }}>{D.label}</span>
+            <span className="relative w-fit rounded-full px-2.5 py-1 tag backdrop-blur" style={{ background: C.chip }}>{D.label}</span>
             <span className="relative mt-auto block pt-24 text-[25px] font-medium leading-tight tracking-[-0.02em]" style={rec.door === 'ed' ? D.titleStyle : undefined}>{first.n}</span>
             <span className="relative mt-2 block max-w-[34ch] text-[14px] leading-snug opacity-80">{first.d}</span>
             <span className="relative mt-4 inline-flex w-fit items-center gap-2 rounded-full px-4 py-2.5 text-[14px] font-medium transition-[gap] duration-300 group-hover:gap-3" style={{ background: C.btn, color: C.btnInk }}>

@@ -76,7 +76,7 @@ export function QuizCard({ answers, setAnswers, onDone, onStep }: { answers: num
           <motion.div key={i} custom={dir}
             variants={{ enter: (d: number) => ({ opacity: 0, x: d * 32, filter: 'blur(6px)' }), center: { opacity: 1, x: 0, filter: 'blur(0px)' }, exit: (d: number) => ({ opacity: 0, x: d * -20, filter: 'blur(4px)' }) }}
             initial="enter" animate="center" exit="exit" transition={{ duration: 0.4, ease: EASE }}>
-            <p className="font-mono text-[11.5px] uppercase tracking-[0.16em] text-mut">{q.k}</p>
+            <p className="tag text-mut">{q.k}</p>
             <h2 className="mt-2 text-[25px] font-medium leading-[1.14] tracking-[-0.03em] text-ink md:text-[30px]">{q.q}</h2>
             {q.h && <p className="mt-2 text-[14.5px] text-ink2">{q.h}</p>}
             <div className="mt-6 grid gap-2" role={q.m ? 'group' : 'radiogroup'} aria-label={q.q}>

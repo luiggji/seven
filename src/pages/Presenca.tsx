@@ -44,7 +44,7 @@ function Hero() {
     <section aria-labelledby="h-pr" className="relative isolate overflow-hidden pt-[72px]" style={{ background: 'radial-gradient(70% 80% at 75% 40%, #241A4D, #0E0C1A 65%)' }}>
       <div className="mx-auto grid max-w-[1400px] gap-10 px-5 pb-16 pt-6 md:px-10 lg:min-h-[calc(100svh-72px)] lg:grid-cols-[1fr_1.1fr] lg:items-center lg:pb-10">
         <div className="order-2 lg:order-1">
-          <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.8 }} className="font-mono text-[11.5px] uppercase tracking-[0.2em] text-white/45">Presença digital</motion.p>
+          <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.8 }} className="tag text-white/45">Presença digital</motion.p>
           <h1 id="h-pr" className="mt-6 text-[clamp(44px,5.2vw,86px)] font-medium leading-[0.98] tracking-[-0.055em] text-white">
             <Words text="Antes de ligar, o cliente" className="block" delay={0.1} />
             <motion.span className="serif block text-[#B9A3FF]" initial={{ opacity: 0, y: 20, filter: 'blur(8px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} transition={{ duration: 0.9, ease: EASE, delay: 0.45 }}>pesquisa você.</motion.span>

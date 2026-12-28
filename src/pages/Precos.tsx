@@ -3,26 +3,19 @@ import { ArrowUpRight, Check } from 'lucide-react'
 import { EASE, Section, SH, reveal } from '@/components/ui/kit'
 import { Precos } from '@/components/Shop'
 import { Faq } from '@/components/Faq'
-import { BX_PLANS, caixaForte, cursos, mentoria, type Oferta } from '@/data/ofertas'
+import { BX_PLANS } from '@/data/ofertas'
 
 const JUMP: [string, string][] = [['p-educacao', 'Educação'], ['p-7box', '7Box'], ['p-tecnologia', 'Tecnologia'], ['p-presenca', 'Presença digital']]
 
-function Card({ o, feat, i }: { o: Oferta; feat?: boolean; i: number }) {
-  return (
-    <motion.a {...reveal(i * 0.05)} href={o.href} target="_blank" rel="noopener" className={`group flex flex-col rounded-[26px] border bg-card p-6 transition-transform duration-500 ease-out-expo hover:-translate-y-1 md:p-7 ${feat ? 'border-[var(--acc)]' : 'border-line'}`} style={{ boxShadow: feat ? '0 0 0 1px var(--acc)' : undefined }}>
-      <span className={`text-[12.5px] font-medium ${feat ? 'text-acc' : 'text-mut'}`}>{o.tag}</span>
-      <span className="mt-1 block text-[19px] font-medium leading-tight tracking-[-0.015em] text-ink">{o.n}</span>
-      <span className="mt-2 block text-[14.5px] leading-relaxed text-ink2">{o.d}</span>
-      <span className="mt-6 block text-[34px] font-medium leading-none tracking-[-0.045em] text-ink">{o.preco}</span>
-      <span className="mt-1.5 block text-[13px] text-mut">{o.cond}</span>
-      <span className="mt-6 grid gap-2.5 border-t border-line pt-5">{o.pts.map(t => <span key={t} className="flex items-start gap-2.5 text-[14px] leading-snug text-ink"><Check className="mt-0.5 size-4 shrink-0 text-acc" />{t}</span>)}</span>
-      <span className={`mt-auto inline-flex h-11 items-center justify-center gap-2 rounded-full text-[14.5px] font-medium ${feat ? 'bg-acc text-onacc' : 'btn-ink'}`} style={{ marginTop: 28 }}>{o.cta}<ArrowUpRight className="size-4" /></span>
-    </motion.a>
-  )
-}
+const EC = 'https://ellenconrado.com'
+const ED_LINKS: [string, string, string][] = [
+  ['Mentoria Virada Estratégica', '12 semanas em turma pequena, com a Ellen de perto.', `${EC}/mentoria/`],
+  ['Caixa Forte', 'Comunidade de gestão com um tema por mês. Abre em 18/01/2027.', `${EC}/caixa-forte/`],
+  ['Cursos rápidos', 'A consulta que fecha contrato e Seu escritório no Google.', `${EC}/curso/a-consulta-que-fecha-contrato`],
+  ['Aula e diagnóstico grátis', 'Para começar sem pagar nada.', `${EC}/gratis/`],
+]
 
 export function PrecosPage() {
-  const m = mentoria(), cf = caixaForte()
   return (
     <div className="pt-[72px]">
       <section aria-labelledby="h-precos" className="px-5 pb-6 pt-16 md:px-10 md:pt-24">
@@ -39,14 +32,16 @@ export function PrecosPage() {
       </nav>
 
       <Section id="p-educacao" label="Educação">
-        <SH k="Educação · com Ellen Conrado" title={<>Mentoria, comunidade <span className="serif text-acc">e cursos.</span></>} lead="Pagamento pelo ellenconrado.com, no Pix ou no cartão sem juros." />
-        <div className="mt-12 grid gap-3 md:grid-cols-3">
-          <Card o={m} feat i={0} />
-          {cf.slice(0, 2).map((c, j) => <Card key={c.id} o={c} feat={false} i={j + 1} />)}
+        <SH k="Educação · com Ellen Conrado" title={<>Mentoria, comunidade <span className="serif text-acc">e cursos.</span></>} lead="A educação é da Ellen: valores, turmas e inscrição ficam no site dela, ellenconrado.com." />
+        <div className="mt-12 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+          {ED_LINKS.map(([t, d, h], j) => (
+            <motion.a key={t} {...reveal(j * 0.05)} href={h} target="_blank" rel="noopener" className="group flex flex-col rounded-[24px] border border-line bg-card p-6 transition-transform duration-500 ease-out-expo hover:-translate-y-1">
+              <span className="text-[19px] font-medium leading-tight tracking-[-0.015em] text-ink">{t}</span>
+              <span className="mt-2 block text-[14.5px] leading-relaxed text-ink2">{d}</span>
+              <span className="mt-auto inline-flex items-center gap-1.5 pt-6 text-[14.5px] font-medium text-ink">Ver no site da Ellen<ArrowUpRight className="size-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" /></span>
+            </motion.a>
+          ))}
         </div>
-        <h3 className="mt-14 text-[24px] font-medium tracking-[-0.02em] text-ink">Grátis e cursos rápidos</h3>
-        <div className="mt-5 grid gap-3 md:grid-cols-3">{cursos.map((c, j) => <Card key={c.id} o={c} i={j} />)}</div>
-        <p className="mt-5 text-[14px] text-mut">Caixa Forte também tem o plano {cf[2].n.split('· ')[1].toLowerCase()}: {cf[2].preco} {cf[2].cond} ({cf[2].tag.toLowerCase()}).</p>
       </Section>
 
       <Section id="p-7box" label="7Box">

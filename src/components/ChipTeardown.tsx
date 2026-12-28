@@ -155,7 +155,7 @@ export function ChipTeardown({ open, onToggle, className = '' }: { open: boolean
         <div key={c.t} ref={r => { labels.current[j] = r }} className="pointer-events-none absolute left-0 top-0 hidden w-[180px] md:block" style={{ opacity: 0 }}>
           <div className="flex items-start gap-2">
             <span className="mt-[7px] h-px w-6 shrink-0 bg-[#B9A3FF]/70" />
-            <div><p className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-[#B9A3FF]">{c.t}</p><p className="mt-1 text-[12.5px] leading-snug text-white/60">{c.d}</p></div>
+            <div><p className="tag text-[#B9A3FF]">{c.t}</p><p className="mt-1 text-[12.5px] leading-snug text-white/60">{c.d}</p></div>
           </div>
         </div>
       ))}
