@@ -32,3 +32,13 @@ Paleta, fontes e tokens: `src/index.css` (@theme). Modo claro lavanda e modo esc
 - Educação dentro da Seven é porta de entrada: nenhum valor, plano ou condição; tudo leva ao site da Ellen.
 - Cartão do 7Box: azul-noite parado, lilás no hover.
 - Foto do Luiggi inteira, sem zoom.
+
+## Regras da revisão da V9 (21/12/2026, noite)
+- Nada de ponto, losango ou bolinha como enfeite em rótulos, links ativos ou itens de lista ("cara de IA").
+- O descritor "Aceleradora de negócios jurídicos" aparece maior, em Fraunces itálico lilás, sem ponto.
+- Hero: o 7 só monta quando a pessoa clica (nunca sozinho). Começa no traço de luz com o scanner.
+- No modo claro, as animações e os cartões também ficam claros (classe .stage e .pc). Ficam escuros só o hero da início, o hero da Tecnologia, a página de Presença e o painel do Raio-X.
+- Soluções em repouso: as quatro faixas do mesmo tamanho, para nenhuma frente parecer a principal. Educação com a cara da Ellen (vinho, caramelo, Playfair).
+- Cartão do 7Box: hover escuro (azul-noite e roxo profundo), nunca lilás claro.
+- A arte da Tecnologia é o chip de vidro roxo, sem selo e sem papel.
+- Os valores de partida aparecem também na início (seção Quanto custa); a Educação nunca mostra valor.

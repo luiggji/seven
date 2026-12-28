@@ -39,12 +39,12 @@ function Aside({ step, answers, onEnter }: { step: number; answers: number[][]; 
   const answered = answers.filter(a => a && a.length).length
   const R = answered ? rx(answers) : null
   return (
-    <aside className="relative hidden w-[40%] max-w-[580px] shrink-0 flex-col overflow-hidden bg-[#15122B] p-10 text-[#EDEBFA] lg:flex xl:p-12 [@media(max-height:800px)]:[&_.rx-lead]:hidden [@media(max-height:790px)]:[&_.rx-who]:hidden [@media(max-height:720px)]:[&_.rx-part]:hidden" data-mode="dark">
+    <aside className="relative hidden w-[40%] max-w-[580px] shrink-0 flex-col overflow-hidden bg-[#15122B] px-10 pb-14 pt-10 text-[#EDEBFA] lg:flex xl:px-12 xl:pb-16 xl:pt-12 [@media(max-height:800px)]:[&_.rx-lead]:hidden [@media(max-height:790px)]:[&_.rx-who]:hidden [@media(max-height:720px)]:[&_.rx-part]:hidden" data-mode="dark">
       <img src="assets/seven-symbol.png" alt="" aria-hidden="true" className="pointer-events-none absolute -bottom-24 -right-24 w-[420px] rotate-[-8deg] opacity-[.07]" />
       <span aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-[.35]" style={{ backgroundImage: 'radial-gradient(rgba(180,167,255,.25) 1px, transparent 1px)', backgroundSize: '22px 22px', maskImage: 'linear-gradient(180deg, #000, transparent 70%)' }} />
       <motion.span aria-hidden="true" className="pointer-events-none absolute -left-40 -top-40 size-[520px] rounded-full blur-3xl" style={{ background: 'radial-gradient(circle, rgba(124,93,255,.45), transparent 65%)' }} animate={{ x: [0, 40, 0], y: [0, 30, 0] }} transition={{ duration: 14, repeat: Infinity, ease: 'easeInOut' }} />
       <button type="button" onClick={onEnter} className="relative w-fit shrink-0 text-white transition-opacity hover:opacity-80" aria-label="Ir para o site da Seven"><Logo h={30} /></button>
-      <div className="relative mt-[clamp(20px,4vh,48px)]">
+      <div className="relative mt-[clamp(16px,3vh,48px)]">
         <p className="tag text-[#EDEBFA]/55">Raio-X do escritório</p>
         <h1 className="mt-3 text-[clamp(30px,2.6vw,42px)] font-medium leading-[1.05] tracking-[-0.035em]">Descubra onde o seu escritório <span className="serif text-[#B4A7FF]">trava.</span></h1>
         <p className="rx-lead mt-3 max-w-[40ch] text-[15px] leading-relaxed text-white/60">Sete perguntas sobre o seu dia a dia. No final você recebe a nota de cada frente, o ponto que mais trava e o plano para começar.</p>
@@ -55,7 +55,7 @@ function Aside({ step, answers, onEnter }: { step: number; answers: number[][]; 
           {QS.map((q, j) => {
             const done = !!(answers[j] && answers[j].length) && j !== step, cur = j === step
             return (
-              <li key={q.k} className="relative flex items-center gap-3 py-1.5">
+              <li key={q.k} className="relative flex items-center gap-3 py-1.5 [@media(max-height:820px)]:py-[3px]">
                 <span className={`grid size-6 shrink-0 place-items-center rounded-full border text-[11px] transition-all duration-500 ${cur ? 'border-[#B4A7FF] bg-[#B4A7FF] text-[#15122B]' : done ? 'border-[#B4A7FF]/60 text-[#B4A7FF]' : 'border-white/15 text-white/40'}`}>{done ? <Check className="size-3" /> : j + 1}</span>
                 <span className={`text-[14.5px] transition-colors duration-500 ${cur ? 'font-medium text-white' : done ? 'text-white/70' : 'text-white/40'}`}>{q.k}</span>
                 {cur && <motion.span layoutId="aside-cur" className="ml-auto h-px w-8 bg-[#B4A7FF]" />}
@@ -70,7 +70,7 @@ function Aside({ step, answers, onEnter }: { step: number; answers: number[][]; 
           <span className="max-w-[12ch] text-[12.5px] leading-snug text-white/50">{R ? 'nota parcial do escritório' : 'a sua nota aparece aqui'}</span>
         </div>
       </div>
-      <div className="rx-part relative mt-[clamp(14px,3vh,32px)] rounded-2xl border border-white/10 bg-white/[.04] p-5">
+      <div className="rx-part relative mb-6 mt-[clamp(12px,2.4vh,32px)] rounded-2xl border border-white/10 bg-white/[.04] p-5">
         <div className="flex items-center justify-between"><p className="tag text-[#EDEBFA]/55">Leitura parcial</p><p className="text-[12px] text-[#EDEBFA]/40">{R ? 'muda a cada resposta' : 'começa na primeira resposta'}</p></div>
         <div className="mt-4 grid gap-3">
           {FR.map(f => {

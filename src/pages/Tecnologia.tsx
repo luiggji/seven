@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { useDark } from '@/lib/mode'
 import { AnimatePresence, LayoutGroup, motion, useMotionValueEvent, useScroll } from 'motion/react'
 import { ArrowDown, ArrowRight, ArrowUpRight, Bell, CalendarDays, Check, FileSpreadsheet, FileText, Globe, Mail, MessageCircle, MousePointerClick, Plus, Smartphone, Stamp, UserRound, Workflow } from 'lucide-react'
 import { EASE, Section, SH, reveal } from '@/components/ui/kit'
@@ -119,10 +120,14 @@ function Papel({ p }: { p: number }) {
   const done = p > 0.9
   return (
     <div className="relative mx-auto aspect-[1/1.414] w-full max-w-[400px] rounded-[4px] bg-[#FDFCF9] text-[#1B1A24] shadow-[0_2px_0_#e9e6dd,0_4px_0_#f4f2ec,0_40px_80px_-30px_rgba(10,6,30,.6)]" style={{ fontFamily: '"Times New Roman", Georgia, serif' }}>
-      <motion.div animate={{ opacity: p > 0.12 ? 1 : 0.15 }} className="flex items-center justify-between border-b border-[#1B1A24]/15 px-[8%] pb-3 pt-[6%] text-[#15122B]">
-        <Logo h={18} />
-        <span className="text-right font-sans text-[8px] uppercase leading-tight tracking-[0.14em] text-[#15122B]/55">Seu escritório<br />Advocacia</span>
-      </motion.div>
+      <div className="relative flex items-center justify-between border-b border-[#1B1A24]/15 px-[8%] pb-3 pt-[6%] text-[#15122B]">
+        {/* o logo chega carimbado: desce grande, assenta e deixa um eco de tinta */}
+        <motion.span className="relative inline-block origin-left" initial={false} animate={p > 0.12 ? { scale: 1, opacity: 1, rotate: 0, filter: 'blur(0px)' } : { scale: 1.9, opacity: 0, rotate: -6, filter: 'blur(3px)' }} transition={{ type: 'spring', stiffness: 520, damping: 22, mass: 0.8 }}>
+          <Logo h={18} />
+          <motion.span aria-hidden="true" className="absolute -inset-2 rounded-md border border-[#5B3FE0]" initial={false} animate={p > 0.12 ? { opacity: [0, 0.55, 0], scale: [0.9, 1.15, 1.3] } : { opacity: 0 }} transition={{ duration: 0.7, delay: 0.1 }} />
+        </motion.span>
+        <motion.span initial={false} animate={{ opacity: p > 0.16 ? 1 : 0 }} transition={{ duration: 0.5 }} className="text-right font-sans text-[8px] uppercase leading-tight tracking-[0.14em] text-[#15122B]/55">Seu escritório<br />Advocacia</motion.span>
+      </div>
       <div className="px-[9%] pt-[6%] text-[10.5px] leading-[1.65] md:text-[11.5px]">
         <motion.p animate={{ opacity: p > 0.24 ? 1 : 0, y: p > 0.24 ? 0 : 4 }} className="text-center text-[10px] font-bold uppercase leading-snug tracking-wide md:text-[10.5px]">Excelentíssimo(a) Senhor(a) Juiz(a) de Direito da Vara de Família da Comarca de ___</motion.p>
         <div className="mt-[7%] text-justify indent-8">
@@ -207,38 +212,39 @@ function Montar() {
   const inCart = items.some(x => x.id === 'ia')
   const tog = (a: string) => setAreas(s => (s.includes(a) ? s.filter(x => x !== a) : [...s, a]))
   const box = useRef<HTMLDivElement>(null), hub = useRef<HTMLDivElement>(null)
+  const dark = useDark()
   const refs = useRef(AREAS.map(() => ({ current: null as HTMLButtonElement | null })))
   return (
     <Section id="montar" label="Monte o seu Estagiário de IA">
       <SH k="Monte o seu" title={<>Escolha as áreas. <span className="serif text-acc">Ele liga na hora.</span></>} lead={`Cada área a mais soma ${brl(IA.extra)} na implantação e ${brl(IA.mExtra)} na manutenção.`} />
       <div className="mt-14 grid gap-3 lg:grid-cols-[1.45fr_.55fr]">
-        <motion.div {...reveal()} data-mode="dark" className="relative overflow-hidden rounded-[30px] text-white" style={{ background: 'radial-gradient(55% 65% at 50% 50%, #2A1F5C, #0B0A16 78%)' }}>
-          <span aria-hidden="true" className="absolute left-1/2 top-1/2 size-[70%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/[.06]" />
-          <span aria-hidden="true" className="absolute left-1/2 top-1/2 size-[42%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-dashed border-white/[.08] [animation:spin_40s_linear_infinite]" />
+        <motion.div {...reveal()} className="stage relative overflow-hidden rounded-[30px] border border-line">
+          <span aria-hidden="true" className="absolute left-1/2 top-1/2 size-[70%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-acc/15" />
+          <span aria-hidden="true" className="absolute left-1/2 top-1/2 size-[42%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-dashed border-acc/20 [animation:spin_40s_linear_infinite]" />
           <div ref={box} className="relative hidden aspect-[16/11] md:block">
             {AREAS.map((a, i) => {
               const ang = (-90 + i * (360 / AREAS.length)) * (Math.PI / 180)
               const on = areas.includes(a)
               return (
                 <motion.button key={a} ref={el => { refs.current[i].current = el }} type="button" onClick={() => tog(a)} aria-pressed={on} whileHover={{ scale: 1.06 }} whileTap={{ scale: 0.94 }}
-                  className={`absolute z-10 flex -translate-x-1/2 -translate-y-1/2 items-center gap-2 rounded-full border py-1.5 pl-1.5 pr-3.5 text-[13px] font-medium transition-colors duration-300 ${on ? 'border-[#B9A3FF]/60 bg-[#1A1440] text-white shadow-[0_0_28px_rgba(124,92,255,.45)]' : 'border-white/10 bg-[#0E0C1C] text-white/50 hover:border-white/25 hover:text-white'}`}
+                  className={`absolute z-10 flex -translate-x-1/2 -translate-y-1/2 items-center gap-2 rounded-full border py-1.5 pl-1.5 pr-3.5 text-[13px] font-medium transition-colors duration-300 ${on ? 'border-acc/50 bg-card text-ink shadow-[0_0_28px_rgba(124,92,255,.35)] dark:bg-[#1A1440]' : 'border-line bg-card/70 text-ink2 hover:border-line2 hover:text-ink dark:bg-[#0E0C1C]'}`}
                   style={{ left: `${50 + 40 * Math.cos(ang)}%`, top: `${50 + 40 * Math.sin(ang)}%` }}>
-                  <span className={`grid size-6 place-items-center rounded-full transition-colors ${on ? 'bg-[#7C5CFF] text-white' : 'bg-white/[.06] text-white/40'}`}>{on ? <Check className="size-3.5" /> : <Plus className="size-3.5" />}</span>{a}
+                  <span className={`grid size-6 place-items-center rounded-full transition-colors ${on ? 'bg-[#7C5CFF] text-white' : 'bg-ink/[.06] text-mut'}`}>{on ? <Check className="size-3.5" /> : <Plus className="size-3.5" />}</span>{a}
                 </motion.button>
               )
             })}
             <motion.div ref={hub} key={n} initial={{ scale: 0.92 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 380, damping: 14 }} className="absolute left-1/2 top-1/2 z-10 grid size-[20%] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-[#B9A3FF]/50 text-center" style={{ background: 'radial-gradient(circle at 35% 30%, #6B4DF0, #1E1650 72%)', boxShadow: `0 0 0 10px rgba(124,92,255,.10), 0 0 0 22px rgba(124,92,255,.05), 0 0 ${40 + areas.length * 8}px rgba(124,92,255,${0.3 + areas.length * 0.05})` }}>
               <span><img src="assets/seven-symbol.png" alt="" className="mx-auto w-[38%]" /><span className="mt-1.5 block text-[12.5px] text-white/80">{areas.length} {areas.length === 1 ? 'área' : 'áreas'}</span></span>
             </motion.div>
-            {AREAS.map((a, i) => <AnimatedBeam key={a} container={box} from={refs.current[i]} to={hub} fromSide="center" toSide="center" duration={2.2 + (i % 3) * 0.35} delay={i * 0.15} active={areas.includes(a)} hot={areas.includes(a)} dots={false} c1="#7C5CFF" c2="#E6DCFF" />)}
+            {AREAS.map((a, i) => <AnimatedBeam key={a} container={box} from={refs.current[i]} to={hub} fromSide="center" toSide="center" duration={2.2 + (i % 3) * 0.35} delay={i * 0.15} active={areas.includes(a)} hot={areas.includes(a)} dots={false} c1="#7C5CFF" c2={dark ? '#E6DCFF' : '#A58CFF'} />)}
           </div>
           <div className="relative grid grid-cols-2 gap-2 p-5 md:hidden">
-            {AREAS.map(a => { const on = areas.includes(a); return <button key={a} type="button" onClick={() => tog(a)} aria-pressed={on} className={`flex h-11 items-center gap-2 rounded-full border px-3 text-left text-[13px] font-medium ${on ? 'border-[#7C5CFF] bg-[#7C5CFF]/20 text-white' : 'border-white/10 text-white/60'}`}><span className={`size-2 shrink-0 rounded-full ${on ? 'bg-[#E5DCFF]' : 'bg-white/25'}`} /><span className="truncate">{a}</span></button> })}
+            {AREAS.map(a => { const on = areas.includes(a); return <button key={a} type="button" onClick={() => tog(a)} aria-pressed={on} className={`flex h-11 items-center gap-2 rounded-full border px-3 text-left text-[13px] font-medium ${on ? 'border-acc bg-acc/15 text-ink' : 'border-line text-ink2'}`}>{on ? <Check className="size-3.5 shrink-0 text-acc" /> : <Plus className="size-3.5 shrink-0 text-mut" />}<span className="truncate">{a}</span></button> })}
           </div>
-          <p className="relative pb-5 text-center text-[12.5px] text-white/45 md:absolute md:inset-x-0 md:bottom-4 md:pb-0">Clique numa área para ligar ou desligar.</p>
+          <p className="relative pb-5 text-center text-[12.5px] text-mut md:absolute md:inset-x-0 md:bottom-4 md:pb-0">Clique numa área para ligar ou desligar.</p>
         </motion.div>
         <motion.aside {...reveal(0.06)} className="flex flex-col rounded-[30px] border border-line bg-card p-7" style={{ boxShadow: 'var(--shadow)' }}>
-          <p className="eyebrow !text-[11px]">Implantação · pagamento único</p>
+          <p className="text-[13.5px] text-mut">Implantação, pagamento único</p>
           <p className="mt-3 flex flex-wrap items-baseline gap-x-2 text-[44px] font-medium leading-none tracking-[-0.05em] text-ink"><Rolling v={brl(now)} />{lancOn() && <s className="text-[15px] font-normal tracking-normal text-mut">{brl(full)}</s>}</p>
           <p className="mt-3 text-[14px] text-ink2">+ <Rolling v={brl(mo)} />/mês de manutenção: ajustes, modelos novos e atualizações</p>
           <ul className="mt-6 grid gap-2.5 border-t border-line pt-5">{PK.ia.inc.map(t => <li key={t} className="flex items-start gap-2.5 text-[14px] text-ink"><Check className="mt-0.5 size-4 shrink-0 text-acc" />{t}</li>)}</ul>
@@ -260,9 +266,9 @@ const EVENTOS: { I: typeof Mail; c: string; t: string; d: string; q: string }[] 
 ]
 function Toast({ I, c, t, d, q }: (typeof EVENTOS)[number]) {
   return (
-    <div className="flex items-center gap-3 rounded-2xl border border-white/[.08] bg-[#14112A]/95 p-3 shadow-[0_10px_30px_-12px_rgba(0,0,0,.6)] backdrop-blur">
+    <div className="flex items-center gap-3 rounded-2xl border border-line bg-card/95 p-3 shadow-[0_10px_30px_-14px_rgba(21,18,43,.35)] backdrop-blur">
       <span className="grid size-9 shrink-0 place-items-center rounded-xl" style={{ background: `${c}26`, color: c }}><I className="size-[17px]" /></span>
-      <span className="min-w-0 flex-1"><span className="flex items-center gap-2 text-[13px] font-medium text-white">{t}<span className="text-[11px] font-normal text-white/35">{q}</span></span><span className="block truncate text-[12px] text-white/55">{d}</span></span>
+      <span className="min-w-0 flex-1"><span className="flex items-center gap-2 text-[13px] font-medium text-ink">{t}<span className="text-[11px] font-normal text-mut">{q}</span></span><span className="block truncate text-[12px] text-ink2">{d}</span></span>
     </div>
   )
 }
@@ -272,8 +278,8 @@ function Fluxo() {
   const outs = [useRef<HTMLSpanElement>(null), useRef<HTMLSpanElement>(null), useRef<HTMLSpanElement>(null)]
   const node = (I: typeof Mail, c: string, t: string, r: React.Ref<HTMLSpanElement>) => (
     <span className="flex flex-col items-center gap-1">
-      <span ref={r} className="relative z-10 grid size-10 place-items-center rounded-full border border-white/12 bg-[#120F24] shadow-[0_0_0_5px_rgba(255,255,255,.03)]" style={{ color: c }}><I className="size-[18px]" /></span>
-      <span className="text-[11px] text-white/50">{t}</span>
+      <span ref={r} className="relative z-10 grid size-10 place-items-center rounded-full border border-line bg-card shadow-[0_0_0_5px_color-mix(in_srgb,var(--ink)_4%,transparent)]" style={{ color: c }}><I className="size-[18px]" /></span>
+      <span className="text-[11px] text-ink2">{t}</span>
     </span>
   )
   return (
@@ -340,9 +346,9 @@ function SobMedida() {
           <motion.div key={id} {...reveal(j * 0.06)}>
             <Spot className="h-full rounded-[28px]">
               <article className="flex h-full flex-col overflow-hidden rounded-[28px] border border-line bg-card">
-                <div data-mode="dark" className="relative overflow-hidden p-5 pb-4" style={{ background: 'radial-gradient(80% 90% at 50% 0%, #2A1F5C, #0B0A16 75%)' }}>
-                  <span aria-hidden="true" className="absolute inset-0 opacity-50" style={{ backgroundImage: 'radial-gradient(rgba(185,163,255,.14) 1px, transparent 1px)', backgroundSize: '18px 18px', maskImage: 'radial-gradient(ellipse at 50% 30%, #000, transparent 70%)' }} />
-                  <div className="relative h-[338px]">{vis}</div><p className="relative mt-1 text-center text-[11.5px] text-white/40">{cap}</p>
+                <div className="stage relative overflow-hidden border-b border-line p-5 pb-4">
+                  <span aria-hidden="true" className="stage-dots absolute inset-0 opacity-60" style={{ maskImage: 'radial-gradient(ellipse at 50% 30%, #000, transparent 70%)' }} />
+                  <div className="relative h-[338px]">{vis}</div><p className="relative mt-1 text-center text-[11.5px] text-mut">{cap}</p>
                 </div>
                 <div className="flex flex-1 flex-col p-7 md:p-8">
                   <I className="size-6 text-acc" />
@@ -371,21 +377,21 @@ function Chamada() {
   const [m, setM] = useState({ x: 50, y: 30 })
   return (
     <Section label="Comece agora" className="pt-0 md:pt-0">
-      <motion.div {...reveal()} data-mode="dark" onPointerMove={e => { const r = e.currentTarget.getBoundingClientRect(); setM({ x: ((e.clientX - r.left) / r.width) * 100, y: ((e.clientY - r.top) / r.height) * 100 }) }}
-        className="relative isolate overflow-hidden rounded-[36px] border border-white/10 p-10 text-center text-white md:p-20" style={{ background: "#0B0A16" }}>
-        <span aria-hidden="true" className="absolute -inset-[40%] -z-10 opacity-70 [animation:spin_22s_linear_infinite]" style={{ background: 'conic-gradient(from 0deg, transparent 0deg, rgba(124,92,255,.55) 60deg, transparent 120deg, rgba(249,219,91,.18) 200deg, transparent 260deg, rgba(185,163,255,.35) 320deg, transparent 360deg)', filter: 'blur(60px)' }} />
-        <span aria-hidden="true" className="absolute inset-0 -z-10" style={{ background: `radial-gradient(420px circle at ${m.x}% ${m.y}%, rgba(185,163,255,.22), transparent 60%)` }} />
-        <span aria-hidden="true" className="absolute inset-0 -z-10 opacity-40" style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.06) 1px, transparent 1px)', backgroundSize: '44px 44px', maskImage: 'radial-gradient(ellipse at center, #000 30%, transparent 75%)' }} />
+      <motion.div {...reveal()} onPointerMove={e => { const r = e.currentTarget.getBoundingClientRect(); setM({ x: ((e.clientX - r.left) / r.width) * 100, y: ((e.clientY - r.top) / r.height) * 100 }) }}
+        className="stage relative isolate overflow-hidden rounded-[36px] border border-line p-10 text-center md:p-20">
+        <span aria-hidden="true" className="absolute -inset-[40%] -z-10 opacity-70 [animation:spin_22s_linear_infinite]" style={{ background: 'conic-gradient(from 0deg, transparent 0deg, rgba(124,92,255,.45) 60deg, transparent 120deg, rgba(249,219,91,.16) 200deg, transparent 260deg, rgba(185,163,255,.35) 320deg, transparent 360deg)', filter: 'blur(60px)' }} />
+        <span aria-hidden="true" className="absolute inset-0 -z-10" style={{ background: `radial-gradient(420px circle at ${m.x}% ${m.y}%, color-mix(in srgb, var(--acc) 18%, transparent), transparent 60%)` }} />
+        <span aria-hidden="true" className="absolute inset-0 -z-10 opacity-60" style={{ backgroundImage: 'linear-gradient(color-mix(in srgb, var(--acc) 12%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--acc) 12%, transparent) 1px, transparent 1px)', backgroundSize: '44px 44px', maskImage: 'radial-gradient(ellipse at center, #000 30%, transparent 75%)' }} />
         {[[8, 18, -12], [86, 22, 10], [14, 72, 8], [82, 70, -8]].map(([x, y, r], j) => (
-          <motion.span key={j} aria-hidden="true" className="absolute hidden h-24 w-[68px] rounded-md bg-white/90 p-2 shadow-2xl md:block" style={{ left: `${x}%`, top: `${y}%`, rotate: r }} animate={{ y: [0, -10, 0] }} transition={{ duration: 5 + j, repeat: Infinity, ease: 'easeInOut' }}>
+          <motion.span key={j} aria-hidden="true" className="absolute hidden h-24 w-[68px] rounded-md border border-line bg-white p-2 shadow-xl md:block" style={{ left: `${x}%`, top: `${y}%`, rotate: r }} animate={{ y: [0, -10, 0] }} transition={{ duration: 5 + j, repeat: Infinity, ease: 'easeInOut' }}>
             <span className="block h-1.5 w-8 rounded bg-[#5B3FE0]" />{[90, 70, 85, 60].map((w, k) => <span key={k} className="mt-1.5 block h-1 rounded bg-[#15122B]/20" style={{ width: `${w}%` }} />)}
           </motion.span>
         ))}
         <h2 className="mx-auto max-w-[20ch] text-[clamp(30px,4vw,58px)] font-medium leading-[1.04] tracking-[-0.045em]">Quanto da sua semana vai para peças parecidas?</h2>
-        <p className="mx-auto mt-4 max-w-[48ch] text-[17px] text-white/65">Conte quais peças você mais faz. A gente diz em quais áreas o estagiário ajuda mais e quanto custa.</p>
+        <p className="mx-auto mt-4 max-w-[48ch] text-[17px] text-ink2">Conte quais peças você mais faz. A gente diz em quais áreas o estagiário ajuda mais e quanto custa.</p>
         <div className="mt-9 flex flex-wrap justify-center gap-3">
-          <a href="#/tecnologia/montar" className="inline-flex h-[52px] items-center gap-2 rounded-full bg-white px-7 text-[15.5px] font-medium text-[#0B0A16]">Montar o meu<ArrowRight className="size-4" /></a>
-          <a href={href('contato')} className="inline-flex h-[52px] items-center gap-2 rounded-full border border-white/25 px-7 text-[15.5px] font-medium hover:bg-white/10">Falar com a Seven<ArrowUpRight className="size-4" /></a>
+          <a href="#/tecnologia/montar" className="btn-ink inline-flex h-[52px] items-center gap-2 rounded-full px-7 text-[15.5px] font-medium">Montar o meu<ArrowRight className="size-4" /></a>
+          <a href={href('contato')} className="inline-flex h-[52px] items-center gap-2 rounded-full border border-line2 px-7 text-[15.5px] font-medium text-ink hover:bg-card">Falar com a Seven<ArrowUpRight className="size-4" /></a>
         </div>
       </motion.div>
     </Section>

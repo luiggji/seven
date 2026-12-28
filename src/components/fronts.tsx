@@ -24,11 +24,11 @@ const BOX_7 = 'M1412,123L1394,88L90,88L357,494L478,476L429,287L1089,287L679,1026
 export function BoxArt({ className = '', logo = 'w-[30%] max-w-[170px]' }: { className?: string; logo?: string }) {
   return (
     <span className={`absolute inset-0 overflow-hidden ${className}`} style={{ background: 'radial-gradient(80% 90% at 50% 45%, #15214A, #0A1022 72%)' }} aria-hidden="true">
-      <span className="absolute inset-0 opacity-0 transition-opacity duration-700 ease-out group-hover:opacity-100" style={{ background: 'radial-gradient(75% 85% at 50% 50%, #A98CF2, #5B3FC4 45%, #231A57 85%)' }} />
+      <span className="absolute inset-0 opacity-0 transition-opacity duration-700 ease-out group-hover:opacity-100" style={{ background: 'radial-gradient(70% 80% at 50% 50%, #2B2170, #17143F 50%, #0A1022 88%)' }} />
       <span className="absolute inset-0 opacity-[.08]" style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,.7) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.7) 1px, transparent 1px)', backgroundSize: '30px 30px', maskImage: 'radial-gradient(circle at 50% 50%, #000 10%, transparent 62%)' }} />
       <svg viewBox="48 39 1408 1202" className="absolute -right-[12%] -top-[22%] h-[150%] w-auto rotate-[-8deg] transition-transform duration-[1200ms] ease-out-expo group-hover:-translate-x-[3%] group-hover:rotate-[-4deg]">
         <path d={BOX_7} fill="none" stroke="rgba(255,255,255,.10)" strokeWidth="6" />
-        <path d="M819,447L626,447L477,689L572,878Z" fill="none" stroke="rgba(198,161,248,.22)" strokeWidth="6" />
+        <path d="M819,447L626,447L477,689L572,878Z" fill="none" stroke="rgba(198,161,248,.22)" strokeWidth="6" className="transition-[stroke] duration-700 group-hover:stroke-[rgba(198,161,248,.55)]" />
       </svg>
       <img src="assets/7box-logo.svg" alt="" className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 transition-transform duration-700 ease-out-expo group-hover:-translate-y-[54%] ${logo}`} />
     </span>
@@ -84,22 +84,32 @@ export function SolutionCard({ f, i, rec }: { f: Front; i: number; rec?: boolean
 // As quatro frentes como faixas lado a lado: a escolhida abre, as outras viram tiras.
 // A moldura acende, a imagem se afasta e o título entra deslizando ao lado do ícone.
 export function FrontSelector({ rec }: { rec?: Door | null }) {
-  const [a, setA] = useState(Math.max(0, FRONTS.findIndex(f => f.k === rec)))
+  // sem nenhuma aberta, as quatro ficam do mesmo tamanho (nenhuma frente parece "a principal"); o mouse abre uma
+  const [a, setA] = useState(-1)
+  const ED = { fontFamily: 'var(--font-ellen)', fontStyle: 'italic' as const }
   return (
-    <div className="mt-14 flex flex-col gap-2.5 lg:h-[580px] lg:flex-row lg:gap-3" role="list">
+    <div className="mt-14 flex flex-col gap-2.5 lg:h-[580px] lg:flex-row lg:gap-3" role="list" onPointerLeave={e => { if (e.pointerType === 'mouse') setA(-1) }}>
       {FRONTS.map((f, j) => {
-        const on = a === j
+        const on = a === j, rest = a === -1, ed = f.k === 'ed'
+        const shade = ed ? '42,21,32' : '10,8,22'
         return (
           <a key={f.k} role="listitem" href={href(f.r)} onPointerEnter={e => { if (e.pointerType === 'mouse') setA(j) }} onFocus={() => setA(j)} onClick={e => { if (!on && innerWidth < 1024) { e.preventDefault(); setA(j) } }}
             aria-label={`${f.n}: ${f.line}`}
-            className={`group relative isolate overflow-hidden rounded-[28px] text-white transition-[flex-grow,height,box-shadow] duration-700 ease-out-expo lg:h-auto lg:min-w-[88px] lg:[flex:var(--g)_1_0%] ${on ? 'h-[460px] shadow-[0_0_0_1.5px_var(--acc),0_30px_80px_-30px_color-mix(in_srgb,var(--acc)_70%,transparent)]' : 'h-[92px] shadow-[0_0_0_1px_var(--line)]'}`}
-            style={{ ['--g' as string]: on ? 5 : 1 }}>
-            <span className={`absolute inset-0 transition-transform duration-[1200ms] ease-out-expo ${on ? 'scale-100' : 'scale-[1.12]'}`}><FrontArt k={f.k} /></span>
-            <span className={`absolute inset-0 transition-opacity duration-700 ${on ? 'opacity-100' : 'opacity-90'}`} style={{ background: on ? 'linear-gradient(180deg, rgba(10,8,22,0) 30%, rgba(10,8,22,.55) 58%, rgba(10,8,22,.94))' : 'linear-gradient(180deg, rgba(10,8,22,.35), rgba(10,8,22,.85))' }} />
-            {/* fechada: o nome em pé, com o ícone embaixo (no celular, deitado) */}
-            <span className={`absolute inset-x-0 bottom-0 flex items-center gap-3 p-5 transition-opacity duration-300 lg:inset-y-0 lg:flex-col lg:justify-end lg:p-0 lg:pb-6 ${on ? 'pointer-events-none opacity-0' : 'opacity-100 delay-200'}`}>
+            className={`group relative isolate overflow-hidden rounded-[28px] text-white transition-[flex-grow,height,box-shadow] duration-700 ease-out-expo lg:h-auto lg:min-w-[88px] lg:[flex:var(--g)_1_0%] ${on ? `h-[460px] ${ed ? 'shadow-[0_0_0_1.5px_#C9A288,0_30px_80px_-30px_rgba(138,74,94,.7)]' : 'shadow-[0_0_0_1.5px_var(--acc),0_30px_80px_-30px_color-mix(in_srgb,var(--acc)_70%,transparent)]'}` : 'h-[92px] shadow-[0_0_0_1px_var(--line)]'}`}
+            style={{ ['--g' as string]: on ? 5 : rest ? 1.6 : 1 }}>
+            <span className={`absolute inset-0 transition-transform duration-[1200ms] ease-out-expo ${on ? 'scale-100' : 'scale-[1.08]'}`}><FrontArt k={f.k} /></span>
+            <span className="absolute inset-0 transition-opacity duration-700" style={{ background: on ? `linear-gradient(180deg, rgba(${shade},0) 30%, rgba(${shade},.6) 58%, rgba(${shade},.95))` : `linear-gradient(180deg, rgba(${shade},.15) 35%, rgba(${shade},.9))` }} />
+            {/* em repouso: nome e frase na base de cada faixa */}
+            <span className={`absolute inset-x-0 bottom-0 hidden p-6 transition-opacity duration-300 lg:block ${rest ? 'opacity-100 delay-150' : 'pointer-events-none opacity-0'}`}>
               <MenuIcon id={f.k === 'bx' ? 'box7' : f.k} k={f.k} />
-              <span className="text-[19px] font-medium tracking-[-0.02em] lg:mb-3 lg:[transform:rotate(180deg)] lg:[writing-mode:vertical-rl]">{f.n}</span>
+              <span className="mt-4 block text-[13px] text-white/60">{f.tag}</span>
+              <span className="mt-1 block text-[26px] font-medium leading-none tracking-[-0.03em]" style={ed ? ED : undefined}>{f.n}</span>
+              <span className="mt-2.5 block max-w-[28ch] text-[14px] leading-snug text-white/70">{f.line}</span>
+            </span>
+            {/* fechada ao lado de uma aberta: o nome em pé (no celular, deitado) */}
+            <span className={`absolute inset-x-0 bottom-0 flex items-center gap-3 p-5 transition-opacity duration-300 lg:inset-y-0 lg:flex-col lg:justify-end lg:p-0 lg:pb-6 ${!on && !rest ? 'opacity-100 delay-200' : 'opacity-0 lg:pointer-events-none'} ${rest ? 'max-lg:opacity-100' : ''}`}>
+              <MenuIcon id={f.k === 'bx' ? 'box7' : f.k} k={f.k} />
+              <span className="text-[19px] font-medium tracking-[-0.02em] lg:mb-3 lg:[transform:rotate(180deg)] lg:[writing-mode:vertical-rl]" style={ed ? ED : undefined}>{f.n}</span>
             </span>
             {/* aberta: o conteúdo */}
             <AnimatePresence>
@@ -107,14 +117,14 @@ export function FrontSelector({ rec }: { rec?: Door | null }) {
                 <motion.span key="o" className="absolute inset-x-0 bottom-0 block p-6 md:p-8" initial="h" animate="v" exit="h" variants={{ h: {}, v: { transition: { staggerChildren: 0.06, delayChildren: 0.18 } } }}>
                   <motion.span variants={{ h: { opacity: 0, x: -18 }, v: { opacity: 1, x: 0 } }} transition={{ duration: 0.5, ease: EASE }} className="flex items-center gap-3">
                     <MenuIcon id={f.k === 'bx' ? 'box7' : f.k} k={f.k} />
-                    <span><span className="block text-[13px] text-white/60">{f.tag}</span><span className="block text-[clamp(26px,2.6vw,36px)] font-medium leading-none tracking-[-0.035em]" style={f.k === 'ed' ? { fontFamily: 'var(--font-ellen)', fontStyle: 'italic' } : undefined}>{f.n}</span></span>
+                    <span><span className="block text-[13px] text-white/60">{f.tag}</span><span className="block text-[clamp(26px,2.6vw,36px)] font-medium leading-none tracking-[-0.035em]" style={ed ? ED : undefined}>{f.n}</span></span>
                   </motion.span>
                   <motion.span variants={{ h: { opacity: 0, y: 10 }, v: { opacity: 1, y: 0 } }} transition={{ duration: 0.5, ease: EASE }} className="mt-4 block max-w-[46ch] text-[15.5px] leading-relaxed text-white/80">{f.line}</motion.span>
                   <motion.span variants={{ h: { opacity: 0, y: 10 }, v: { opacity: 1, y: 0 } }} transition={{ duration: 0.5, ease: EASE }} className="mt-4 flex flex-wrap gap-x-5 gap-y-1.5">
-                    {f.pts.map(t => <span key={t} className="flex items-center gap-1.5 text-[13.5px] text-white/85"><Check className="size-3.5 text-[#C4B2FF]" />{t}</span>)}
+                    {f.pts.map(t => <span key={t} className="flex items-center gap-1.5 text-[13.5px] text-white/85"><Check className="size-3.5" style={{ color: ed ? '#E8C2A8' : '#C4B2FF' }} />{t}</span>)}
                   </motion.span>
                   <motion.span variants={{ h: { opacity: 0, y: 10 }, v: { opacity: 1, y: 0 } }} transition={{ duration: 0.5, ease: EASE }} className="mt-6 flex items-center justify-between gap-4">
-                    <span className="inline-flex h-11 items-center gap-2 rounded-full bg-white pl-5 pr-1.5 text-[14.5px] font-medium text-[#0B0A16]">{f.cta}<span className="grid size-8 place-items-center rounded-full bg-[#0B0A16] text-white transition-transform duration-500 group-hover:rotate-45"><ArrowUpRight className="size-4" /></span></span>
+                    <span className="inline-flex h-11 items-center gap-2 rounded-full pl-5 pr-1.5 text-[14.5px] font-medium" style={{ background: ed ? '#FAF1EA' : '#FFFFFF', color: ed ? '#2A1A1E' : '#0B0A16' }}>{f.cta}<span className="grid size-8 place-items-center rounded-full text-white transition-transform duration-500 group-hover:rotate-45" style={{ background: ed ? '#5A2A38' : '#0B0A16' }}><ArrowUpRight className="size-4" /></span></span>
                     {rec === f.k && <span className="text-[13px] text-white/70">Indicada pelo seu Raio-X</span>}
                   </motion.span>
                 </motion.span>

@@ -9,7 +9,7 @@ type P = {
   container: RefObject<HTMLElement | null>; from: RefObject<HTMLElement | null>; to: RefObject<HTMLElement | null>
   curvature?: number; reverse?: boolean; duration?: number; delay?: number; repeatDelay?: number
   c1?: string; c2?: string; width?: number; dim?: boolean; active?: boolean; hot?: boolean
-  fromSide?: Side; toSide?: Side; dots?: boolean
+  fromSide?: Side; toSide?: Side; dots?: boolean; fromDy?: number; toDy?: number; rail?: number
 }
 const pt = (r: DOMRect, c: DOMRect, s: Exclude<Side, 'auto'>) => {
   const x = r.left - c.left, y = r.top - c.top
@@ -19,7 +19,7 @@ const pt = (r: DOMRect, c: DOMRect, s: Exclude<Side, 'auto'>) => {
   if (s === 'bottom') return [x + r.width / 2, y + r.height]
   return [x + r.width / 2, y + r.height / 2]
 }
-export function AnimatedBeam({ container, from, to, curvature = 0, reverse = false, duration = 3.2, delay = 0, repeatDelay = 0.6, c1 = '#7C5CFF', c2 = '#C9B8FF', width = 1.6, dim = false, active = true, hot = false, fromSide = 'auto', toSide = 'auto', dots = true }: P) {
+export function AnimatedBeam({ container, from, to, curvature = 0, reverse = false, duration = 3.2, delay = 0, repeatDelay = 0.6, c1 = '#7C5CFF', c2 = '#C9B8FF', width = 1.6, dim = false, active = true, hot = false, fromSide = 'auto', toSide = 'auto', dots = true, fromDy = 0, toDy = 0, rail = 0.13 }: P) {
   const id = useId().replace(/:/g, '')
   const rm = useReducedMotion()
   const [g, setG] = useState({ d: '', w: 0, h: 0, a: [0, 0], b: [0, 0] })
@@ -31,7 +31,8 @@ export function AnimatedBeam({ container, from, to, curvature = 0, reverse = fal
       const horiz = Math.abs((ra.left + ra.width / 2) - (rb.left + rb.width / 2)) >= Math.abs((ra.top + ra.height / 2) - (rb.top + rb.height / 2))
       const aS = fromSide !== 'auto' ? fromSide : horiz ? (ra.left < rb.left ? 'right' : 'left') : (ra.top < rb.top ? 'bottom' : 'top')
       const bS = toSide !== 'auto' ? toSide : horiz ? (ra.left < rb.left ? 'left' : 'right') : (ra.top < rb.top ? 'top' : 'bottom')
-      const [sx, sy] = pt(ra, r, aS), [ex, ey] = pt(rb, r, bS)
+      const [sx, sy0] = pt(ra, r, aS), [ex, ey0] = pt(rb, r, bS)
+      const sy = sy0 + fromDy, ey = ey0 + toDy
       let d: string
       if (curvature) d = `M ${sx},${sy} Q ${(sx + ex) / 2},${(sy + ey) / 2 - curvature} ${ex},${ey}`
       else if (horiz) { const k = Math.max(24, Math.abs(ex - sx) * 0.5); const sgn = ex > sx ? 1 : -1; d = `M ${sx},${sy} C ${sx + k * sgn},${sy} ${ex - k * sgn},${ey} ${ex},${ey}` }
@@ -45,7 +46,7 @@ export function AnimatedBeam({ container, from, to, curvature = 0, reverse = fal
     if (to.current) ro.observe(to.current)
     addEventListener('resize', calc)
     return () => { ro.disconnect(); removeEventListener('resize', calc) }
-  }, [container, from, to, curvature, fromSide, toSide])
+  }, [container, from, to, curvature, fromSide, toSide, fromDy, toDy])
   const run = active && !rm
   const off = reverse ? [-0.22, 1] : [1, -0.22]
   return (
@@ -57,8 +58,9 @@ export function AnimatedBeam({ container, from, to, curvature = 0, reverse = fal
         <filter id={`f${id}`} x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3.2" /></filter>
       </defs>
       {/* trilho */}
-      <path d={g.d} fill="none" stroke="currentColor" strokeOpacity={hot ? 0.28 : 0.13} strokeWidth={width} strokeLinecap="round" className="transition-[stroke-opacity] duration-500" />
-      {hot && <path d={g.d} fill="none" stroke={`url(#g${id})`} strokeOpacity={0.55} strokeWidth={width} strokeLinecap="round" />}
+      <path d={g.d} fill="none" stroke="currentColor" strokeOpacity={hot ? rail * 2 : rail} strokeWidth={width} strokeLinecap="round" className="transition-[stroke-opacity] duration-500" />
+      {/* aceso: o cabo se desenha do começo ao fim quando fica ativo */}
+      {hot && g.d && <motion.path key={g.d.length} d={g.d} fill="none" stroke={`url(#g${id})`} strokeOpacity={0.7} strokeWidth={width} strokeLinecap="round" initial={{ pathLength: rm ? 1 : 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }} />}
       {/* pulso: brilho borrado + núcleo */}
       {run && g.d && (
         <>

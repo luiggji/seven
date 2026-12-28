@@ -49,8 +49,7 @@ body { font-family: var(--font-sans); font-feature-settings: "ss01", "cv11"; }
 .tnum { font-variant-numeric: tabular-nums; }
 /* rótulos em frase normal, sem caixa alta espaçada */
 .eyebrow, .tag { font-family: var(--font-sans); font-size: 14.5px; font-weight: 500; letter-spacing: -0.01em; text-transform: none; }
-.eyebrow { display: inline-flex; align-items: center; gap: .6em; color: var(--acc); }
-.eyebrow::before { content: ""; width: 7px; height: 7px; border-radius: 2px; background: currentColor; transform: rotate(45deg); }
+.eyebrow { display: inline-flex; align-items: center; color: var(--acc); }
 .tag { font-size: 13.5px; }
 .btn-ink { background: var(--btn); color: var(--btn-ink); }
 :focus-visible { outline: 2px solid var(--acc); outline-offset: 3px; border-radius: 8px; }
@@ -108,21 +107,12 @@ html.lock { overflow: hidden; }
 @keyframes bxload { 0% { transform: translateX(-100%); } 100% { transform: translateX(300%); } }
 
 /* V7 · ilustrações de Tecnologia e Presença */
-.tc2 .ln { transform-box: fill-box; transform-origin: left center; }
-.group:hover .tc2 .ln { animation: tctype .45s cubic-bezier(.16,1,.3,1) var(--d, 0s) both; }
-@keyframes tctype { from { transform: scaleX(0) } to { transform: scaleX(1) } }
-.tc2 .sig { stroke-dasharray: 80; stroke-dashoffset: 0; }
-.group:hover .tc2 .sig { animation: tcsig 1s ease-out 1s both; }
-@keyframes tcsig { from { stroke-dashoffset: 80 } to { stroke-dashoffset: 0 } }
-.tc2 .ok { transform-box: fill-box; transform-origin: center; }
-.group:hover .tc2 .ok { animation: tcok .5s cubic-bezier(.34,1.6,.64,1) 1.7s both; }
-@keyframes tcok { from { transform: scale(0) } to { transform: scale(1) } }
-.tc2 .t2-sheet, .tc2 .t2-chip { transition: transform .9s cubic-bezier(.16,1,.3,1); }
-.group:hover .tc2 .t2-sheet { transform: translateY(-6px); }
-.group:hover .tc2 .t2-chip { transform: translateX(8px); }
-.tc2 .t2-pulse { animation: t2p 1.4s ease-in-out infinite; }
-@keyframes t2p { 50% { opacity: .3 } }
-@media (prefers-reduced-motion: reduce) { .group:hover .tc2 .ln, .group:hover .tc2 .sig, .group:hover .tc2 .ok, .tc2 .t2-pulse { animation: none; } }
+.tc3 .flow { stroke-dashoffset: 1.14; animation: tcflow 3.2s cubic-bezier(.45,0,.25,1) var(--d, 0s) infinite; opacity: .55; transition: opacity .5s; }
+.group:hover .tc3 .flow { opacity: 1; animation-duration: 1.8s; }
+@keyframes tcflow { to { stroke-dashoffset: -.14 } }
+.tc3 .chip { transition: transform .9s cubic-bezier(.16,1,.3,1); }
+.group:hover .tc3 .chip { transform: translateY(-8px); }
+@media (prefers-reduced-motion: reduce) { .tc3 .flow { animation: none; } }
 .pr-art .pr-ring { transform-box: view-box; transform-origin: 160px 178px; animation: prring 2.8s ease-out infinite; }
 .pr-art .pr-ring2 { animation-delay: 1.4s; }
 @keyframes prring { from { transform: scale(.6); opacity: .9; } to { transform: scale(2.3); opacity: 0; } }
@@ -138,3 +128,15 @@ html.lock { overflow: hidden; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 @keyframes rxshim { 0% { transform: translateX(0) } 100% { transform: translateX(400%) } }
+
+/* cartões de Quem faz: seguem o tema (claro com a cor de cada marca, escuro com o fundo profundo) */
+.pc { color: var(--pc-ink); background: var(--pc-bg); }
+.pc-ed { --pc-bg: radial-gradient(90% 70% at 70% 30%, #FBF2EE, #F0E1DB 72%); --pc-fade: #F0E1DB; --pc-ink: #2A1A1E; --pc-acc: #8A4A5E; --pc-btn: #2A1A1E; --pc-btn-ink: #FBF2EE; --pc-line: rgba(42,26,30,.2); }
+.pc-tc { --pc-bg: radial-gradient(90% 70% at 70% 30%, #F4F1FF, #E3DEFA 72%); --pc-fade: #E3DEFA; --pc-ink: #15122B; --pc-acc: #4A32C8; --pc-btn: #15122B; --pc-btn-ink: #FFFFFF; --pc-line: rgba(21,18,43,.18); }
+[data-mode=dark] .pc-ed { --pc-bg: radial-gradient(90% 70% at 70% 30%, #3A1E2A, #120B10 70%); --pc-fade: #120B10; --pc-ink: #EDEBFA; --pc-acc: #E8B9A6; --pc-btn: #FFFFFF; --pc-btn-ink: #15122B; --pc-line: rgba(255,255,255,.2); }
+[data-mode=dark] .pc-tc { --pc-bg: radial-gradient(90% 70% at 70% 30%, #2C2063, #0D0B1A 70%); --pc-fade: #0D0B1A; --pc-ink: #EDEBFA; --pc-acc: #B9A3FF; --pc-btn: #FFFFFF; --pc-btn-ink: #15122B; --pc-line: rgba(255,255,255,.2); }
+
+/* palco claro/escuro para os visuais animados (segue o tema) */
+.stage { background: radial-gradient(55% 65% at 50% 45%, #F7F5FF, #E6E1FB 80%); color: var(--ink); }
+[data-mode=dark] .stage { background: radial-gradient(55% 65% at 50% 45%, #2A1F5C, #0B0A16 78%); }
+.stage-dots { background-image: radial-gradient(color-mix(in srgb, var(--acc) 24%, transparent) 1px, transparent 1px); background-size: 18px 18px; }

@@ -60,10 +60,11 @@ export function Header({ R, mode, onToggle, onRaioX, route, tone, lock }: { R: R
   const forced = lock ? tone : open || mob ? undefined : !solid ? tone : undefined
   // links de texto: o fundo em cápsula só aparece no hover e desliza de um item para outro
   const [hov, setHov] = useState<string | null>(null)
-  const cap = (k: string) => hov === k && <motion.span layoutId="nav-cap" className="absolute inset-0 -z-10 rounded-full bg-ink/[.07]" transition={{ type: 'spring', stiffness: 500, damping: 40 }} />
+  const curKey = FRONT_ROUTES.includes(route) ? 'sol' : route
+  const cap = (k: string) => (hov === k || (hov === null && curKey === k)) && <motion.span layoutId="nav-cap" className="absolute inset-0 -z-10 rounded-full bg-ink/[.07]" transition={{ type: 'spring', stiffness: 500, damping: 40 }} />
   const link = (r: Route, label: string) => (
     <a href={href(r)} onMouseEnter={() => setHov(r)} className={`relative isolate inline-flex h-9 items-center rounded-full px-3.5 text-[14.5px] font-medium transition-colors ${route === r ? 'text-ink' : 'text-ink2 hover:text-ink'}`}>
-      {cap(r)}{label}{route === r && <motion.span layoutId="nav-dot" className="absolute bottom-0.5 left-1/2 size-1 -translate-x-1/2 rounded-full bg-acc" />}
+      {cap(r)}{label}
     </a>
   )
   return (
@@ -78,7 +79,6 @@ export function Header({ R, mode, onToggle, onRaioX, route, tone, lock }: { R: R
             className={`relative isolate inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-[14.5px] font-medium transition-colors ${open || FRONT_ROUTES.includes(route) ? 'text-ink' : 'text-ink2 hover:text-ink'}`}>
             {(open && hov !== 'precos' && hov !== 'contato') ? <span className="absolute inset-0 -z-10 rounded-full bg-ink/[.07]" /> : cap('sol')}
             Soluções<ChevronDown className={`size-4 transition-transform duration-300 ${open ? 'rotate-180' : ''}`} />
-            {FRONT_ROUTES.includes(route) && <motion.span layoutId="nav-dot" className="absolute bottom-0.5 left-1/2 size-1 -translate-x-1/2 rounded-full bg-acc" />}
           </button>
           <span className="flex items-center gap-1">{link('precos', 'Preços')}{link('contato', 'Contato')}</span>
         </nav>
