@@ -1,28 +1,29 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useDark } from '@/lib/mode'
-import { AnimatePresence, LayoutGroup, motion, useMotionValueEvent, useScroll } from 'motion/react'
+import { AnimatePresence, LayoutGroup, motion, useInView, useMotionValueEvent, useScroll } from 'motion/react'
 import { ArrowDown, ArrowRight, ArrowUpRight, Bell, CalendarDays, Check, FileSpreadsheet, FileText, Globe, Mail, MessageCircle, MousePointerClick, Plus, Smartphone, Stamp, UserRound, Workflow } from 'lucide-react'
 import { EASE, Section, SH, reveal } from '@/components/ui/kit'
 import { Spot, Words } from '@/components/ui/fx'
 import { AnimatedBeam } from '@/components/ui/beams'
 import { AnimatedList, Iphone } from '@/components/ui/magic'
-import { ChipTeardown } from '@/components/ChipTeardown'
+import { TecHero } from '@/components/TecHero'
 import { Logo } from '@/components/Logo'
 import { Faq } from '@/components/Faq'
 import { OtherFronts } from '@/components/fronts'
 import { AREAS, IA, PK, brl, iaFull, iaMo, lancOn, lp } from '@/data/catalog'
+import { Briefcase, Building2, Gavel, Home, Landmark, Receipt, Scale, ShoppingBag, Umbrella, Users, type LucideIcon } from 'lucide-react'
+const AREA_I: Record<string, LucideIcon> = { 'Família e Sucessões': Users, Cível: Scale, Trabalhista: Briefcase, Previdenciário: Umbrella, Imobiliário: Home, Empresarial: Building2, Tributário: Receipt, Consumidor: ShoppingBag, Criminal: Gavel, Bancário: Landmark }
 import { cart, useCart } from '@/data/cart'
 import { href } from '@/lib/router'
 
 /* ───────── Herói: o estagiário desmontado em camadas ───────── */
 function Hero() {
-  const [open, setOpen] = useState(false)
   return (
     <section aria-labelledby="h-tc" data-mode="dark" className="relative isolate overflow-hidden pt-[72px] text-[#EDEBFA]" style={{ background: 'radial-gradient(70% 80% at 70% 45%, #221A4D, #0C0B18 62%, #07070D)' }}>
       <span aria-hidden="true" className="absolute inset-0 -z-10 opacity-40" style={{ backgroundImage: 'radial-gradient(rgba(255,255,255,.08) 1px, transparent 1px)', backgroundSize: '22px 22px', maskImage: 'radial-gradient(ellipse 70% 60% at 65% 50%, #000, transparent)' }} />
-      <div className="mx-auto grid max-w-[1400px] gap-2 px-5 pb-14 pt-4 md:px-10 lg:min-h-[calc(100svh-72px)] lg:grid-cols-[.92fr_1.08fr] lg:items-center lg:pb-8">
+      <div className="mx-auto grid max-w-[1400px] gap-6 px-5 pb-14 pt-6 md:px-10 lg:min-h-[calc(100svh-72px)] lg:grid-cols-[.9fr_1.1fr] lg:items-center lg:gap-10 lg:pb-8">
         <div className="order-2 lg:order-1">
-          <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.8 }} className="tag text-white/45">Tecnologia · Estagiário de IA</motion.p>
+          <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.8 }} className="tag text-white/45">Tecnologia, Estagiário de IA</motion.p>
           <h1 id="h-tc" className="mt-6 text-[clamp(44px,5.2vw,86px)] font-medium leading-[0.98] tracking-[-0.055em]">
             <Words text="Um estagiário que escreve" className="block" delay={0.1} />
             <motion.span className="serif block text-[#B9A3FF]" initial={{ opacity: 0, y: 20, filter: 'blur(8px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} transition={{ duration: 0.9, ease: EASE, delay: 0.45 }}>no seu padrão.</motion.span>
@@ -32,13 +33,9 @@ function Hero() {
             <a href="#/tecnologia/montar" className="group inline-flex h-[54px] items-center gap-2 rounded-full bg-white px-6 text-[15.5px] font-medium text-[#0C0B18] transition active:scale-[.98]">Montar o meu estagiário<ArrowDown className="size-4 transition-transform group-hover:translate-y-0.5" /></a>
             <a href="#/tecnologia/como" className="inline-flex h-[54px] items-center rounded-full border border-white/20 px-6 text-[15.5px] font-medium transition hover:bg-white/10">Ver como funciona</a>
           </motion.div>
-          <motion.button type="button" onClick={() => setOpen(o => !o)} aria-pressed={open} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1 }} className="mt-10 flex items-center gap-4 text-left">
-            <span className="relative grid size-11 shrink-0 place-items-center rounded-full border border-white/20 bg-white/5"><span className="absolute inset-0 animate-ping rounded-full border border-[#B9A3FF]/40 [animation-duration:2.6s]" /><MousePointerClick className="size-[17px]" /></span>
-            <span className="text-[14px] leading-snug text-white/60"><b className="block font-medium text-white">{open ? 'Montar de novo' : 'Veja do que ele é feito'}</b>{open ? 'Ou role a página.' : 'Clique no chip para desmontar.'}</span>
-          </motion.button>
         </div>
-        <motion.div initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 1.3, ease: EASE, delay: 0.1 }} className="order-1 lg:order-2">
-          <ChipTeardown open={open} onToggle={() => setOpen(o => !o)} className="h-[min(86vw,560px)] w-full lg:h-[620px]" />
+        <motion.div initial={{ opacity: 0, scale: 0.94, filter: 'blur(10px)' }} animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }} transition={{ duration: 1.3, ease: EASE, delay: 0.1 }} className="order-1 lg:order-2">
+          <TecHero />
         </motion.div>
       </div>
     </section>
@@ -142,9 +139,9 @@ function Papel({ p }: { p: number }) {
       </div>
       <div className="absolute inset-x-[9%] bottom-[11%] text-center text-[10px]">
         <svg viewBox="0 0 160 40" className="mx-auto h-8 w-32" aria-hidden="true"><motion.path d="M6 28c14-18 22-20 24-8 1 7 6 9 12-2 5-9 8-8 9 1 1 7 5 8 10 0 6-10 10-8 12 2 2 8 8 6 14-4 4-6 8-6 10 2 2 6 6 6 12-2 5-6 10-4 13 3" fill="none" stroke="#15122B" strokeWidth="1.6" strokeLinecap="round" initial={false} animate={{ pathLength: done ? 1 : 0 }} transition={{ duration: 1.2, ease: 'easeInOut' }} /></svg>
-        <div className="mx-auto mt-0.5 w-40 border-t border-[#1B1A24]/40 pt-1">Advogada · OAB/UF 00.000</div>
+        <div className="mx-auto mt-0.5 w-40 border-t border-[#1B1A24]/40 pt-1">Advogada, OAB/UF 00.000</div>
       </div>
-      <div className="absolute inset-x-[9%] bottom-[4%] flex justify-between border-t border-[#1B1A24]/10 pt-1.5 font-sans text-[7.5px] text-[#1B1A24]/45"><span>Rua do Escritório, 100 · Centro</span><span>1/3</span></div>
+      <div className="absolute inset-x-[9%] bottom-[4%] flex justify-between border-t border-[#1B1A24]/10 pt-1.5 font-sans text-[7.5px] text-[#1B1A24]/45"><span>Rua do Escritório, 100, Centro</span><span>1/3</span></div>
     </div>
   )
 }
@@ -155,6 +152,7 @@ function Node({ I, on, r, size = 'md' }: { I: typeof FileText; on: boolean; r?: 
     </span>
   )
 }
+const CYC = 4.2
 function ModeloMinuta() {
   const ref = useRef<HTMLDivElement>(null), box = useRef<HTMLDivElement>(null), hub = useRef<HTMLDivElement>(null), paper = useRef<HTMLDivElement>(null)
   const src = [useRef<HTMLSpanElement>(null), useRef<HTMLSpanElement>(null), useRef<HTMLSpanElement>(null)]
@@ -162,14 +160,15 @@ function ModeloMinuta() {
   const [p, setP] = useState(0)
   useMotionValueEvent(scrollYProgress, 'change', v => setP(Math.round(v * 300) / 300))
   const on = (j: number) => p > 0.04 + j * 0.07
+  const live = p > 0.03 && p < 0.995
   return (
     <section id="como" aria-labelledby="h-como" ref={ref} className="relative lg:h-[230vh]">
       <div className="mx-auto max-w-[1240px] px-5 py-24 md:px-10 lg:sticky lg:top-0 lg:flex lg:h-[100svh] lg:flex-col lg:justify-center lg:pb-6 lg:pt-[84px]">
         <div ref={box} className="relative grid items-center gap-10 lg:grid-cols-[1fr_minmax(0,390px)] lg:gap-20">
           <div>
             <SH className="md:grid-cols-1" k="Como funciona" title={<>As suas fontes entram. <span className="serif text-acc">A sua peça sai.</span></>} lead="Role a página: o estagiário junta o seu modelo, o seu papel timbrado e os dados do caso numa minuta pronta para você revisar e assinar." />
-            {/* o diagrama: três fontes, o estagiário no meio */}
-            <div className="mt-10 flex items-center gap-10 md:gap-16">
+            {/* o diagrama: três fontes, o estagiário no meio do caminho até a peça */}
+            <div className="mt-10 grid grid-cols-[auto_1fr] items-center gap-6">
               <div className="grid gap-5">
                 {FONTES.map(({ I, t, d }, j) => (
                   <div key={t} className={`flex items-center justify-end gap-4 text-right transition-opacity duration-500 ${on(j) ? 'opacity-100' : 'opacity-45'}`}>
@@ -178,17 +177,20 @@ function ModeloMinuta() {
                   </div>
                 ))}
               </div>
-              <div ref={hub} className="relative z-10 ml-auto grid size-[88px] shrink-0 place-items-center rounded-full border border-acc/40 bg-[#15122B] shadow-[0_0_0_10px_color-mix(in_srgb,var(--acc)_10%,transparent),0_0_60px_rgba(124,92,255,.45)] lg:mr-[-44px]">
-                <img src="assets/seven-symbol.png" alt="" className="w-[46%]" />
-                <motion.span aria-hidden="true" className="absolute inset-[-10px] rounded-full border border-acc/30" animate={p > 0.2 && p < 0.9 ? { scale: [1, 1.18], opacity: [0.8, 0] } : { opacity: 0 }} transition={{ duration: 1.6, repeat: Infinity }} />
-                <span className="tag absolute -bottom-8 whitespace-nowrap text-mut">Estagiário de IA</span>
+              <div className="flex justify-center lg:translate-x-[22%]">
+                <div ref={hub} className={`mm-hub relative z-10 grid size-[96px] shrink-0 place-items-center rounded-full border border-acc/40 bg-[#15122B] ${live ? 'is-live' : ''}`}>
+                  <span aria-hidden="true" className="mm-spin absolute inset-[7px] rounded-full border border-dashed border-[#B9A3FF]/45" />
+                  <img src="assets/seven-symbol.png" alt="" className="relative w-[44%]" />
+                  <span className="tag absolute -bottom-8 whitespace-nowrap text-mut">Estagiário de IA</span>
+                </div>
               </div>
             </div>
           </div>
           <div ref={paper} className="relative z-10"><Papel p={p} /></div>
           <div className="hidden lg:block">
-            {src.map((r, j) => <AnimatedBeam key={j} container={box} from={r} to={hub} fromSide="right" toSide="left" duration={2.2} delay={j * 0.35} active={on(j)} hot={on(j)} />)}
-            <AnimatedBeam container={box} from={hub} to={paper} fromSide="right" toSide="left" duration={2.2} delay={0.4} c1="#B9A3FF" c2="#E6DCFF" width={2} active={p > 0.25} hot={p > 0.25} />
+            {/* o sinal vai de cada fonte até o estagiário, para um instante no meio e segue para a peça */}
+            {src.map((r, j) => <AnimatedBeam key={j} container={box} from={r} to={hub} fromSide="right" toSide="left" duration={1.3} delay={j * 0.18} repeatDelay={CYC - 1.3} active={live} hot={on(j)} />)}
+            <AnimatedBeam container={box} from={hub} to={paper} fromSide="right" toSide="left" duration={1.3} delay={2.2} repeatDelay={CYC - 1.3} c1="#B9A3FF" c2="#E6DCFF" width={2} active={live} hot={p > 0.25} />
           </div>
         </div>
         <p className="mt-8 text-center text-[12.5px] text-mut lg:text-left">Exemplo com nomes fictícios. O papel timbrado da imagem é o da Seven, só para ilustrar: o seu leva o logo do seu escritório.</p>
@@ -219,24 +221,35 @@ function Montar() {
       <SH k="Monte o seu" title={<>Escolha as áreas. <span className="serif text-acc">Ele liga na hora.</span></>} lead={`Cada área a mais soma ${brl(IA.extra)} na implantação e ${brl(IA.mExtra)} na manutenção.`} />
       <div className="mt-14 grid gap-3 lg:grid-cols-[1.45fr_.55fr]">
         <motion.div {...reveal()} className="stage relative overflow-hidden rounded-[30px] border border-line">
-          <span aria-hidden="true" className="absolute left-1/2 top-1/2 size-[70%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-acc/15" />
-          <span aria-hidden="true" className="absolute left-1/2 top-1/2 size-[42%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-dashed border-acc/20 [animation:spin_40s_linear_infinite]" />
+          {/* fundo vivo: um sol de feixes atrás do núcleo, girando devagar, e estrelas */}
+          <span aria-hidden="true" className="eco-stars absolute inset-0 opacity-70" />
+          <svg aria-hidden="true" viewBox="-500 -500 1000 1000" className="mt-sun pointer-events-none absolute left-1/2 top-1/2 h-[160%] w-[160%] -translate-x-1/2 -translate-y-1/2">
+            <defs>
+              <radialGradient id="mt-ray" cx="0" cy="0" r="500" gradientUnits="userSpaceOnUse"><stop offset=".08" stopColor="#8B6CFF" stopOpacity=".55" /><stop offset=".6" stopColor="#8B6CFF" stopOpacity=".08" /><stop offset="1" stopColor="#8B6CFF" stopOpacity="0" /></radialGradient>
+              <radialGradient id="mt-core" cx="0" cy="0" r="230" gradientUnits="userSpaceOnUse"><stop offset="0" stopColor="#8B6CFF" stopOpacity=".5" /><stop offset="1" stopColor="#8B6CFF" stopOpacity="0" /></radialGradient>
+            </defs>
+            <g className="mt-sun-rot">
+              {Array.from({ length: 14 }, (_, k) => { const a = (k / 14) * Math.PI * 2, w = [0.06, 0.035, 0.05, 0.03][k % 4]; return <path key={k} className="eco-ray" style={{ animationDelay: `${-k * 0.9}s` }} d={`M0,0 L${Math.cos(a - w) * 520},${Math.sin(a - w) * 520} L${Math.cos(a + w) * 520},${Math.sin(a + w) * 520} Z`} fill="url(#mt-ray)" /> })}
+            </g>
+            <circle r="230" fill="url(#mt-core)" />
+          </svg>
           <div ref={box} className="relative hidden aspect-[16/11] md:block">
             {AREAS.map((a, i) => {
               const ang = (-90 + i * (360 / AREAS.length)) * (Math.PI / 180)
               const on = areas.includes(a)
               return (
                 <motion.button key={a} ref={el => { refs.current[i].current = el }} type="button" onClick={() => tog(a)} aria-pressed={on} whileHover={{ scale: 1.06 }} whileTap={{ scale: 0.94 }}
-                  className={`absolute z-10 flex -translate-x-1/2 -translate-y-1/2 items-center gap-2 rounded-full border py-1.5 pl-1.5 pr-3.5 text-[13px] font-medium transition-colors duration-300 ${on ? 'border-acc/50 bg-card text-ink shadow-[0_0_28px_rgba(124,92,255,.35)] dark:bg-[#1A1440]' : 'border-line bg-card/70 text-ink2 hover:border-line2 hover:text-ink dark:bg-[#0E0C1C]'}`}
+                  className={`absolute z-10 flex -translate-x-1/2 -translate-y-1/2 items-center gap-2 rounded-full border py-1.5 pl-1.5 pr-2.5 text-[13px] font-medium backdrop-blur transition-colors duration-300 ${on ? 'border-acc/60 bg-card text-ink shadow-[0_0_0_4px_rgba(124,92,255,.12),0_10px_34px_-8px_rgba(124,92,255,.55)] dark:bg-[#1A1440]' : 'border-line bg-card/80 text-ink2 hover:border-line2 hover:text-ink dark:bg-[#0E0C1C]/80'}`}
                   style={{ left: `${50 + 40 * Math.cos(ang)}%`, top: `${50 + 40 * Math.sin(ang)}%` }}>
-                  <span className={`grid size-6 place-items-center rounded-full transition-colors ${on ? 'bg-[#7C5CFF] text-white' : 'bg-ink/[.06] text-mut'}`}>{on ? <Check className="size-3.5" /> : <Plus className="size-3.5" />}</span>{a}
+                  <span className={`grid size-7 place-items-center rounded-full transition-colors duration-300 ${on ? 'bg-[#7C5CFF] text-white' : 'bg-ink/[.06] text-mut'}`}>{(() => { const Ic = AREA_I[a] || Scale; return <Ic className="size-3.5" /> })()}</span>{a}
+                  <span className={`ml-0.5 grid size-4 place-items-center rounded-full transition-all duration-300 ${on ? 'bg-acc/20 text-acc' : 'text-mut/70'}`}>{on ? <Check className="size-3" strokeWidth={3} /> : <Plus className="size-3" />}</span>
                 </motion.button>
               )
             })}
             <motion.div ref={hub} key={n} initial={{ scale: 0.92 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 380, damping: 14 }} className="absolute left-1/2 top-1/2 z-10 grid size-[20%] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-[#B9A3FF]/50 text-center" style={{ background: 'radial-gradient(circle at 35% 30%, #6B4DF0, #1E1650 72%)', boxShadow: `0 0 0 10px rgba(124,92,255,.10), 0 0 0 22px rgba(124,92,255,.05), 0 0 ${40 + areas.length * 8}px rgba(124,92,255,${0.3 + areas.length * 0.05})` }}>
               <span><img src="assets/seven-symbol.png" alt="" className="mx-auto w-[38%]" /><span className="mt-1.5 block text-[12.5px] text-white/80">{areas.length} {areas.length === 1 ? 'área' : 'áreas'}</span></span>
             </motion.div>
-            {AREAS.map((a, i) => <AnimatedBeam key={a} container={box} from={refs.current[i]} to={hub} fromSide="center" toSide="center" duration={2.2 + (i % 3) * 0.35} delay={i * 0.15} active={areas.includes(a)} hot={areas.includes(a)} dots={false} c1="#7C5CFF" c2={dark ? '#E6DCFF' : '#A58CFF'} />)}
+            {AREAS.map((a, i) => <AnimatedBeam key={a} container={box} from={refs.current[i]} to={hub} duration={1.6 + (i % 3) * 0.25} delay={(i % 4) * 0.3} repeatDelay={1.2} active={areas.includes(a)} hot={areas.includes(a)} dots={false} rail={dark ? 0.1 : 0.14} c1="#7C5CFF" c2={dark ? '#F1ECFF' : '#A58CFF'} width={1.7} />)}
           </div>
           <div className="relative grid grid-cols-2 gap-2 p-5 md:hidden">
             {AREAS.map(a => { const on = areas.includes(a); return <button key={a} type="button" onClick={() => tog(a)} aria-pressed={on} className={`flex h-11 items-center gap-2 rounded-full border px-3 text-left text-[13px] font-medium ${on ? 'border-acc bg-acc/15 text-ink' : 'border-line text-ink2'}`}>{on ? <Check className="size-3.5 shrink-0 text-acc" /> : <Plus className="size-3.5 shrink-0 text-mut" />}<span className="truncate">{a}</span></button> })}
@@ -257,75 +270,164 @@ function Montar() {
 }
 
 /* ───────── Sob medida: a automação acontecendo e um aplicativo de verdade na tela ───────── */
-const EVENTOS: { I: typeof Mail; c: string; t: string; d: string; q: string }[] = [
-  { I: MessageCircle, c: '#34C77B', t: 'Mensagem no WhatsApp', d: 'Maria quer saber sobre pensão', q: 'agora' },
-  { I: FileSpreadsheet, c: '#7C5CFF', t: 'Contato salvo na planilha', d: 'Área: Família · origem: Google', q: 'agora' },
-  { I: CalendarDays, c: '#F2B705', t: 'Consulta marcada na agenda', d: 'Quinta, 14h · confirmação enviada', q: '1 min' },
-  { I: Stamp, c: '#E05D8C', t: 'Contrato enviado para assinatura', d: 'Honorários · assinatura digital', q: '2 min' },
-  { I: Bell, c: '#4C9BFF', t: 'Lembrete para a cliente', d: 'Documentos para levar na consulta', q: '3 min' },
+/* a automação como experiência: escolha o que chega e veja o resto acontecer sozinho */
+type Ev = { I: typeof Mail; c: string; t: string; d: string }
+const GATILHOS: { I: typeof Mail; c: string; t: string; ev: Ev[] }[] = [
+  { I: MessageCircle, c: '#34C77B', t: 'WhatsApp', ev: [
+    { I: MessageCircle, c: '#34C77B', t: 'Mensagem no WhatsApp', d: 'Maria quer saber sobre pensão' },
+    { I: FileSpreadsheet, c: '#9C84FF', t: 'Contato salvo na planilha', d: 'Área: Família. Origem: WhatsApp' },
+    { I: CalendarDays, c: '#F2B705', t: 'Consulta marcada na agenda', d: 'Quinta, 14h, confirmação enviada' },
+    { I: Stamp, c: '#E05D8C', t: 'Contrato enviado para assinar', d: 'Honorários, assinatura digital' },
+  ] },
+  { I: Globe, c: '#9C8CFF', t: 'Site', ev: [
+    { I: Globe, c: '#9C8CFF', t: 'Formulário preenchido no site', d: 'João, inventário do pai' },
+    { I: FileSpreadsheet, c: '#9C84FF', t: 'Contato salvo na planilha', d: 'Área: Sucessões. Origem: Google' },
+    { I: CalendarDays, c: '#F2B705', t: 'Horário oferecido ao cliente', d: 'Terça, 10h ou quarta, 16h' },
+    { I: Bell, c: '#4C9BFF', t: 'Lista de documentos enviada', d: 'Certidão de óbito, RG, matrícula' },
+  ] },
+  { I: Mail, c: '#4C9BFF', t: 'E-mail', ev: [
+    { I: Mail, c: '#4C9BFF', t: 'Intimação chegou por e-mail', d: 'Processo 0001234, Vara de Família' },
+    { I: FileSpreadsheet, c: '#9C84FF', t: 'Prazo calculado e salvo', d: '15 dias úteis, vence dia 12' },
+    { I: CalendarDays, c: '#F2B705', t: 'Lembrete na agenda da equipe', d: 'Três dias antes do vencimento' },
+    { I: FileText, c: '#E05D8C', t: 'Minuta pedida ao estagiário', d: 'Contestação, pronta para revisar' },
+  ] },
 ]
-function Toast({ I, c, t, d, q }: (typeof EVENTOS)[number]) {
+const SAIDAS: [typeof Mail, string, string][] = [[FileSpreadsheet, '#B9A3FF', 'Planilha'], [CalendarDays, '#F2B705', 'Agenda'], [Stamp, '#E05D8C', 'Documento']]
+function Toast({ I, c, t, d }: Ev) {
   return (
-    <div className="flex items-center gap-3 rounded-2xl border border-line bg-card/95 p-3 shadow-[0_10px_30px_-14px_rgba(21,18,43,.35)] backdrop-blur">
-      <span className="grid size-9 shrink-0 place-items-center rounded-xl" style={{ background: `${c}26`, color: c }}><I className="size-[17px]" /></span>
-      <span className="min-w-0 flex-1"><span className="flex items-center gap-2 text-[13px] font-medium text-ink">{t}<span className="text-[11px] font-normal text-mut">{q}</span></span><span className="block truncate text-[12px] text-ink2">{d}</span></span>
+    <div className="flex items-center gap-3 rounded-2xl border border-line bg-card/95 p-2.5 shadow-[0_10px_30px_-14px_rgba(21,18,43,.35)] backdrop-blur">
+      <span className="grid size-8 shrink-0 place-items-center rounded-xl" style={{ background: `${c}26`, color: c }}><I className="size-4" /></span>
+      <span className="min-w-0 flex-1"><span className="block truncate text-[12.5px] font-medium text-ink">{t}</span><span className="block truncate text-[11.5px] text-ink2">{d}</span></span>
+      <span className="text-[10.5px] text-mut">agora</span>
     </div>
   )
 }
 function Fluxo() {
   const box = useRef<HTMLDivElement>(null), hub = useRef<HTMLDivElement>(null)
-  const ins = [useRef<HTMLSpanElement>(null), useRef<HTMLSpanElement>(null), useRef<HTMLSpanElement>(null)]
+  const ins = [useRef<HTMLButtonElement>(null), useRef<HTMLButtonElement>(null), useRef<HTMLButtonElement>(null)]
   const outs = [useRef<HTMLSpanElement>(null), useRef<HTMLSpanElement>(null), useRef<HTMLSpanElement>(null)]
-  const node = (I: typeof Mail, c: string, t: string, r: React.Ref<HTMLSpanElement>) => (
-    <span className="flex flex-col items-center gap-1">
-      <span ref={r} className="relative z-10 grid size-10 place-items-center rounded-full border border-line bg-card shadow-[0_0_0_5px_color-mix(in_srgb,var(--ink)_4%,transparent)]" style={{ color: c }}><I className="size-[18px]" /></span>
-      <span className="text-[11px] text-ink2">{t}</span>
-    </span>
-  )
+  const [run, setRun] = useState({ k: 0, n: 0 }), [step, setStep] = useState(0), [touched, setTouched] = useState(false)
+  const view = useRef<HTMLDivElement>(null)
+  const inView = useInView(view, { margin: '-10%' })
+  // a sequência: chega (1), o núcleo processa (2), sai para planilha (3), agenda (4) e documento (5)
+  useEffect(() => {
+    if (!inView) return
+    setStep(0)
+    const T = [0, 950, 1500, 2100, 2700].map((ms, j) => setTimeout(() => setStep(j + 1), 200 + ms))
+    const next = touched ? 0 : setTimeout(() => setRun(r => ({ k: (r.k + 1) % 3, n: r.n + 1 })), 6200)
+    return () => { T.forEach(clearTimeout); if (next) clearTimeout(next) }
+  }, [run, inView, touched])
+  const g = GATILHOS[run.k]
+  const pick = (k: number) => { setTouched(true); setRun(r => ({ k, n: r.n + 1 })) }
   return (
-    <div className="relative">
-      <div ref={box} className="relative flex items-center justify-between px-2 py-2">
-        <div className="grid gap-3">{node(MessageCircle, '#34C77B', 'WhatsApp', ins[0])}{node(Globe, '#9C8CFF', 'Site', ins[1])}{node(Mail, '#4C9BFF', 'E-mail', ins[2])}</div>
-        <div ref={hub} className="relative z-10 grid size-16 place-items-center rounded-full border border-[#B9A3FF]/50 bg-[#1A1440] shadow-[0_0_0_8px_rgba(124,92,255,.10),0_0_40px_rgba(124,92,255,.5)]"><img src="assets/seven-symbol.png" alt="" className="w-[46%]" /></div>
-        <div className="grid gap-3">{node(FileSpreadsheet, '#B9A3FF', 'Planilha', outs[0])}{node(CalendarDays, '#F2B705', 'Agenda', outs[1])}{node(Stamp, '#E05D8C', 'Contrato', outs[2])}</div>
-        {ins.map((r, j) => <AnimatedBeam key={'i' + j} container={box} from={r} to={hub} fromSide="right" toSide="left" duration={2.4} delay={j * 0.5} dots={false} c1="#34C77B" c2="#B9A3FF" />)}
-        {outs.map((r, j) => <AnimatedBeam key={'o' + j} container={box} from={hub} to={r} fromSide="right" toSide="left" duration={2.4} delay={0.9 + j * 0.5} dots={false} c1="#B9A3FF" c2="#F2B705" />)}
+    <div ref={view} className="relative flex h-full flex-col">
+      <div ref={box} className="relative flex items-center justify-between px-1 py-1">
+        <div className="grid gap-2.5">
+          {GATILHOS.map((x, j) => {
+            const on = run.k === j
+            return (
+              <button key={x.t} ref={ins[j]} type="button" onClick={() => pick(j)} aria-pressed={on}
+                className={`relative z-10 flex items-center gap-2 rounded-full border py-1 pl-1 pr-3 text-[12px] font-medium transition-all duration-300 ${on ? 'border-transparent bg-card text-ink shadow-[0_0_0_4px_color-mix(in_srgb,var(--acc)_14%,transparent)]' : 'border-line bg-card/60 text-ink2 hover:text-ink'}`}>
+                <span className="grid size-7 place-items-center rounded-full transition-colors" style={{ background: on ? x.c : `${x.c}22`, color: on ? '#fff' : x.c }}><x.I className="size-3.5" /></span>{x.t}
+              </button>
+            )
+          })}
+        </div>
+        <div ref={hub} className={`relative z-10 grid size-16 place-items-center rounded-full border border-[#B9A3FF]/50 bg-[#1A1440] transition-all duration-500 ${step === 2 ? 'scale-110 shadow-[0_0_0_10px_rgba(124,92,255,.18),0_0_70px_rgba(124,92,255,.9)]' : 'shadow-[0_0_0_8px_rgba(124,92,255,.10),0_0_40px_rgba(124,92,255,.45)]'}`}>
+          <span aria-hidden="true" className={`absolute inset-[5px] rounded-full border border-dashed border-[#B9A3FF]/50 transition-transform duration-[900ms] ${step >= 2 ? 'rotate-180' : ''}`} />
+          <img src="assets/seven-symbol.png" alt="" className="w-[44%]" />
+        </div>
+        <div className="grid gap-2.5">
+          {SAIDAS.map(([I, c, t], j) => {
+            const on = step >= j + 3
+            return (
+              <span key={t} className="flex flex-col items-center gap-1">
+                <span ref={outs[j]} className={`relative z-10 grid size-10 place-items-center rounded-full border bg-card transition-all duration-500 ${on ? 'scale-110 border-transparent' : 'border-line'}`} style={{ color: c, boxShadow: on ? `0 0 0 5px ${c}26, 0 0 24px ${c}66` : '0 0 0 5px color-mix(in srgb, var(--ink) 4%, transparent)' }}><I className="size-[17px]" />
+                  {on && <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} className="absolute -right-1 -top-1 grid size-4 place-items-center rounded-full bg-[#34C77B] text-white"><Check className="size-2.5" strokeWidth={3} /></motion.span>}
+                </span>
+                <span className="text-[10.5px] text-ink2">{t}</span>
+              </span>
+            )
+          })}
+        </div>
+        {ins.map((r, j) => <AnimatedBeam key={`i${j}${run.n}`} container={box} from={r} to={hub} fromSide="right" toSide="left" duration={0.9} repeatDelay={9} dots={false} c1={GATILHOS[j].c} c2="#B9A3FF" active={run.k === j && step >= 1 && step < 3} hot={run.k === j} rail={0.1} />)}
+        {outs.map((r, j) => <AnimatedBeam key={`o${j}${run.n}`} container={box} from={hub} to={r} fromSide="right" toSide="left" duration={0.75} repeatDelay={9} dots={false} c1="#B9A3FF" c2={SAIDAS[j][1]} active={step >= j + 2 && step < j + 4} hot={step >= j + 3} rail={0.1} />)}
       </div>
-      <div className="relative mt-2 h-[128px] overflow-hidden" style={{ maskImage: 'linear-gradient(180deg, #000 50%, transparent)' }}>
-        <AnimatedList delay={1500}>{EVENTOS.map(e => <Toast key={e.t} {...e} />)}</AnimatedList>
+      <div className="relative mt-3 grid flex-1 content-start gap-2 overflow-hidden" style={{ maskImage: 'linear-gradient(180deg, #000 70%, transparent)' }}>
+        <AnimatePresence initial={false}>
+          {g.ev.map((e, j) => (j === 0 ? step >= 1 : step >= j + 2) && (
+            <motion.div key={`${run.n}${j}`} layout initial={{ opacity: 0, y: 14, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0 }} transition={{ type: 'spring', stiffness: 360, damping: 30 }}><Toast {...e} /></motion.div>
+          ))}
+        </AnimatePresence>
       </div>
     </div>
   )
 }
-const AGENDA: { c: string; t: string; d: string; I: typeof Mail }[] = [
-  { I: Bell, c: '#F2B705', t: 'Prazo amanhã', d: 'Contestação · Vara de Família' },
-  { I: FileText, c: '#B9A3FF', t: 'Peça pronta para revisar', d: 'Ação de alimentos · minuta' },
-  { I: UserRound, c: '#34C77B', t: 'Cliente enviou documentos', d: 'RG e comprovante de renda' },
-  { I: CalendarDays, c: '#4C9BFF', t: 'Audiência sexta, 9h', d: 'Lembrete enviado à cliente' },
+
+/* o aplicativo: abas de verdade, e o aviso do estagiário caindo na tela de tempos em tempos */
+const APP_TABS: { t: string; items: { c: string; t: string; d: string; I: typeof Mail }[] }[] = [
+  { t: 'Hoje', items: [
+    { I: FileText, c: '#B9A3FF', t: 'Peça pronta para revisar', d: 'Ação de alimentos, minuta' },
+    { I: UserRound, c: '#34C77B', t: 'Cliente enviou documentos', d: 'RG e comprovante de renda' },
+    { I: CalendarDays, c: '#4C9BFF', t: 'Audiência sexta, 9h', d: 'Lembrete enviado à cliente' },
+  ] },
+  { t: 'Prazos', items: [
+    { I: Bell, c: '#F2B705', t: 'Contestação vence amanhã', d: 'Vara de Família, 2 dias úteis' },
+    { I: Bell, c: '#F2B705', t: 'Réplica em 5 dias', d: 'Ação de cobrança' },
+    { I: Check, c: '#34C77B', t: 'Recurso protocolado', d: 'Ontem, 17h' },
+  ] },
+  { t: 'Clientes', items: [
+    { I: UserRound, c: '#E05D8C', t: 'Maria Souza', d: 'Alimentos, aguardando audiência' },
+    { I: UserRound, c: '#9C84FF', t: 'João Lima', d: 'Inventário, documentos ok' },
+    { I: UserRound, c: '#4C9BFF', t: 'Ana Prado', d: 'Divórcio, minuta em revisão' },
+  ] },
 ]
 function AppMock() {
+  const [tab, setTab] = useState(0), [ping, setPing] = useState(false), [touched, setTouched] = useState(false)
+  const view = useRef<HTMLDivElement>(null)
+  const inView = useInView(view, { margin: '-10%' })
+  useEffect(() => {
+    if (!inView) return
+    const a = setInterval(() => { setPing(true); setTimeout(() => setPing(false), 2600) }, 6000)
+    const b = touched ? 0 : setInterval(() => setTab(t => (t + 1) % 3), 3400)
+    return () => { clearInterval(a); if (b) clearInterval(b) }
+  }, [inView, touched])
+  const T = APP_TABS[tab]
   return (
-    <div className="relative h-[322px] overflow-hidden" style={{ maskImage: 'linear-gradient(180deg, #000 72%, transparent)' }}>
+    <div ref={view} className="relative h-[322px] overflow-hidden" style={{ maskImage: 'linear-gradient(180deg, #000 74%, transparent)' }}>
       <motion.div initial={{ y: 40 }} whileInView={{ y: 0 }} viewport={{ once: true }} transition={{ duration: 1.2, ease: EASE }} className="mx-auto w-[236px]">
         <Iphone>
-          <div className="flex size-full flex-col bg-[linear-gradient(180deg,#191433,#0D0B1A)] px-3.5 pt-11 text-white">
+          <div className="relative flex size-full flex-col bg-[linear-gradient(180deg,#191433,#0D0B1A)] px-3.5 pt-11 text-white">
+            <AnimatePresence>
+              {ping && (
+                <motion.div initial={{ y: -70, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -70, opacity: 0 }} transition={{ type: 'spring', stiffness: 380, damping: 28 }}
+                  className="absolute inset-x-2 top-8 z-20 flex items-center gap-2 rounded-2xl border border-white/10 bg-[#2A2350]/95 p-2 shadow-xl backdrop-blur">
+                  <span className="grid size-6 shrink-0 place-items-center rounded-lg bg-[#7C5CFF]"><img src="assets/seven-symbol.png" alt="" className="w-[55%]" /></span>
+                  <span className="min-w-0"><span className="block text-[9px] font-medium">Estagiário de IA</span><span className="block truncate text-[8.5px] text-white/60">A contestação está pronta para revisar</span></span>
+                </motion.div>
+              )}
+            </AnimatePresence>
             <div className="flex items-center justify-between">
               <span><span className="block text-[10px] text-white/45">Segunda, 21</span><span className="block text-[15px] font-medium tracking-[-0.01em]">Seu escritório</span></span>
               <span className="grid size-7 place-items-center rounded-full bg-[#7C5CFF] text-[10px] font-medium">EC</span>
             </div>
-            <div className="mt-3 grid grid-cols-3 gap-1.5">
-              {[['3', 'prazos'], ['2', 'peças'], ['5', 'clientes']].map(([n, t]) => <span key={t} className="rounded-xl bg-white/[.06] px-2 py-1.5"><span className="block text-[14px] font-medium">{n}</span><span className="block text-[8.5px] text-white/50">{t} hoje</span></span>)}
+            <div className="mt-3 grid grid-cols-3 gap-1 rounded-xl bg-white/[.06] p-1">
+              {APP_TABS.map((x, j) => (
+                <button key={x.t} type="button" onClick={() => { setTouched(true); setTab(j) }} className="relative rounded-lg py-1 text-[9.5px] font-medium">
+                  {tab === j && <motion.span layoutId="app-tab" className="absolute inset-0 rounded-lg bg-[#7C5CFF]" transition={{ type: 'spring', stiffness: 420, damping: 32 }} />}
+                  <span className={`relative ${tab === j ? 'text-white' : 'text-white/55'}`}>{x.t}</span>
+                </button>
+              ))}
             </div>
-            <p className="mt-3 text-[9.5px] text-white/45">Agora</p>
-            <div className="mt-1.5">
-              <AnimatedList delay={1700}>
-                {AGENDA.map(x => (
-                  <div key={x.t} className="flex items-center gap-2 rounded-xl bg-white/[.07] p-2">
+            <div className="mt-2.5 grid gap-1.5">
+              <AnimatePresence mode="popLayout" initial={false}>
+                {T.items.map((x, j) => (
+                  <motion.div key={`${tab}${x.t}`} initial={{ opacity: 0, x: 18 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -18 }} transition={{ duration: 0.35, ease: EASE, delay: j * 0.05 }} className="flex items-center gap-2 rounded-xl bg-white/[.07] p-2">
                     <span className="grid size-6 shrink-0 place-items-center rounded-lg" style={{ background: `${x.c}2E`, color: x.c }}><x.I className="size-3" /></span>
                     <span className="min-w-0"><span className="block text-[9.5px] font-medium leading-tight">{x.t}</span><span className="block truncate text-[8.5px] text-white/50">{x.d}</span></span>
-                  </div>
+                  </motion.div>
                 ))}
-              </AnimatedList>
+              </AnimatePresence>
             </div>
           </div>
         </Iphone>
@@ -335,8 +437,8 @@ function AppMock() {
 }
 function SobMedida() {
   const cards = [
-    { id: 'diag', I: Workflow, t: 'Automações sob medida', price: brl(PK.diag.p), sub: `diagnóstico · projetos a partir de ${brl(PK.diag.proj || 0)}`, vis: <Fluxo />, cap: 'Exemplo com nomes fictícios: uma mensagem chega e o resto acontece sozinho.' },
-    { id: 'proto', I: Smartphone, t: 'Aplicativo sob medida', price: brl(PK.proto.p), sub: `protótipo · projetos a partir de ${brl(PK.proto.proj || 0)}`, vis: <AppMock />, cap: 'Exemplo de tela. O seu aplicativo nasce do problema que só o seu escritório tem.' },
+    { id: 'diag', I: Workflow, t: 'Automações sob medida', price: brl(PK.diag.p), sub: `diagnóstico, projetos a partir de ${brl(PK.diag.proj || 0)}`, vis: <Fluxo />, cap: 'Clique no que chegou e veja o resto acontecer sozinho. Nomes fictícios.' },
+    { id: 'proto', I: Smartphone, t: 'Aplicativo sob medida', price: brl(PK.proto.p), sub: `protótipo, projetos a partir de ${brl(PK.proto.proj || 0)}`, vis: <AppMock />, cap: 'Toque nas abas. O seu aplicativo nasce do problema que só o seu escritório tem.' },
   ]
   return (
     <Section id="sob-medida" label="Sob medida">
@@ -407,7 +509,7 @@ export function TecnologiaPage() {
       <Montar />
       <SobMedida />
       <Chamada />
-      <Faq group="tecnologia" k="Tecnologia · perguntas" title={<>O que perguntam <span className="serif text-acc">sobre IA.</span></>} />
+      <Faq group="tecnologia" k="Tecnologia, perguntas" title={<>O que perguntam <span className="serif text-acc">sobre IA.</span></>} />
       <OtherFronts current="tc" />
     </div>
   )

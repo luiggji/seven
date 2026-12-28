@@ -59,7 +59,7 @@ export function Minuta({ className = '', compact = false }: { className?: string
     <div ref={ref} className={`relative ${className}`} aria-label="Exemplo de minuta escrita pelo Estagiário de IA" role="img">
       <div key={k} className="relative h-full overflow-hidden rounded-[10px] bg-[#FCFBF8] text-[#1C1A26] shadow-[0_30px_80px_-24px_rgba(0,0,0,.55)]" style={{ padding: compact ? '14px 16px' : '26px 30px' }}>
         <div className="flex items-center justify-between border-b border-[#1C1A26]/10 pb-2" style={{ marginBottom: compact ? 8 : 14 }}>
-          <span className="flex items-center gap-2"><span className="grid place-items-center rounded-[4px] bg-[#1C1A26] font-serif text-[#FCFBF8]" style={{ width: compact ? 14 : 20, height: compact ? 14 : 20, fontSize: compact ? 8 : 11 }}>A</span><span className="font-mono uppercase tracking-[0.14em] text-[#1C1A26]/55" style={{ fontSize: compact ? 6.5 : 9 }}>Seu escritório · papel timbrado</span></span>
+          <span className="flex items-center gap-2"><span className="grid place-items-center rounded-[4px] bg-[#1C1A26] font-serif text-[#FCFBF8]" style={{ width: compact ? 14 : 20, height: compact ? 14 : 20, fontSize: compact ? 8 : 11 }}>A</span><span className="font-mono uppercase tracking-[0.14em] text-[#1C1A26]/55" style={{ fontSize: compact ? 6.5 : 9 }}>Seu escritório, papel timbrado</span></span>
           {!compact && <span className="font-mono text-[9px] text-[#1C1A26]/40">minuta 01</span>}
         </div>
         {MIN.filter(m => !compact || !m.x).map((m, j) => (
@@ -138,7 +138,7 @@ export function SearchMap({ className = '', compact = false }: { className?: str
             className="absolute inset-x-[6%] bottom-[6%] rounded-2xl bg-white p-4 text-[#202124] shadow-[0_24px_60px_-20px_rgba(0,0,0,.45)] md:inset-x-auto md:left-[6%] md:w-[330px]">
             <div className="flex items-center justify-between"><span className="rounded-full bg-[#F1F3F4] px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.12em] text-[#5F6368]">Exemplo</span><span className="text-[11.5px] text-[#5F6368]">Ficha no Google</span></div>
             <p className="mt-2.5 text-[17px] font-medium leading-tight">Seu Nome Advocacia</p>
-            <p className="mt-0.5 text-[12.5px] text-[#5F6368]">Advogado de família · Sua cidade</p>
+            <p className="mt-0.5 text-[12.5px] text-[#5F6368]">Advogado de família, sua cidade</p>
             <p className="mt-0.5 text-[12.5px]"><span className="text-[#188038]">Aberto</span> <span className="text-[#5F6368]">· horário que você define</span></p>
             <div className="mt-3 grid grid-cols-4 gap-1.5 text-center text-[10.5px] text-[#1A73E8]">
               {([[Phone, 'Ligar'], [Navigation, 'Rotas'], [Globe, 'Site'], [MessageCircle, 'WhatsApp']] as const).map(([I, t]) => <span key={t} className="flex flex-col items-center gap-1"><span className="grid size-8 place-items-center rounded-full border border-[#DADCE0]"><I className="size-3.5" /></span>{t}</span>)}

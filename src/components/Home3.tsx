@@ -92,7 +92,7 @@ export function Footer({ onRaioX }: { onRaioX: () => void }) {
           {col('Ecossistema', [['ellenconrado.com', 'https://ellenconrado.com', true], ['7bx.com.br', 'https://www.7bx.com.br', true], ['Entrar no 7Box', 'https://app.7bx.com.br', true]])}
         </div>
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line py-5 text-[13.5px] text-ink2">
-          <span>© 2026 Seven · Aceleradora de Negócios Jurídicos · desde 2025</span>
+          <span>© 2026 Seven, aceleradora de negócios jurídicos, desde 2025</span>
           <span>Pagamento por Pix ou cartão</span>
         </div>
         <FooterWordmark />

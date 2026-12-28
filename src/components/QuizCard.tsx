@@ -55,7 +55,7 @@ export function QuizCard({ answers, setAnswers, onDone, onStep }: { answers: num
         <div className="flex items-start justify-between gap-4">
           <div>
             <p className="text-[15px] font-medium tracking-[-0.01em] text-ink">Raio-X do escritório</p>
-            <p className="mt-0.5 text-[13px] text-mut">7 perguntas · cerca de 1 minuto · gratuito</p>
+            <p className="mt-0.5 text-[13px] text-mut">7 perguntas, cerca de 1 minuto, grátis</p>
           </div>
           <span className="flex items-center font-mono text-[13px] text-ink2 tnum" aria-label={`Pergunta ${i + 1} de ${n}`}>
             <span className="inline-flex w-[2ch] justify-end"><SlidingNumber value={i + 1} padStart /></span><span className="mx-1 text-mut">/</span>0{n}

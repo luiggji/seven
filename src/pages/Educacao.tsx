@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { AnimatePresence, motion, useScroll, useTransform } from 'motion/react'
+import { AnimatePresence, motion, useMotionValue, useScroll, useSpring, useTransform } from 'motion/react'
 import { ArrowDown, ArrowUpRight, Check } from 'lucide-react'
 import { EASE, reveal } from '@/components/ui/kit'
 import { Words } from '@/components/ui/fx'
@@ -26,7 +26,7 @@ function Hero() {
       </div>
       <div className="relative mx-auto flex max-w-[1400px] flex-col justify-center px-5 pb-16 md:px-10 lg:min-h-[calc(100svh-72px)] lg:pb-10">
         <div className="max-w-[560px]">
-          <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.8 }} className={eyebrow} style={{ color: 'var(--e-ink2)' }}>Educação · com Ellen Conrado</motion.p>
+          <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.8 }} className={eyebrow} style={{ color: 'var(--e-ink2)' }}>Educação, com a Ellen Conrado</motion.p>
           <h1 id="h-ed" className="mt-6 text-[clamp(48px,6vw,100px)] leading-[0.98] tracking-[-0.03em]" style={PF}><Words text="Gestão se aprende com quem já fez." delay={0.15} step={0.07} /></h1>
           <motion.p initial={{ opacity: 0, y: 12, filter: 'blur(6px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} transition={{ duration: 0.9, ease: EASE, delay: 0.6 }} className="mt-8 max-w-[46ch] text-[18px] leading-relaxed" style={{ color: 'var(--e-ink2)' }}>Mentoria, comunidade e cursos para o advogado que quer um escritório organizado: do primeiro contato ao contrato, das finanças à equipe. Valores, turmas e inscrição ficam no site da Ellen.</motion.p>
           <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease: EASE, delay: 0.75 }} className="mt-10 flex flex-wrap gap-3">
@@ -50,8 +50,11 @@ const CAMINHOS: { k: string; t: string; d: string; why: string; href: string; im
   { k: '12 semanas, em turma', t: 'Mentoria Virada Estratégica', d: 'Turma pequena, encontro ao vivo toda semana e o seu caso olhado de perto, do primeiro contato ao contrato.', why: 'Para destravar o escritório agora, com a Ellen acompanhando.', href: `${EC}/mentoria/`, img: 'assets/img/ed-desk-m.webp' },
   { k: 'O ano inteiro', t: 'Caixa Forte', d: 'Uma comunidade de gestão com um tema por mês e encontro ao vivo toda semana. Abre em 18/01/2027.', why: 'Para cuidar da gestão o ano todo, ao lado de quem vive a mesma fase.', href: `${EC}/caixa-forte/`, img: 'assets/img/ed-laptop-m.webp' },
 ]
+const PREV = ['assets/img/ed-desk-m.webp', 'assets/img/ed-laptop-m.webp', 'assets/ellen-founder.webp', 'assets/img/ed-desk-m.webp']
 function Caminhos() {
   const [hi, setHi] = useState<number | null>(null)
+  const px = useMotionValue(0), py = useMotionValue(0), sx = useSpring(px, { stiffness: 260, damping: 26 }), sy = useSpring(py, { stiffness: 260, damping: 26 })
+  const list = useRef<HTMLOListElement>(null)
   return (
     <section id="caminhos" aria-labelledby="h-cam" className="px-5 py-24 md:px-10 md:py-32">
       <div className="mx-auto max-w-[1240px]">
@@ -62,13 +65,21 @@ function Caminhos() {
           </div>
           <motion.p {...reveal(0.08)} className="text-[17px] leading-relaxed" style={{ color: 'var(--e-ink2)' }}>Escolha pelo momento do seu escritório. Cada caminho tem página própria no site da Ellen, com turma, valores e inscrição.</motion.p>
         </div>
-        <ol className="mt-14 border-t" style={{ borderColor: 'var(--e-line)' }} onMouseLeave={() => setHi(null)}>
+        <ol ref={list} className="relative mt-14 border-t" style={{ borderColor: 'var(--e-line)' }} onMouseLeave={() => setHi(null)}
+          onPointerMove={e => { const r = list.current?.getBoundingClientRect(); if (!r) return; px.set(e.clientX - r.left); py.set(e.clientY - r.top) }}>
+          {/* a prévia que acompanha o cursor */}
+          <motion.span aria-hidden="true" className="pointer-events-none absolute left-0 top-0 z-20 hidden h-[150px] w-[210px] overflow-hidden rounded-[18px] shadow-[0_30px_60px_-24px_rgba(46,16,25,.55)] lg:block"
+            style={{ x: sx, y: sy, translateX: '-50%', translateY: '-118%' }} initial={false} animate={{ opacity: hi === null ? 0 : 1, scale: hi === null ? 0.85 : 1, rotate: hi === null ? -4 : -2 }} transition={{ duration: 0.35, ease: EASE }}>
+            <AnimatePresence initial={false}>
+              {hi !== null && <motion.img key={hi} src={PREV[hi]} alt="" initial={{ opacity: 0, scale: 1.15 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.45, ease: EASE }} className="absolute inset-0 size-full object-cover" style={{ objectPosition: '50% 30%' }} />}
+            </AnimatePresence>
+          </motion.span>
           {CAMINHOS.map((c, j) => (
             <motion.li key={c.t} {...reveal(j * 0.05)} onMouseEnter={() => setHi(j)} className="relative border-b" style={{ borderColor: 'var(--e-line)' }}>
-              <a href={c.href} {...ext} className="group relative grid items-center gap-4 overflow-hidden py-7 md:grid-cols-[200px_1fr_minmax(0,340px)_auto] md:gap-8 md:py-9">
+              <a href={c.href} {...ext} className="group relative grid items-center gap-4 py-8 md:grid-cols-[200px_1fr_minmax(0,340px)_auto] md:gap-10 md:py-11">
                 <span aria-hidden="true" className="absolute inset-y-0 -left-5 -right-5 -z-10 origin-left rounded-[22px] transition-transform duration-700 ease-out-expo md:-left-8 md:-right-8" style={{ background: 'var(--e-card)', transform: hi === j ? 'scaleX(1)' : 'scaleX(0)' }} />
                 <span className={eyebrow} style={{ color: 'var(--e-ink2)' }}>{c.k}</span>
-                <span className="text-[clamp(26px,2.6vw,38px)] leading-[1.05]" style={PF}>{c.t}</span>
+                <span className="text-[clamp(26px,2.6vw,38px)] leading-[1.05] transition-transform duration-700 ease-out-expo group-hover:translate-x-2" style={PF}>{c.t}</span>
                 <span className="text-[15px] leading-relaxed" style={{ color: 'var(--e-ink2)' }}>{c.d}<span className="mt-2 block font-medium" style={{ color: 'var(--e-ink)' }}>{c.why}</span></span>
                 <span className="inline-flex size-12 items-center justify-center rounded-full border transition-colors duration-500 group-hover:border-transparent" style={{ borderColor: 'var(--e-line)', background: hi === j ? 'var(--e-ink)' : undefined, color: hi === j ? 'var(--e-bg)' : undefined }}><ArrowUpRight className="size-[18px] transition-transform duration-500 group-hover:rotate-45" /></span>
               </a>
@@ -133,7 +144,7 @@ function CaixaForte() {
       <div className="mx-auto max-w-[1240px]">
         <div className="grid gap-8 lg:grid-cols-[1fr_1fr] lg:items-end">
           <div>
-            <motion.p {...reveal()} className={eyebrow} style={{ color: 'var(--e-ink2)' }}>Comunidade · abre em 18/01/2027</motion.p>
+            <motion.p {...reveal()} className={eyebrow} style={{ color: 'var(--e-ink2)' }}>Comunidade, abre em 18/01/2027</motion.p>
             <motion.h2 {...reveal(0.05)} id="h-cf" className="mt-4 text-[clamp(36px,4.6vw,64px)] leading-[1.02]" style={PF}>Caixa Forte: um ano de gestão, um mês de cada vez.</motion.h2>
           </div>
           <motion.p {...reveal(0.08)} className="max-w-[52ch] text-[17px] leading-relaxed" style={{ color: 'var(--e-ink2)' }}>Cada mês tem um tema. Na semana 1 tem aula, na 2 vocês aplicam juntos, na 3 tem clínica de casos e na 4 você lança os números e ajusta a rota, ao lado de advogados na mesma fase.</motion.p>
@@ -141,13 +152,14 @@ function CaixaForte() {
         <div ref={ref} className="relative mt-14">
           <div className="absolute left-0 right-0 top-0 h-px" style={{ background: 'var(--e-line)' }} />
           <motion.div className="absolute left-0 top-0 h-px" style={{ width: w, background: 'var(--e-acc)' }} />
-          <ol className="grid grid-cols-2 gap-x-3 sm:grid-cols-3 lg:grid-cols-6" onMouseLeave={() => setHi(1)}>
+          <ol className="grid grid-cols-2 gap-x-4 gap-y-2 pt-3 sm:grid-cols-3 lg:grid-cols-6" onMouseLeave={() => setHi(1)}>
             {CF_TEMAS.map(([mes, t, d], j) => (
-              <li key={mes} onMouseEnter={() => setHi(j)} className="relative cursor-default border-b py-5 pr-2 transition-colors" style={{ borderColor: 'var(--e-line)' }}>
+              <motion.li key={mes} initial={{ opacity: 0, y: 14 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-6%' }} transition={{ duration: 0.55, ease: EASE, delay: (j % 6) * 0.05 + Math.floor(j / 6) * 0.12 }}
+                onMouseEnter={() => setHi(j)} whileHover={{ y: -3 }} className="relative cursor-default rounded-[18px] px-3 py-5 transition-colors duration-500" style={{ background: hi === j ? 'var(--e-card)' : 'transparent' }}>
                 <span className="tag" style={{ color: hi === j ? 'var(--e-acc)' : 'var(--e-ink2)' }}>{mes}</span>
                 <span className="mt-2 block text-[16px] font-medium leading-tight" style={{ color: 'var(--e-ink)' }}>{t}</span>
                 <AnimatePresence>{hi === j && <motion.span initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.3, ease: EASE }} className="block overflow-hidden"><span className="block pt-2 text-[13.5px] leading-snug" style={{ color: 'var(--e-ink2)' }}>{d}</span></motion.span>}</AnimatePresence>
-              </li>
+              </motion.li>
             ))}
           </ol>
           <p className="mt-4 text-[13px]" style={{ color: 'var(--e-ink2)' }}>É o roteiro planejado: os temas e a ordem podem mudar ao longo do ano.</p>
@@ -163,7 +175,7 @@ function CaixaForte() {
 
 function ParaQuem() {
   const col = (t: string, items: string[], dark: boolean) => (
-    <motion.div {...reveal(dark ? 0.06 : 0)} className="rounded-[28px] p-8 md:p-10" style={{ background: dark ? 'var(--e-ink)' : 'var(--e-card)', color: dark ? 'var(--e-bg)' : 'var(--e-ink)' }}>
+    <motion.div {...reveal(dark ? 0.06 : 0)} whileHover={{ y: -6 }} className="rounded-[28px] p-9 transition-shadow duration-500 hover:shadow-[0_40px_80px_-40px_rgba(46,16,25,.45)] md:p-12" style={{ background: dark ? 'var(--e-ink)' : 'var(--e-card)', color: dark ? 'var(--e-bg)' : 'var(--e-ink)' }}>
       <h3 className="text-[28px] leading-tight" style={PF}>{t}</h3>
       <ul className="mt-6 grid gap-3">{items.map(x => <li key={x} className="flex items-start gap-3 text-[15.5px] leading-relaxed"><Check className="mt-1 size-4 shrink-0" style={{ color: dark ? 'var(--e-bg)' : 'var(--e-acc)' }} />{x}</li>)}</ul>
     </motion.div>
@@ -172,7 +184,7 @@ function ParaQuem() {
     <section aria-labelledby="h-pq" className="px-5 pb-24 md:px-10 md:pb-32">
       <div className="mx-auto max-w-[1240px]">
         <motion.h2 {...reveal()} id="h-pq" className="max-w-[20ch] text-[clamp(32px,3.8vw,52px)] leading-[1.04]" style={PF}>Mentoria ou Caixa Forte?</motion.h2>
-        <div className="mt-10 grid gap-3 md:grid-cols-2">
+        <div className="mt-10 grid gap-5 md:grid-cols-2">
           {col('A mentoria é para você se…', ['o escritório trava em algum ponto: falta contato, o cliente some depois da consulta ou a proposta não fecha;', 'você quer resolver isso agora, com a Ellen de perto, em turma pequena;', 'você prefere um caminho com começo, meio e fim: 12 semanas, com tarefa e retorno.'], true)}
           {col('Prefira a Caixa Forte se…', ['o caminho do cliente já anda e você quer cuidar da gestão do escritório o ano inteiro;', 'quer um tema por mês, no seu ritmo, com encontro ao vivo toda semana;', 'quer acompanhar os números do escritório ao lado de quem vive a mesma fase.'], false)}
         </div>
@@ -211,7 +223,8 @@ export function EducacaoPage() {
       <CaixaForte />
       <ParaQuem />
       <QuemEnsina />
-      <div className="bg-bg text-ink"><Faq group="educacao" k="Educação · perguntas" title={<>Antes de <span className="serif text-acc">começar.</span></>} /><OtherFronts current="ed" /></div>
+      <div className="ed-faq"><Faq group="educacao" k="Educação, perguntas" title={<>Antes de <span className="serif text-acc">começar.</span></>} /></div>
+      <div className="bg-bg text-ink"><OtherFronts current="ed" /></div>
     </div>
   )
 }

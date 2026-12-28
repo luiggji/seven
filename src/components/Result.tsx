@@ -28,7 +28,7 @@ export function Result({ answers, onContinue, onReset, onGo, inline = false, cta
     <motion.div layoutId={inline ? undefined : 'raiox'} className="relative w-full overflow-hidden rounded-[32px] border border-line bg-card" style={{ boxShadow: 'var(--shadow)' }} transition={{ duration: 0.8, ease: EASE }}>
       <div className="grid lg:grid-cols-[1.18fr_.82fr]">
         <div className="p-6 md:p-10">
-          <motion.p {...up(0.25)} className="eyebrow">Seu Raio-X · 4 frentes</motion.p>
+          <motion.p {...up(0.25)} className="eyebrow">Seu Raio-X das quatro frentes</motion.p>
           <motion.div {...up(0.32)} className="mt-5 flex flex-wrap items-end gap-x-5 gap-y-2">
             <span className="flex items-baseline leading-none">
               <NumberTicker value={R.total} delay={0.5} className="text-[88px] font-medium tracking-[-0.06em] text-ink md:text-[112px]" />
@@ -68,8 +68,8 @@ export function Result({ answers, onContinue, onReset, onGo, inline = false, cta
           <a href={first.href} onClick={go(first.href)} target={first.href.startsWith('http') ? '_blank' : undefined} rel="noopener"
             className="group relative flex min-h-[300px] flex-col overflow-hidden rounded-3xl p-6 transition-transform duration-500 ease-out-expo hover:-translate-y-1" style={{ background: C.bg, color: C.ink }}>
             <span className="absolute inset-x-0 top-0 h-[58%] overflow-hidden"><FrontArt k={rec.door} small /><span className="absolute inset-x-0 bottom-0 h-1/2" style={{ background: `linear-gradient(180deg, transparent, ${C.bg})` }} /></span>
-            <span className="relative w-fit rounded-full px-2.5 py-1 tag backdrop-blur" style={{ background: C.chip }}>{D.label}</span>
-            <span className="relative mt-auto block pt-24 text-[25px] font-medium leading-tight tracking-[-0.02em]" style={rec.door === 'ed' ? D.titleStyle : undefined}>{first.n}</span>
+            <span className="relative mt-auto block pt-28 text-[13.5px] opacity-70">{D.n}</span>
+            <span className="relative mt-1 block text-[25px] font-medium leading-tight tracking-[-0.02em]" style={rec.door === 'ed' ? D.titleStyle : undefined}>{first.n}</span>
             <span className="relative mt-2 block max-w-[34ch] text-[14px] leading-snug opacity-80">{first.d}</span>
             <span className="relative mt-4 inline-flex w-fit items-center gap-2 rounded-full px-4 py-2.5 text-[14px] font-medium transition-[gap] duration-300 group-hover:gap-3" style={{ background: C.btn, color: C.btnInk }}>
               {first.cta}<ArrowUpRight className="size-4" />

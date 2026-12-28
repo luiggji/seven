@@ -32,7 +32,7 @@ export function PrecosPage() {
       </nav>
 
       <Section id="p-educacao" label="Educação">
-        <SH k="Educação · com Ellen Conrado" title={<>Mentoria, comunidade <span className="serif text-acc">e cursos.</span></>} lead="A educação é da Ellen: valores, turmas e inscrição ficam no site dela, ellenconrado.com." />
+        <SH k="Educação, com a Ellen Conrado" title={<>Mentoria, comunidade <span className="serif text-acc">e cursos.</span></>} lead="A educação é da Ellen: valores, turmas e inscrição ficam no site dela, ellenconrado.com." />
         <div className="mt-12 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
           {ED_LINKS.map(([t, d, h], j) => (
             <motion.a key={t} {...reveal(j * 0.05)} href={h} target="_blank" rel="noopener" className="group flex flex-col rounded-[24px] border border-line bg-card p-6 transition-transform duration-500 ease-out-expo hover:-translate-y-1">
@@ -45,7 +45,7 @@ export function PrecosPage() {
       </Section>
 
       <Section id="p-7box" label="7Box">
-        <SH k="7Box · software jurídico" title={<>Quatro planos. <span className="serif text-acc">15 dias grátis em todos.</span></>} lead="Mensais, sem fidelidade, com migração assistida em 7 dias e suporte humano. O teste grátis e a assinatura acontecem no site oficial do 7Box." />
+        <SH k="7Box, software jurídico" title={<>Quatro planos. <span className="serif text-acc">15 dias grátis em todos.</span></>} lead="Mensais, sem fidelidade, com migração assistida em 7 dias e suporte humano. O teste grátis e a assinatura acontecem no site oficial do 7Box." />
         <div className="mt-12 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
           {BX_PLANS.map((p, j) => (
             <motion.article key={p.id} {...reveal(j * 0.05)} className={`relative flex flex-col overflow-hidden rounded-[26px] border p-7 ${p.hi ? 'border-transparent bg-[#0A1022] text-white' : 'border-line bg-card text-ink'}`}>

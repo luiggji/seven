@@ -6,123 +6,300 @@ import { EASE } from '@/components/ui/kit'
 import { useDark } from '@/lib/mode'
 import type { Door } from '@/data/quiz'
 
-// O que sai da Seven, produto por produto: oito produtos ligados por cabos a uma tela no meio.
-// Passar o mouse num produto acende o cabo dele (ele se desenha até a tela) e a tela redesenha o produto em pixels.
-// A tela inclina com o mouse e tem um brilho que acompanha o cursor.
-type Item = { id: string; n: string; f: Door; fn: string; d: string; href: string; ext?: boolean; draw: (g: CanvasRenderingContext2D) => void }
+// O que sai da Seven, produto por produto. No meio, uma tela de pedrinhas (pixels) que desenha cada produto
+// como uma pequena cena animada: a turma da mentoria conversando, o cofre girando, o cartão andando no quadro
+// do 7Box, a minuta sendo escrita. Ao trocar de produto, o desenho novo entra pela ponta do cabo que acendeu,
+// como se viesse por ele. Passar o mouse na tela levanta as pedrinhas perto do cursor e inclina o cartão.
+type Item = { id: string; n: string; f: Door; fn: string; d: string; href: string; ext?: boolean }
 const EC = 'https://ellenconrado.com'
-// desenhos em 24×24, preenchidos (pixel lê melhor forma cheia do que traço fino)
-const P = (d: string) => new Path2D(d)
-const fill = (g: CanvasRenderingContext2D, d: string) => g.fill(P(d), 'evenodd')
-const line = (g: CanvasRenderingContext2D, d: string, w = 2.4) => { g.lineWidth = w; g.lineCap = 'round'; g.lineJoin = 'round'; g.stroke(P(d)) }
 export const ITENS: Item[] = [
-  { id: 'mentoria', n: 'Mentoria', f: 'ed', fn: 'Educação', d: 'Turma pequena com a Ellen, do primeiro contato ao contrato', href: `${EC}/mentoria/`, ext: true,
-    draw: g => { fill(g, 'M8.5 3.6a3.3 3.3 0 1 1 0 6.6 3.3 3.3 0 0 1 0-6.6zM2.6 20c.4-4.4 2.9-7 5.9-7s5.5 2.6 5.9 7zM16.8 5.6a2.7 2.7 0 1 1 0 5.4 2.7 2.7 0 0 1 0-5.4zM15.6 13.6c.4-.1.8-.2 1.2-.2 2.6 0 4.4 2.3 4.7 6.6h-5.3c-.1-2.6-.4-4.6-.6-6.4z') } },
-  { id: 'caixa', n: 'Caixa Forte', f: 'ed', fn: 'Educação', d: 'Um tema de gestão por mês, com encontro ao vivo', href: `${EC}/caixa-forte/`, ext: true,
-    draw: g => { fill(g, 'M4.5 3.5h15a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-15a2 2 0 0 1-2-2v-12a2 2 0 0 1 2-2zM12 7.2a4.3 4.3 0 1 0 0 8.6 4.3 4.3 0 0 0 0-8.6zM12 9.6a1.9 1.9 0 1 1 0 3.8 1.9 1.9 0 0 1 0-3.8z'); fill(g, 'M5 19.5h3v2H5zM16 19.5h3v2h-3z') } },
-  { id: '7box', n: '7Box', f: 'bx', fn: 'Software', d: 'Processos, prazos, clientes e financeiro num painel só', href: 'https://www.7bx.com.br', ext: true,
-    draw: g => { g.save(); g.translate(1.2, 2.2); g.scale(21.6 / 1408, 21.6 / 1408); g.translate(-48, -39); fill(g, 'M1412,123L1394,88L90,88L357,494L478,476L429,287L1089,287L679,1026L777,1199Z'); g.fillStyle = 'rgba(255,255,255,.55)'; fill(g, 'M819,447L626,447L477,689L572,878Z'); g.restore() } },
-  { id: 'intel', n: 'Inteligência', f: 'bx', fn: 'Software', d: 'Onde o dinheiro escapa e o que fazer agora, dentro do 7Box', href: 'https://www.7bx.com.br', ext: true,
-    draw: g => { fill(g, 'M3 15h3.6v6H3zM8.4 11h3.6v10H8.4zM13.8 13h3.6v8h-3.6zM19.2 6h3.2v15h-3.2z'); line(g, 'M3.5 10.5l5-4.5 5 3 7-6.2') } },
-  { id: 'estag', n: 'Estagiário de IA', f: 'tc', fn: 'Tecnologia', d: 'Minutas no padrão do seu escritório, para revisar e assinar', href: '#/tecnologia/montar', ext: false,
-    draw: g => { fill(g, 'M5 2.5h9.2L19 7.3V21.5H5zM8 10h8v1.8H8zM8 13.6h8v1.8H8zM8 17.2h5v1.8H8z'); fill(g, 'M19.6 13.5l.9 2.2 2.2.9-2.2.9-.9 2.2-.9-2.2-2.2-.9 2.2-.9z') } },
-  { id: 'auto', n: 'Automações', f: 'tc', fn: 'Tecnologia', d: 'A tarefa que se repete toda semana passa a acontecer sozinha', href: '#/tecnologia/sob-medida', ext: false,
-    draw: g => { fill(g, 'M2.5 3h7v6h-7zM14.5 3h7v6h-7zM8.5 15h7v6h-7z'); line(g, 'M6 9v2.6c0 .9.7 1.6 1.6 1.6h8.8c.9 0 1.6-.7 1.6-1.6V9M12 13.2V15') } },
-  { id: 'google', n: 'Perfil no Google', f: 'pr', fn: 'Presença', d: 'Quem pesquisa a sua área na cidade encontra você', href: '#/presenca/pacotes', ext: false,
-    draw: g => { fill(g, 'M12 22s-7.2-6-7.2-11.6a7.2 7.2 0 0 1 14.4 0C19.2 16 12 22 12 22zM12 7.4a3 3 0 1 0 0 6 3 3 0 0 0 0-6z') } },
-  { id: 'site', n: 'Site institucional', f: 'pr', fn: 'Presença', d: 'Uma página para cada área de atuação, ligada ao WhatsApp', href: '#/presenca/pacotes', ext: false,
-    draw: g => { fill(g, 'M2.5 3.5h19v17h-19zM4.5 8.5v10h4.5v-10zM11 8.5v2h8.5v-2zM11 12.5v2h6v-2zM11 16.5v2h7.5v-2z') } },
+  { id: 'mentoria', n: 'Mentoria', f: 'ed', fn: 'Educação', d: 'Turma pequena com a Ellen, do primeiro contato ao contrato.', href: `${EC}/mentoria/`, ext: true },
+  { id: 'caixa', n: 'Caixa Forte', f: 'ed', fn: 'Educação', d: 'Um tema de gestão por mês, com encontro ao vivo.', href: `${EC}/caixa-forte/`, ext: true },
+  { id: '7box', n: '7Box', f: 'bx', fn: 'Software', d: 'Processos, prazos, clientes e financeiro num painel só.', href: 'https://www.7bx.com.br', ext: true },
+  { id: 'intel', n: 'Inteligência', f: 'bx', fn: 'Software', d: 'Onde o dinheiro escapa e o que fazer agora, dentro do 7Box.', href: 'https://www.7bx.com.br', ext: true },
+  { id: 'estag', n: 'Estagiário de IA', f: 'tc', fn: 'Tecnologia', d: 'Minutas no padrão do seu escritório, para revisar e assinar.', href: '#/tecnologia/montar' },
+  { id: 'auto', n: 'Automações', f: 'tc', fn: 'Tecnologia', d: 'A tarefa que se repete toda semana passa a acontecer sozinha.', href: '#/tecnologia/sob-medida' },
+  { id: 'google', n: 'Perfil no Google', f: 'pr', fn: 'Presença', d: 'Quem pesquisa a sua área na cidade encontra você.', href: '#/presenca/pacotes' },
+  { id: 'site', n: 'Site institucional', f: 'pr', fn: 'Presença', d: 'Uma página para cada área de atuação, ligada ao WhatsApp.', href: '#/presenca/pacotes' },
 ]
-type RGB = [number, number, number]
-const PAL: Record<Door, { hi: RGB; lo: RGB; acc: RGB; light: { hi: RGB; lo: RGB } }> = {
-  ed: { hi: [244, 214, 222], lo: [58, 26, 44], acc: [232, 185, 166], light: { hi: [138, 74, 94], lo: [246, 234, 236] } },
-  bx: { hi: [249, 219, 91], lo: [16, 26, 66], acc: [198, 161, 248], light: { hi: [26, 40, 98], lo: [232, 236, 250] } },
-  tc: { hi: [232, 222, 255], lo: [38, 26, 102], acc: [185, 163, 255], light: { hi: [74, 50, 200], lo: [238, 234, 255] } },
-  pr: { hi: [214, 206, 255], lo: [24, 22, 78], acc: [156, 140, 255], light: { hi: [64, 56, 180], lo: [234, 232, 252] } },
+
+/* ── a grade e o "pincel" das cenas ── */
+const C = 22
+const BG = 0, INK = 1, ACC = 2, HOLE = 3, DIM = 4
+const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v))
+const ease = (x: number) => 1 - Math.pow(1 - clamp(x), 3)
+class Pen {
+  b: Uint8Array; oy = 1
+  constructor(public rows: number) { this.b = new Uint8Array(C * rows) }
+  set(x: number, y: number, v: number) { x = Math.round(x); y = Math.round(y) + this.oy; if (x >= 0 && x < C && y >= 0 && y < this.rows) this.b[y * C + x] = v }
+  get(x: number, y: number) { y += this.oy; return x >= 0 && x < C && y >= 0 && y < this.rows ? this.b[y * C + x] : BG }
+  rect(x: number, y: number, w: number, h: number, v: number) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) this.set(x + i, y + j, v) }
+  disc(cx: number, cy: number, r: number, v: number) { for (let y = Math.floor(cy - r); y <= Math.ceil(cy + r); y++) for (let x = Math.floor(cx - r); x <= Math.ceil(cx + r); x++) if ((x - cx) ** 2 + (y - cy) ** 2 <= r * r) this.set(x, y, v) }
+  ring(cx: number, cy: number, r: number, v: number) { for (let y = Math.floor(cy - r - 1); y <= Math.ceil(cy + r + 1); y++) for (let x = Math.floor(cx - r - 1); x <= Math.ceil(cx + r + 1); x++) if (Math.abs(Math.hypot(x - cx, y - cy) - r) < 0.55) this.set(x, y, v) }
+  line(x0: number, y0: number, x1: number, y1: number, v: number) { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) | 0; for (let k = 0; k <= n; k++) this.set(x0 + ((x1 - x0) * k) / (n || 1), y0 + ((y1 - y0) * k) / (n || 1), v) }
+  // o contorno: toda casa vazada que encosta em algo que não é vazado vira traço
+  outline() { const s = this.b.slice(); for (let y = 0; y < this.rows; y++) for (let x = 0; x < C; x++) { if (s[y * C + x] !== HOLE) continue; const n = (i: number, j: number) => (i < 0 || i >= C || j < 0 || j >= this.rows ? BG : s[j * C + i]); if ([n(x - 1, y), n(x + 1, y), n(x, y - 1), n(x, y + 1)].some(q => q !== HOLE)) this.b[y * C + x] = INK } }
+}
+// trajeto em casas, para o pulso das automações
+const path = (pts: [number, number][]) => { const out: [number, number][] = []; for (let k = 0; k < pts.length - 1; k++) { const [a, b] = pts[k], [c, d] = pts[k + 1], n = Math.max(Math.abs(c - a), Math.abs(d - b)); for (let s = 0; s < n; s++) out.push([a + ((c - a) * s) / n, b + ((d - b) * s) / n]) } out.push(pts[pts.length - 1]); return out }
+const AUTO_A = path([[4, 6], [4, 9], [11, 9], [11, 12]]), AUTO_B = path([[17, 6], [17, 9], [11, 9], [11, 12]])
+
+const SCENES: Record<string, (t: number, p: Pen) => void> = {
+  // três pessoas, a do meio é a Ellen; um balão em que a conversa vai sendo escrita
+  mentoria: (t, p) => {
+    p.disc(3.5, 9.2, 2.1, HOLE); p.rect(0, 12, 7, 7, HOLE); p.disc(2.5, 13.2, 2.4, HOLE)
+    p.disc(18.5, 9.2, 2.1, HOLE); p.rect(15, 12, 7, 7, HOLE); p.disc(19.5, 13.2, 2.4, HOLE)
+    p.disc(11, 6.6, 3, HOLE); p.disc(8.4, 13.6, 2.6, HOLE); p.disc(13.6, 13.6, 2.6, HOLE); p.rect(6, 13, 11, 6, HOLE)
+    p.rect(13, -1, 9, 5, HOLE); p.set(13, 4, HOLE)
+    p.outline()
+    const k = (t % 5) / 5, l1 = Math.floor(clamp(k * 3) * 6), l2 = Math.floor(clamp(k * 3 - 1) * 4)
+    for (let i = 0; i < l1; i++) p.set(15 + i, 0, ACC)
+    for (let i = 0; i < l2; i++) p.set(15 + i, 2, ACC)
+    p.line(10, 13, 11, 15, ACC); p.line(12, 13, 11, 15, ACC)
+  },
+  // o cofre: porta, anel e o segredo girando; quando o segredo acerta, a trava acende
+  caixa: (t, p) => {
+    p.rect(3, 0, 16, 18, HOLE); p.outline()
+    p.ring(11, 9, 5.2, DIM)
+    const a = t * 1.1
+    for (let k = 0; k < 3; k++) { const q = a + (k * Math.PI * 2) / 3; for (let r = 2; r <= 4; r++) p.set(11 + Math.cos(q) * r, 9 + Math.sin(q) * r, ACC) }
+    p.disc(11, 9, 1.1, ACC)
+    const lock = Math.sin(t * 1.1) > 0.92
+    p.rect(4, 3, 1, 3, lock ? ACC : DIM); p.rect(4, 12, 1, 3, lock ? ACC : DIM)
+    p.rect(5, 18, 3, 1, INK); p.rect(14, 18, 3, 1, INK)
+  },
+  // o quadro do 7Box: três colunas, e um cartão amarelo atravessando de uma para a outra
+  '7box': (t, p) => {
+    p.rect(0, 0, 7, 18, HOLE); p.rect(8, 0, 6, 18, HOLE); p.rect(15, 0, 7, 18, HOLE); p.outline()
+    p.rect(1, 1, 5, 1, DIM); p.rect(9, 1, 4, 1, DIM); p.rect(16, 1, 5, 1, DIM)
+    p.rect(1, 3, 5, 2, DIM); p.rect(1, 6, 5, 2, DIM); p.rect(9, 3, 4, 2, DIM); p.rect(16, 3, 5, 2, DIM); p.rect(16, 6, 5, 2, DIM); p.rect(16, 9, 5, 2, DIM)
+    const k = (t % 6) / 6, s = k < 0.45 ? ease(k / 0.35) : k < 0.9 ? 1 + ease((k - 0.45) / 0.35) : 2
+    const xs = [1, 9, 16], ys = [9, 6, 12], i = Math.min(1, Math.floor(s)), f = s - i
+    const x = xs[i] + (xs[i + 1] - xs[i]) * f, y = ys[i] + (ys[i + 1] - ys[i]) * f
+    p.rect(x, y - Math.sin(f * Math.PI) * 2, i === 0 ? 5 : f > 0.5 ? 5 : 4, 2, ACC)
+  },
+  // o painel de inteligência: barras que sobem, a linha da tendência e o ponto onde o dinheiro escapa
+  intel: (t, p) => {
+    p.rect(1, 0, 20, 18, HOLE); p.outline()
+    const k = (t % 6) / 6, H = [5, 8, 6, 11, 13]
+    const tops: [number, number][] = []
+    H.forEach((h, j) => { const g = Math.round(h * ease((k - j * 0.07) / 0.35)), x = 4 + j * 3.2; p.rect(x, 16 - g, 2, g, INK); tops.push([x + 1, 15 - g]) })
+    if (k > 0.45) for (let j = 0; j < tops.length - 1; j++) p.line(tops[j][0], tops[j][1] - 1, tops[j + 1][0], tops[j + 1][1] - 1, ACC)
+    if (k > 0.55 && Math.sin(t * 7) > 0) p.disc(tops[2][0], tops[2][1] - 1, 1, ACC)
+    p.rect(3, 16, 16, 1, DIM)
+  },
+  // a minuta: o logo do escritório no topo, as linhas sendo escritas e a assinatura no fim
+  estag: (t, p) => {
+    p.rect(5, 0, 12, 19, HOLE); p.set(16, 0, BG); p.set(16, 1, BG); p.set(15, 0, BG); p.outline(); p.set(15, 1, INK)
+    const k = (t % 6.5) / 5
+    p.rect(7, 2, 2, 2, k > 0.02 ? ACC : DIM)
+    const L = [8, 6, 8, 7, 5, 8, 4], tot = L.reduce((a, b) => a + b, 0)
+    let n = Math.floor(clamp((k - 0.08) / 0.75) * tot)
+    L.forEach((len, j) => { const w = Math.min(len, n); n -= w; p.rect(7, 6 + j * 1.6, len, 1, DIM); p.rect(7, 6 + j * 1.6, w, 1, INK) })
+    if (k > 0.86) { const m = Math.floor(clamp((k - 0.86) / 0.12) * 6); [[9, 17], [10, 16], [11, 17], [12, 16], [13, 17], [14, 16]].slice(0, m).forEach(([x, y]) => p.set(x, y, ACC)) }
+    const tw = Math.sin(t * 3) > 0.3; p.set(19, 2, tw ? ACC : DIM); p.set(18, 2, tw ? DIM : BG); p.set(20, 2, tw ? DIM : BG); p.set(19, 1, tw ? DIM : BG); p.set(19, 3, tw ? DIM : BG)
+  },
+  // a automação: duas ferramentas mandam um sinal que chega sozinho na terceira
+  auto: (t, p) => {
+    p.rect(1, 1, 7, 5, HOLE); p.rect(14, 1, 7, 5, HOLE); p.rect(8, 12, 7, 6, HOLE); p.outline()
+    AUTO_A.forEach(([x, y]) => p.set(x, y, DIM)); AUTO_B.forEach(([x, y]) => p.set(x, y, DIM))
+    const k = (t % 3.2) / 3.2, ia = Math.floor(k * 1.25 * AUTO_A.length), ib = Math.floor((k * 1.25 - 0.12) * AUTO_B.length)
+    for (let d = 0; d < 2; d++) { const a = AUTO_A[ia - d], b = AUTO_B[ib - d]; if (a) p.set(a[0], a[1], ACC); if (b) p.set(b[0], b[1], ACC) }
+    p.rect(3, 3, 3, 1, DIM); p.rect(16, 3, 3, 1, DIM)
+    const hit = k > 0.78
+    p.rect(10, 14, 3, 2, hit ? ACC : DIM)
+    if (k < 0.18) { p.rect(3, 3, 3, 1, ACC) } else if (k < 0.3) p.rect(16, 3, 3, 1, ACC)
+  },
+  // o mapa: o alfinete cai na rua do escritório, quica, e as avaliações aparecem
+  google: (t, p) => {
+    p.line(0, 4, 21, 4, DIM); p.line(0, 11, 21, 11, DIM); p.line(6, -1, 6, 18, DIM); p.line(15, -1, 15, 18, DIM); p.line(0, 17, 21, 6, DIM)
+    const k = (t % 5) / 5, f = clamp(k / 0.3), b = f < 1 ? f * f : 1, bo = k > 0.3 && k < 0.42 ? Math.sin(((k - 0.3) / 0.12) * Math.PI) * 1.2 : 0
+    const cy = -6 + b * 12.5 - bo
+    p.disc(11, cy, 3.4, HOLE); for (let j = 0; j < 4; j++) p.rect(11 - (3 - j) * 0.9, cy + 2 + j, Math.max(1, (3 - j) * 1.8 + 1), 1, HOLE)
+    p.outline(); p.disc(11, cy, 1.1, ACC)
+    if (k > 0.4) { const m = Math.min(5, Math.floor((k - 0.4) / 0.06) + 1); for (let j = 0; j < m; j++) p.set(7 + j * 2, 16, ACC) }
+    if (k > 0.3 && k < 0.5) p.ring(11, 6.6 + 4, 1 + (k - 0.3) * 18, DIM)
+  },
+  // prazos: o calendário do mês, o dia do vencimento piscando e o sino avisando antes
+  prazos: (t, p) => {
+    p.rect(1, 0, 20, 18, HOLE); p.outline(); p.rect(2, 1, 18, 2, INK)
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 6; c++) p.rect(2.5 + c * 3, 5 + r * 3, 2, 2, DIM)
+    const k = (t % 4) / 4, hot = k > 0.3
+    p.rect(14.5, 11, 2, 2, hot && Math.sin(t * 8) > -0.3 ? ACC : INK)
+    if (k > 0.5) { const b = Math.sin((k - 0.5) * 30) * 0.6; p.disc(18 + b, 3.6, 1.6, ACC); p.set(18 + b, 5.6, ACC) }
+  },
+  // intimações: o envelope abre e a intimação sobe com o prazo marcado
+  intim: (t, p) => {
+    const k = (t % 4.5) / 4.5, up = Math.round(ease(clamp((k - 0.2) / 0.4)) * 7)
+    p.rect(6, 4 - up, 10, 10, HOLE); p.outline(); p.rect(8, 6 - up, 6, 1, INK); p.rect(8, 8 - up, 5, 1, DIM); p.rect(8, 10 - up, 6, 1, DIM)
+    if (k > 0.6) p.rect(12, 12 - up, 3, 1, ACC)
+    p.rect(3, 9, 16, 9, HOLE); p.outline()
+    p.line(3, 9, 11, 14, INK); p.line(18, 9, 11, 14, INK)
+  },
+  // financeiro: os recebimentos entram e a pilha cresce
+  fin: (t, p) => {
+    const k = (t % 5) / 5, n = Math.min(5, Math.floor(k * 7))
+    for (let j = 0; j < n; j++) { p.rect(3, 15 - j * 2.2, 7, 2, HOLE) }
+    for (let j = 0; j < Math.min(3, Math.max(0, n - 2)); j++) p.rect(12, 15 - j * 2.2, 7, 2, HOLE)
+    p.outline()
+    const drop = clamp((k * 7) % 1), yy = -2 + drop * (15 - n * 2.2)
+    if (n < 5) { p.rect(4, yy, 5, 1, ACC) }
+    p.line(13, 6, 16, 3, ACC); p.line(16, 3, 19, 5, ACC); p.set(19, 4, ACC); p.set(18, 5, ACC)
+    p.rect(1, 17, 20, 1, DIM)
+  },
+  // clientes e negócios: o funil, com os contatos descendo até virar contrato
+  crm: (t, p) => {
+    for (let r = 0; r < 14; r++) { const w = 18 - r * 1.05; p.rect(11 - w / 2, 1 + r, w, 1, HOLE) }
+    p.rect(9, 15, 4, 3, HOLE); p.outline()
+    for (let j = 0; j < 4; j++) { const k = ((t * 0.35 + j * 0.25) % 1), y = 1 + k * 15, w = 18 - (y - 1) * 1.05, x = 11 + Math.sin(j * 2.3 + t) * Math.max(0, w / 2 - 2); p.set(x, y, k > 0.85 ? ACC : INK) }
+    p.rect(3, 4, 16, 1, DIM); p.rect(5, 9, 12, 1, DIM)
+  },
+  // o site: a janela do navegador, as seções aparecendo e o clique no botão do WhatsApp
+  site: (t, p) => {
+    p.rect(0, 0, 22, 18, HOLE); p.outline()
+    p.rect(1, 2, 20, 1, INK); p.rect(2, 1, 1, 1, DIM); p.rect(4, 1, 1, 1, DIM); p.rect(7, 1, 10, 1, DIM)
+    const k = (t % 6) / 6
+    p.rect(2, 4, 9, 5, k > 0.05 ? ACC : DIM); p.rect(12, 4, 8, 1, INK); p.rect(12, 6, 6, 1, DIM)
+    const btn = k > 0.62 && k < 0.72
+    p.rect(12, 8, 5, 1, btn ? ACC : INK)
+    ;[2, 9, 16].forEach((x, j) => { if (k > 0.12 + j * 0.1) { p.rect(x, 11, 5, 5, DIM); p.rect(x + 1, 12, 3, 1, INK) } })
+    const c = clamp((k - 0.35) / 0.27), cx = 20 - c * 5, cy = 16 - c * 8
+    if (k > 0.3 && k < 0.85) { p.set(cx, cy, ACC); p.set(cx, cy + 1, ACC); p.set(cx + 1, cy + 1, ACC) }
+  },
 }
 
-// a tela de pixels: cada quadradinho vai até a cor do produto com um atraso que nasce do centro, e alguns cintilam
-const COLS = 26, ROWS = 34
-function Pixels({ item, dark, pulse }: { item: Item; dark: boolean; pulse: number }) {
-  const cv = useRef<HTMLCanvasElement>(null), wrap = useRef<HTMLDivElement>(null)
-  const st = useRef<{ cur: Float32Array; tgt: Float32Array; delay: Float32Array; t0: number } | null>(null)
-  const inView = useInView(wrap)
+/* ── cores por frente, no escuro e no claro ── */
+type RGB = [number, number, number]
+type Pal = { a: RGB; b: RGB; hole: RGB; ink: RGB; acc: RGB }
+const PAL: Record<Door, { dark: Pal; light: Pal }> = {
+  ed: { dark: { a: [112, 46, 74], b: [190, 118, 104], hole: [24, 11, 19], ink: [250, 226, 232], acc: [240, 198, 168] },
+        light: { a: [236, 210, 218], b: [246, 226, 214], hole: [255, 252, 251], ink: [128, 62, 84], acc: [196, 140, 110] } },
+  bx: { dark: { a: [40, 50, 150], b: [118, 80, 224], hole: [10, 12, 36], ink: [222, 216, 255], acc: [249, 219, 91] },
+        light: { a: [212, 220, 250], b: [228, 214, 252], hole: [255, 255, 255], ink: [30, 44, 128], acc: [226, 172, 20] } },
+  tc: { dark: { a: [74, 50, 210], b: [168, 128, 255], hole: [16, 10, 42], ink: [232, 224, 255], acc: [255, 255, 255] },
+        light: { a: [222, 214, 255], b: [240, 232, 255], hole: [255, 255, 255], ink: [72, 46, 196], acc: [124, 92, 255] } },
+  pr: { dark: { a: [36, 30, 110], b: [96, 80, 214], hole: [8, 8, 24], ink: [214, 206, 255], acc: [255, 255, 255] },
+        light: { a: [220, 218, 248], b: [234, 230, 255], hole: [255, 255, 255], ink: [60, 52, 176], acc: [124, 92, 255] } },
+}
+
+// a tela de pedrinhas
+export function Pixels({ a, dark, rows, entry, items = ITENS, className = '' }: { a: number; dark: boolean; rows: number; entry: [number, number]; items?: { id: string; f: Door }[]; className?: string }) {
+  const cv = useRef<HTMLCanvasElement>(null)
+  const st = useRef({ a, prev: a, t0: -9, entry, mx: -99, my: -99, hov: 0 })
+  const inView = useInView(cv, { margin: '10%' })
+  useEffect(() => { const s = st.current; if (s.a !== a) { s.prev = s.a; s.a = a; s.t0 = performance.now() / 1000; s.entry = entry } }, [a, entry])
   useEffect(() => {
-    const c = cv.current; if (!c) return
-    const g = c.getContext('2d')!
-    // a máscara do desenho, amostrada na grade
-    const SS = 12, m = document.createElement('canvas'); m.width = COLS * SS; m.height = ROWS * SS
-    const mg = m.getContext('2d')!
-    mg.fillStyle = '#fff'; mg.strokeStyle = '#fff'
-    mg.translate((COLS * SS) / 2, ROWS * SS * 0.36); mg.scale(9.4, 9.4); mg.translate(-12, -12); item.draw(mg)
-    const md = mg.getImageData(0, 0, COLS * SS, ROWS * SS).data
-    const mask = new Float32Array(COLS * ROWS)
-    for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) { let a = 0; for (let yy = 1; yy < SS; yy += 3) for (let xx = 1; xx < SS; xx += 3) a += md[((y * SS + yy) * COLS * SS + (x * SS + xx)) * 4 + 3]; mask[y * COLS + x] = a / (16 * 255) }
-    const P0 = PAL[item.f], hi = dark ? P0.hi : P0.light.hi, lo = dark ? P0.lo : P0.light.lo
-    const tgt = new Float32Array(COLS * ROWS * 3), delay = new Float32Array(COLS * ROWS)
-    for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
-      const i = y * COLS + x, v = Math.min(1, mask[i] * 1.5), n = Math.random() * (dark ? 0.4 : 0.07), grad = y / ROWS
-      for (let k = 0; k < 3; k++) {
-        const base = dark ? lo[k] * (0.5 + n) + [30, 40, 110][k] * grad * 0.3 : lo[k] - n * 255 * 0.5 - grad * 10
-        const ink = hi[k] * (1 - (x + y) / (COLS + ROWS) * (dark ? 0.25 : -0.1)) + (dark ? P0.acc[k] * 0.15 : 0)
-        tgt[i * 3 + k] = Math.max(0, Math.min(255, base * (1 - v) + ink * v))
-      }
-      delay[i] = Math.hypot(x - COLS / 2, y - ROWS * 0.36) * 0.026 + Math.random() * 0.1
-    }
-    if (!st.current) st.current = { cur: tgt.slice(), tgt, delay, t0: 0 }
-    else Object.assign(st.current, { tgt, delay, t0: performance.now() })
-    const s = st.current, rm = matchMedia('(prefers-reduced-motion: reduce)').matches
-    const tw = new Float32Array(COLS * ROWS)
-    let raf = 0
-    const draw = (now: number) => {
-      const w = c.width, h = c.height, cw = w / COLS, ch = h / ROWS, t = (now - s.t0) / 1000
+    const c = cv.current; if (!c || !inView) return
+    const g = c.getContext('2d')!, s = st.current, rm = matchMedia('(prefers-reduced-motion: reduce)').matches
+    const N = C * rows, cur = new Float32Array(N * 3), glow = new Float32Array(N), noise = new Float32Array(N).map(() => Math.random())
+    const pa = new Pen(rows), pb = new Pen(rows)
+    let first = true, raf = 0, w = 0, h = 0
+    const fit = () => { const r = c.getBoundingClientRect(), d = Math.min(devicePixelRatio, 2); w = Math.round(r.width * d); h = Math.round(r.height * d); c.width = w; c.height = h }
+    fit(); const ro = new ResizeObserver(fit); ro.observe(c)
+    const move = (e: PointerEvent) => { const r = c.getBoundingClientRect(); s.mx = ((e.clientX - r.left) / r.width) * C; s.my = ((e.clientY - r.top) / r.height) * rows; s.hov = 1 }
+    const leave = () => { s.hov = 0 }
+    c.addEventListener('pointermove', move); c.addEventListener('pointerleave', leave)
+    const draw = () => {
+      const now = performance.now() / 1000, t = rm ? 2.2 : now
+      const itA = items[s.a], itP = items[s.prev], P = PAL[itA.f][dark ? 'dark' : 'light'], PP = PAL[itP.f][dark ? 'dark' : 'light']
+      pa.b.fill(0); pb.b.fill(0); SCENES[itA.id](t, pa); if (s.prev !== s.a) SCENES[itP.id](t, pb)
+      const cw = w / C, ch = h / rows, gap = Math.max(1.5, cw * 0.11), since = now - s.t0
       g.clearRect(0, 0, w, h)
-      if (!rm && Math.random() < 0.5) tw[(Math.random() * tw.length) | 0] = 1
-      for (let i = 0; i < COLS * ROWS; i++) {
-        const go = rm || t > s.delay[i]
-        for (let k = 0; k < 3; k++) { const j = i * 3 + k; if (go) s.cur[j] += (s.tgt[j] - s.cur[j]) * 0.2 }
-        tw[i] *= 0.92
-        const b = tw[i] * (dark ? 70 : -24)
-        const x = i % COLS, y = (i / COLS) | 0
-        g.fillStyle = `rgb(${(s.cur[i * 3] + b) | 0},${(s.cur[i * 3 + 1] + b) | 0},${(s.cur[i * 3 + 2] + b) | 0})`
-        g.beginPath(); g.roundRect(x * cw + 1.2, y * ch + 1.2, cw - 2.4, ch - 2.4, 2); g.fill()
+      if (!rm && Math.random() < 0.6) glow[(Math.random() * N) | 0] = Math.max(glow[0], 0.7)
+      for (let y = 0; y < rows; y++) for (let x = 0; x < C; x++) {
+        const i = y * C + x, dly = Math.hypot(x - s.entry[0], (y - s.entry[1]) * 0.9) * 0.028
+        const useNew = rm || since > dly || s.prev === s.a, v = useNew ? pa.b[i] : pb.b[i], pal = useNew ? P : PP
+        // ao passar a onda, a pedrinha acende um instante
+        if (!rm && since > dly && since < dly + 0.05) glow[i] = 1
+        const fade = clamp((rows - 1.5 - y) / (rows * 0.42)), diag = (x / C) * 0.6 + (y / rows) * 0.4
+        let tr: number, tg: number, tb: number
+        if (v === BG) {
+          const k = (dark ? 0.5 + noise[i] * 0.5 : 0.82 + noise[i] * 0.18) * (0.35 + 0.65 * fade)
+          const base = dark ? 0 : 255
+          tr = base + ((pal.a[0] + (pal.b[0] - pal.a[0]) * diag) - base) * k; tg = base + ((pal.a[1] + (pal.b[1] - pal.a[1]) * diag) - base) * k; tb = base + ((pal.a[2] + (pal.b[2] - pal.a[2]) * diag) - base) * k
+          if (!dark && fade < 1) { const m = 1 - fade; tr += (255 - tr) * m; tg += (255 - tg) * m; tb += (255 - tb) * m }
+        } else {
+          const col = v === INK ? pal.ink : v === ACC ? pal.acc : v === HOLE ? pal.hole : [0, 1, 2].map(k => pal.hole[k] + (pal.ink[k] - pal.hole[k]) * 0.32) as RGB
+          ;[tr, tg, tb] = col
+        }
+        const sp = first ? 1 : rm ? 1 : 0.2
+        cur[i * 3] += (tr - cur[i * 3]) * sp; cur[i * 3 + 1] += (tg - cur[i * 3 + 1]) * sp; cur[i * 3 + 2] += (tb - cur[i * 3 + 2]) * sp
+        // o cursor levanta as pedrinhas por perto
+        const near = s.hov ? Math.max(0, 1 - Math.hypot(x + 0.5 - s.mx, y + 0.5 - s.my) / 3.4) : 0
+        glow[i] *= 0.9
+        const lift = near * near, bright = (glow[i] * 0.55 + lift * 0.4) * (v === BG ? 1 : 0.5)
+        const tgt = dark ? 255 : (v === BG ? 255 : 0)
+        const r = cur[i * 3] + (tgt - cur[i * 3]) * bright * (dark ? 1 : 0.5), gg = cur[i * 3 + 1] + (tgt - cur[i * 3 + 1]) * bright * (dark ? 1 : 0.5), b = cur[i * 3 + 2] + (tgt - cur[i * 3 + 2]) * bright * (dark ? 1 : 0.5)
+        g.fillStyle = `rgb(${r | 0},${gg | 0},${b | 0})`
+        const gp = gap * (1 - lift * 0.6), sh = lift * cw * 0.12
+        g.beginPath(); g.roundRect(x * cw + gp / 2, y * ch + gp / 2 - sh, cw - gp, ch - gp, Math.min(4, cw * 0.18)); g.fill()
       }
-      if (inView) raf = requestAnimationFrame(draw)
+      first = false
+      raf = requestAnimationFrame(draw)
     }
     raf = requestAnimationFrame(draw)
-    return () => cancelAnimationFrame(raf)
-  }, [item, dark, pulse, inView])
-  return <div ref={wrap} className="absolute inset-0"><canvas ref={cv} width={COLS * 12} height={ROWS * 12} className="size-full" aria-hidden="true" /></div>
+    return () => { cancelAnimationFrame(raf); ro.disconnect(); c.removeEventListener('pointermove', move); c.removeEventListener('pointerleave', leave) }
+  }, [dark, rows, inView, items])
+  return <canvas ref={cv} aria-hidden="true" className={`block size-full ${className}`} />
 }
 
-// a tela: inclina com o mouse e um brilho segue o cursor
-function Screen({ it, dark, a, hold, setHold, r }: { it: Item; dark: boolean; a: number; hold: boolean; setHold: (b: boolean) => void; r: React.Ref<HTMLAnchorElement> }) {
-  const [tilt, setTilt] = useState({ rx: 0, ry: 0, gx: 50, gy: 30, on: false })
+// o cartão: inclina com o mouse, tem um brilho que segue o cursor e afunda um pouco no clique
+function Screen({ it, a, dark, hold, setHold, entry, r }: { it: Item; a: number; dark: boolean; hold: boolean; setHold: (b: boolean) => void; entry: [number, number]; r: React.Ref<HTMLAnchorElement> }) {
+  const [tl, setTl] = useState({ rx: 0, ry: 0, gx: 50, gy: 30, on: false })
   return (
-    <div style={{ perspective: 1000 }} className="relative z-10">
+    <div style={{ perspective: 1100 }} className="relative z-10">
       <motion.a ref={r} href={it.href} target={it.ext ? '_blank' : undefined} rel={it.ext ? 'noopener' : undefined}
-        onPointerEnter={() => setHold(true)} onPointerLeave={() => { setHold(false); setTilt(t => ({ ...t, rx: 0, ry: 0, on: false })) }}
-        onPointerMove={e => { const b = e.currentTarget.getBoundingClientRect(), px = (e.clientX - b.left) / b.width, py = (e.clientY - b.top) / b.height; setTilt({ rx: (0.5 - py) * 10, ry: (px - 0.5) * 12, gx: px * 100, gy: py * 100, on: true }) }}
-        animate={{ rotateX: tilt.rx, rotateY: tilt.ry, y: tilt.on ? -6 : 0 }} transition={{ type: 'spring', stiffness: 220, damping: 22 }}
-        className="group relative block h-[460px] overflow-hidden rounded-[26px] border border-line2 bg-card shadow-[0_40px_100px_-40px_color-mix(in_srgb,var(--acc)_65%,transparent)] [transform-style:preserve-3d]">
-        <Pixels item={it} dark={dark} pulse={a} />
-        <span aria-hidden="true" className="pointer-events-none absolute inset-0 transition-opacity duration-300" style={{ opacity: tilt.on ? 1 : 0, background: `radial-gradient(320px circle at ${tilt.gx}% ${tilt.gy}%, ${dark ? 'rgba(230,220,255,.16)' : 'rgba(255,255,255,.55)'}, transparent 60%)` }} />
-        <span className="absolute inset-x-0 bottom-0 h-[40%]" style={{ background: `linear-gradient(180deg, transparent, var(--card) 62%)` }} />
-        <span className="absolute inset-x-0 bottom-0 p-5">
-          <motion.span key={it.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease: EASE }} className="block">
+        onPointerEnter={() => setHold(true)} onPointerLeave={() => { setHold(false); setTl(t => ({ ...t, rx: 0, ry: 0, on: false })) }}
+        onPointerMove={e => { const b = e.currentTarget.getBoundingClientRect(), px = (e.clientX - b.left) / b.width, py = (e.clientY - b.top) / b.height; setTl({ rx: (0.5 - py) * 12, ry: (px - 0.5) * 14, gx: px * 100, gy: py * 100, on: true }) }}
+        whileTap={{ scale: 0.985 }}
+        animate={{ rotateX: tl.rx, rotateY: tl.ry, y: tl.on ? -8 : 0 }} transition={{ type: 'spring', stiffness: 200, damping: 20, mass: 0.8 }}
+        className="group relative block h-[480px] overflow-hidden rounded-[26px] border border-line2 bg-card [transform-style:preserve-3d]"
+        style={{ boxShadow: dark ? '0 50px 120px -40px rgba(124,92,255,.55), 0 0 0 1px rgba(255,255,255,.04)' : '0 40px 90px -40px rgba(74,50,200,.45)' }}>
+        <Pixels a={a} dark={dark} rows={31} entry={entry} />
+        <span aria-hidden="true" className="pointer-events-none absolute inset-0 transition-opacity duration-300" style={{ opacity: tl.on ? 1 : 0, background: `radial-gradient(300px circle at ${tl.gx}% ${tl.gy}%, ${dark ? 'rgba(235,228,255,.14)' : 'rgba(255,255,255,.5)'}, transparent 62%)` }} />
+        <span className="pointer-events-none absolute inset-x-0 bottom-0 h-[38%]" style={{ background: 'linear-gradient(180deg, transparent, var(--card) 58%)' }} />
+        <span className="absolute inset-x-0 bottom-0 p-5" style={{ transform: 'translateZ(30px)' }}>
+          <motion.span key={it.id} initial={{ opacity: 0, y: 10, filter: 'blur(4px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} transition={{ duration: 0.45, ease: EASE, delay: 0.12 }} className="block">
             <span className="block text-[13px] text-acc">{it.fn}</span>
-            <span className="mt-0.5 block text-[21px] font-medium tracking-[-0.02em] text-ink">{it.n}</span>
+            <span className="mt-0.5 block text-[22px] font-medium tracking-[-0.02em] text-ink">{it.n}</span>
             <span className="mt-1 block text-[13.5px] leading-snug text-ink2">{it.d}</span>
             <span className="mt-3 inline-flex items-center gap-1.5 text-[14px] font-medium text-ink">Conhecer{it.ext ? <ArrowUpRight className="size-3.5" /> : <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />}</span>
           </motion.span>
-          <span className="mt-4 block h-[2px] overflow-hidden rounded-full bg-line"><motion.span key={`p${a}${hold}`} className="block h-full origin-left bg-acc" initial={{ scaleX: hold ? 1 : 0 }} animate={{ scaleX: 1 }} transition={{ duration: hold ? 0 : 3.6, ease: 'linear' }} /></span>
+          <span className="mt-4 block h-[2px] overflow-hidden rounded-full bg-line"><motion.span key={`p${a}${hold}`} className="block h-full origin-left bg-acc" initial={{ scaleX: hold ? 1 : 0 }} animate={{ scaleX: 1 }} transition={{ duration: hold ? 0 : 5, ease: 'linear' }} /></span>
         </span>
       </motion.a>
     </div>
   )
 }
 
-const DY = [-132, -44, 44, 132]
+// o fundo: um horizonte curvo aceso, poeira de estrelas e feixes de luz saindo de trás da tela
+function Fundo({ dark }: { dark: boolean }) {
+  const ray = dark ? '#8B6CFF' : '#7C5CFF'
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+      <span className="absolute inset-0" style={{ background: dark ? 'radial-gradient(70% 55% at 50% 58%, #1A1240 0%, #0D0B1C 55%, var(--bg2) 100%)' : 'radial-gradient(70% 55% at 50% 58%, #F3F0FF 0%, #E9E5FB 55%, var(--bg2) 100%)' }} />
+      <span className="eco-stars absolute inset-0" style={{ opacity: dark ? 0.9 : 0.5 }} />
+      <span className="eco-stars eco-stars2 absolute inset-0" style={{ opacity: dark ? 0.7 : 0.35 }} />
+      {/* horizonte */}
+      <span className="absolute left-1/2 top-[64px] h-[1400px] w-[220%] -translate-x-1/2 rounded-[50%]" style={{ boxShadow: dark ? '0 -1px 0 0 rgba(196,178,255,.55), 0 -30px 80px -20px rgba(124,92,255,.35)' : '0 -1px 0 0 rgba(74,50,200,.35), 0 -30px 80px -24px rgba(124,92,255,.25)', background: dark ? 'linear-gradient(180deg, rgba(124,92,255,.10), transparent 22%)' : 'linear-gradient(180deg, rgba(124,92,255,.08), transparent 22%)' }} />
+      {/* feixes */}
+      <svg viewBox="-600 -520 1200 620" className="eco-rays absolute left-1/2 top-[58%] h-[880px] w-[1700px] -translate-x-1/2 -translate-y-[78%]" style={{ opacity: dark ? 0.85 : 0.5 }}>
+        <defs>
+          <linearGradient id="ecoray" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stopColor={ray} stopOpacity=".55" /><stop offset=".55" stopColor={ray} stopOpacity=".14" /><stop offset="1" stopColor={ray} stopOpacity="0" /></linearGradient>
+          <radialGradient id="ecoglow"><stop offset="0" stopColor={ray} stopOpacity={dark ? 0.55 : 0.3} /><stop offset="1" stopColor={ray} stopOpacity="0" /></radialGradient>
+        </defs>
+        {[-58, -40, -24, -9, 6, 21, 37, 55].map((a, j) => {
+          const w = [5, 7, 4, 9, 6, 8, 4, 6][j], r = 640, q1 = ((a - w / 2) * Math.PI) / 180, q2 = ((a + w / 2) * Math.PI) / 180
+          return <path key={j} className="eco-ray" style={{ animationDelay: `${-j * 1.3}s` }} d={`M0,60 L${Math.sin(q1) * r},${60 - Math.cos(q1) * r} L${Math.sin(q2) * r},${60 - Math.cos(q2) * r} Z`} fill="url(#ecoray)" />
+        })}
+        <ellipse cx="0" cy="40" rx="420" ry="230" fill="url(#ecoglow)" />
+      </svg>
+      <span className="absolute inset-x-0 bottom-0 h-40" style={{ background: 'linear-gradient(180deg, transparent, var(--bg2))' }} />
+    </div>
+  )
+}
+
+const DY = [-140, -46, 46, 140]
 export function Ecossistema() {
   const dark = useDark()
   const box = useRef<HTMLDivElement>(null), card = useRef<HTMLAnchorElement>(null)
@@ -131,23 +308,23 @@ export function Ecossistema() {
   const inView = useInView(box, { margin: '-15%' })
   useEffect(() => {
     if (hold || !inView || matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const t = setTimeout(() => setA(x => (x + 1) % ITENS.length), 3600)
+    const t = setTimeout(() => setA(x => (x + 1) % ITENS.length), 5000)
     return () => clearTimeout(t)
   }, [a, hold, inView])
   const it = ITENS[a]
+  // a onda do desenho novo nasce no encaixe do cabo: lado esquerdo para os quatro primeiros, direito para os outros
+  const entry: [number, number] = [a < 4 ? -1 : C, ((240 + DY[a % 4]) / 480) * 31]
   const row = (x: Item, j: number, right: boolean) => (
     <a key={x.id} href={x.href} target={x.ext ? '_blank' : undefined} rel={x.ext ? 'noopener' : undefined}
       onMouseEnter={() => { setA(j); setHold(true) }} onMouseLeave={() => setHold(false)} onFocus={() => setA(j)}
-      className={`group relative flex h-[88px] flex-col justify-center ${right ? 'items-start text-left' : 'items-end text-right'}`}>
-      <span ref={el => { names.current[j].current = el }} className={`block text-[clamp(24px,2.3vw,34px)] font-medium leading-none tracking-[-0.035em] transition-all duration-300 ${a === j ? 'text-ink' : 'text-ink/30 group-hover:text-ink/60'} ${a === j ? (right ? 'translate-x-1.5' : '-translate-x-1.5') : ''}`}>{x.n}</span>
-      <span className={`mt-1.5 block text-[13px] transition-colors ${a === j ? 'text-acc' : 'text-mut/70'}`}>{x.fn}</span>
+      className={`group relative flex h-[92px] flex-col justify-center ${right ? 'items-start text-left' : 'items-end text-right'}`}>
+      <span ref={el => { names.current[j].current = el }} className={`block text-[clamp(24px,2.3vw,34px)] font-medium leading-none tracking-[-0.035em] transition-all duration-500 ease-out-expo ${a === j ? 'text-ink' : 'text-ink/30 group-hover:text-ink/60'} ${a === j ? (right ? 'translate-x-2' : '-translate-x-2') : ''}`}>{x.n}</span>
+      <span className={`mt-1.5 block text-[13px] transition-colors duration-500 ${a === j ? 'text-acc' : 'text-mut/70'}`}>{x.fn}</span>
     </a>
   )
   return (
-    <section id="ecossistema" aria-labelledby="h-eco" className="relative isolate overflow-hidden bg-bg2 px-5 py-24 text-ink md:px-10 md:py-32">
-      <svg aria-hidden="true" viewBox="0 0 1440 200" preserveAspectRatio="none" className="absolute inset-x-0 top-0 -z-10 h-[160px] w-full"><path d="M0 190 Q720 -40 1440 190" fill="none" stroke="url(#ecoarc)" strokeWidth="1.2" /><defs><linearGradient id="ecoarc" x1="0" x2="1"><stop offset="0" stopColor="var(--acc)" stopOpacity="0" /><stop offset=".5" stopColor="var(--acc)" stopOpacity=".7" /><stop offset="1" stopColor="var(--acc)" stopOpacity="0" /></linearGradient></defs></svg>
-      <span aria-hidden="true" className="absolute inset-0 -z-10 opacity-70" style={{ backgroundImage: 'radial-gradient(color-mix(in srgb, var(--acc) 22%, transparent) 1px, transparent 1px)', backgroundSize: '26px 26px', maskImage: 'radial-gradient(ellipse 60% 55% at 50% 50%, #000, transparent)' }} />
-      <span aria-hidden="true" className="absolute left-1/2 top-[55%] -z-10 size-[620px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-acc/15 blur-[120px]" />
+    <section id="ecossistema" aria-labelledby="h-eco" className="relative isolate overflow-hidden bg-bg2 px-5 pb-24 pt-28 text-ink md:px-10 md:pb-32 md:pt-36">
+      <Fundo dark={dark} />
       <div className="mx-auto max-w-[1240px]">
         <div className="mx-auto max-w-[760px] text-center">
           <motion.p initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} className="eyebrow">Tudo o que a Seven entrega</motion.p>
@@ -156,36 +333,35 @@ export function Ecossistema() {
         </div>
 
         {/* computador */}
-        <div ref={box} className="relative mx-auto mt-16 hidden max-w-[1120px] grid-cols-[1fr_310px_1fr] items-center gap-20 text-acc lg:grid">
+        <div ref={box} className="relative mx-auto mt-16 hidden max-w-[1120px] grid-cols-[1fr_340px_1fr] items-center gap-20 text-acc lg:grid">
           <div className="grid justify-items-end">{ITENS.slice(0, 4).map((x, j) => row(x, j, false))}</div>
           <div className="relative">
-            <Screen it={it} dark={dark} a={a} hold={hold} setHold={setHold} r={card} />
-            {/* os encaixes dos cabos nas laterais da tela */}
+            <Screen it={it} a={a} dark={dark} hold={hold} setHold={setHold} entry={entry} r={card} />
             {DY.map((dy, j) => (
               <span key={j} aria-hidden="true">
-                <span className={`absolute -left-[7px] z-20 h-4 w-[7px] rounded-l-[3px] border border-r-0 transition-colors duration-300 ${a === j ? 'border-acc bg-acc/40' : 'border-line2 bg-card'}`} style={{ top: `calc(50% + ${dy}px - 8px)` }} />
-                <span className={`absolute -right-[7px] z-20 h-4 w-[7px] rounded-r-[3px] border border-l-0 transition-colors duration-300 ${a === j + 4 ? 'border-acc bg-acc/40' : 'border-line2 bg-card'}`} style={{ top: `calc(50% + ${dy}px - 8px)` }} />
+                <span className={`absolute -left-[8px] z-20 h-5 w-[8px] rounded-l-[4px] border border-r-0 transition-all duration-500 ${a === j ? 'border-acc bg-acc shadow-[0_0_14px_2px_var(--acc)]' : 'border-line2 bg-card'}`} style={{ top: `calc(50% + ${dy}px - 10px)` }} />
+                <span className={`absolute -right-[8px] z-20 h-5 w-[8px] rounded-r-[4px] border border-l-0 transition-all duration-500 ${a === j + 4 ? 'border-acc bg-acc shadow-[0_0_14px_2px_var(--acc)]' : 'border-line2 bg-card'}`} style={{ top: `calc(50% + ${dy}px - 10px)` }} />
               </span>
             ))}
           </div>
           <div className="grid justify-items-start">{ITENS.slice(4).map((x, j) => row(x, j + 4, true))}</div>
           {ITENS.map((_, j) => (
             <AnimatedBeam key={j} container={box} from={names.current[j]} to={card} fromSide={j < 4 ? 'right' : 'left'} toSide={j < 4 ? 'left' : 'right'} toDy={DY[j % 4]}
-              active={a === j} hot={a === j} duration={1.4} repeatDelay={0.5} reverse={j >= 4} c1={dark ? '#7C5CFF' : '#4A32C8'} c2={dark ? '#E6DCFF' : '#9C84FF'} width={1.5} dots={false} rail={dark ? 0.14 : 0.18} />
+              active={a === j} hot={a === j} duration={1.6} repeatDelay={0.4} reverse={j >= 4} c1={dark ? '#7C5CFF' : '#4A32C8'} c2={dark ? '#EDE6FF' : '#9C84FF'} width={1.6} dots={false} rail={dark ? 0.16 : 0.2} />
           ))}
         </div>
 
-        {/* celular e tablet */}
+        {/* celular e tablet: a tela em cima, os produtos em duas colunas embaixo */}
         <div className="mt-12 lg:hidden">
-          <a href={it.href} target={it.ext ? '_blank' : undefined} rel={it.ext ? 'noopener' : undefined} className="relative mx-auto block h-[320px] max-w-[420px] overflow-hidden rounded-[24px] border border-line2 bg-card">
-            <Pixels item={it} dark={dark} pulse={a} />
-            <span className="absolute inset-x-0 bottom-0 p-5" style={{ background: 'linear-gradient(180deg, transparent, var(--card) 45%)' }}>
-              <span className="block text-[13px] text-acc">{it.fn}</span><span className="block text-[19px] font-medium text-ink">{it.n}</span><span className="mt-1 block text-[13px] text-ink2">{it.d}</span>
+          <a href={it.href} target={it.ext ? '_blank' : undefined} rel={it.ext ? 'noopener' : undefined} className="mx-auto block max-w-[420px] overflow-hidden rounded-[24px] border border-line2 bg-card" style={{ boxShadow: dark ? '0 40px 90px -40px rgba(124,92,255,.5)' : '0 30px 70px -36px rgba(74,50,200,.4)' }}>
+            <span className="block aspect-[22/21]"><Pixels a={a} dark={dark} rows={21} entry={[11, -1]} /></span>
+            <span className="block border-t border-line p-5">
+              <span className="block text-[13px] text-acc">{it.fn}</span><span className="block text-[20px] font-medium text-ink">{it.n}</span><span className="mt-1 block text-[13.5px] text-ink2">{it.d}</span>
             </span>
           </a>
-          <div className="mx-auto mt-6 grid max-w-[420px] grid-cols-2 gap-2">
+          <div className="mx-auto mt-5 grid max-w-[420px] grid-cols-2 gap-2">
             {ITENS.map((x, j) => (
-              <button key={x.id} type="button" onClick={() => { setA(j); setHold(true) }} className={`rounded-2xl border px-4 py-3 text-left transition-colors ${a === j ? 'border-acc/50 bg-card' : 'border-line'}`}>
+              <button key={x.id} type="button" onClick={() => { setA(j); setHold(true) }} className={`rounded-2xl border px-4 py-3 text-left transition-colors ${a === j ? 'border-acc/50 bg-card' : 'border-line bg-card/40'}`}>
                 <span className="block text-[15px] font-medium">{x.n}</span><span className="text-[12px] text-mut">{x.fn}</span>
               </button>
             ))}

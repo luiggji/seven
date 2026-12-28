@@ -140,3 +140,59 @@ html.lock { overflow: hidden; }
 .stage { background: radial-gradient(55% 65% at 50% 45%, #F7F5FF, #E6E1FB 80%); color: var(--ink); }
 [data-mode=dark] .stage { background: radial-gradient(55% 65% at 50% 45%, #2A1F5C, #0B0A16 78%); }
 .stage-dots { background-image: radial-gradient(color-mix(in srgb, var(--acc) 24%, transparent) 1px, transparent 1px); background-size: 18px 18px; }
+
+/* V11 · fundo do ecossistema: estrelas que cintilam e feixes que respiram */
+.eco-stars { background-image: radial-gradient(1.2px 1.2px at 12% 18%, rgba(220,210,255,.9), transparent 60%), radial-gradient(1px 1px at 27% 62%, rgba(220,210,255,.7), transparent 60%), radial-gradient(1.4px 1.4px at 41% 29%, rgba(220,210,255,.8), transparent 60%), radial-gradient(1px 1px at 58% 12%, rgba(220,210,255,.6), transparent 60%), radial-gradient(1.2px 1.2px at 73% 44%, rgba(220,210,255,.8), transparent 60%), radial-gradient(1px 1px at 86% 21%, rgba(220,210,255,.7), transparent 60%), radial-gradient(1.3px 1.3px at 93% 71%, rgba(220,210,255,.6), transparent 60%), radial-gradient(1px 1px at 6% 83%, rgba(220,210,255,.6), transparent 60%); background-size: 420px 300px; -webkit-mask-image: radial-gradient(ellipse 75% 60% at 50% 45%, #000 30%, transparent 85%); mask-image: radial-gradient(ellipse 75% 60% at 50% 45%, #000 30%, transparent 85%); }
+.eco-stars2 { background-size: 260px 230px; background-position: 90px 40px; animation: ecotw 4.5s ease-in-out infinite alternate; }
+[data-mode=light] .eco-stars { filter: invert(.55) sepia(1) hue-rotate(205deg) saturate(3); }
+@keyframes ecotw { from { opacity: .15 } to { opacity: .8 } }
+.eco-rays { transform-origin: 50% 92%; animation: ecosway 14s ease-in-out infinite alternate; }
+@keyframes ecosway { from { rotate: -2.5deg } to { rotate: 2.5deg } }
+.eco-ray { animation: ecobreath 6s ease-in-out infinite alternate; }
+@keyframes ecobreath { from { opacity: .35 } to { opacity: 1 } }
+@media (prefers-reduced-motion: reduce) { .eco-rays, .eco-ray, .eco-stars2 { animation: none } }
+
+/* V11 · arte da Presença: a busca é digitada, o alfinete cai e o cartão do seu escritório vem para a frente */
+.pr2-type { animation: pr2type 7s steps(19, end) infinite; }
+@keyframes pr2type { 0% { width: 0 } 24%, 100% { width: 150px } }
+.pr2-caret { animation: pr2caret 7s linear infinite; }
+@keyframes pr2caret { 0% { transform: translateX(0) } 24% { transform: translateX(124px); opacity: 1 } 30%, 100% { transform: translateX(124px); opacity: 0 } }
+.pr2-drop { transform-box: fill-box; transform-origin: 50% 100%; animation: pr2drop 7s cubic-bezier(.3,0,.2,1) infinite; }
+@keyframes pr2drop { 0%, 32% { transform: translateY(-150px); opacity: 0 } 36% { opacity: 1 } 44% { transform: translateY(0) scale(1.06, .94) } 48% { transform: translateY(-6px) } 52%, 100% { transform: translateY(0) } }
+.pr2-ring { transform-box: fill-box; transform-origin: center; animation: pr2ring 7s ease-out infinite; opacity: 0; }
+@keyframes pr2ring { 0%, 44% { transform: scale(.4); opacity: 0 } 46% { opacity: .9 } 70%, 100% { transform: scale(2.8); opacity: 0 } }
+.pr2-me { transform-box: view-box; animation: pr2me 7s cubic-bezier(.34,1.3,.64,1) infinite; }
+@keyframes pr2me { 0%, 50% { transform: translateY(40px); opacity: 0 } 62%, 94% { transform: translateY(0); opacity: 1 } 100% { transform: translateY(40px); opacity: 0 } }
+.pr2-back1 { animation: pr2b1 7s ease infinite; } .pr2-back2 { animation: pr2b2 7s ease infinite; }
+@keyframes pr2b1 { 0%, 50% { transform: translateY(-12px) } 62%, 94% { transform: translateY(0) } 100% { transform: translateY(-12px) } }
+@keyframes pr2b2 { 0%, 50% { transform: translateY(-14px) } 62%, 94% { transform: translateY(0) } 100% { transform: translateY(-14px) } }
+@media (prefers-reduced-motion: reduce) { .pr2-type { animation: none; width: 150px } .pr2-caret, .pr2-ring { animation: none; opacity: 0 } .pr2-drop, .pr2-me, .pr2-back1, .pr2-back2 { animation: none } }
+.rota-flow { animation: rotaflow 3.4s linear infinite; opacity: .9; }
+@keyframes rotaflow { from { stroke-dashoffset: 0 } to { stroke-dashoffset: -1 } }
+
+/* V11 · herói da Tecnologia: insumos e minutas que acendem quando o sinal chega */
+.th-card { transition: border-color .45s, box-shadow .45s, background-color .45s; }
+.th-ico { transition: background-color .45s, color .45s; }
+.th-node[data-on="1"] .th-card, .th-node[data-on="2"] .th-card { border-color: rgba(185,163,255,.55); background-color: rgba(34,26,72,.85); box-shadow: 0 0 0 4px rgba(124,92,255,.12), 0 14px 40px -12px rgba(124,92,255,.7); }
+.th-node[data-on="1"] .th-ico, .th-node[data-on="2"] .th-ico { background-color: #7C5CFF; color: #fff; }
+.th-ok { opacity: 0; transform: scale(.4); transition: opacity .35s, transform .45s cubic-bezier(.34,1.56,.64,1); }
+.th-node[data-on="2"] .th-ok { opacity: 1; transform: scale(1); }
+/* o estagiário no meio do fluxo: recebe os sinais, processa e manda para a peça */
+.mm-hub { box-shadow: 0 0 0 10px color-mix(in srgb, var(--acc) 10%, transparent), 0 0 50px rgba(124,92,255,.4); }
+.mm-hub.is-live { animation: mmhub 4.2s cubic-bezier(.45,0,.25,1) infinite; }
+.mm-hub.is-live .mm-spin { animation: mmspin 4.2s cubic-bezier(.45,0,.25,1) infinite; }
+@keyframes mmhub { 0%, 34% { transform: scale(1); box-shadow: 0 0 0 10px rgba(124,92,255,.1), 0 0 50px rgba(124,92,255,.4) } 42% { transform: scale(1.09); box-shadow: 0 0 0 16px rgba(124,92,255,.16), 0 0 90px rgba(124,92,255,.85) } 56%, 100% { transform: scale(1); box-shadow: 0 0 0 10px rgba(124,92,255,.1), 0 0 50px rgba(124,92,255,.4) } }
+@keyframes mmspin { 0%, 34% { transform: rotate(0deg) } 56%, 100% { transform: rotate(240deg) } }
+@media (prefers-reduced-motion: reduce) { .mm-hub.is-live, .mm-hub.is-live .mm-spin { animation: none } }
+.mt-sun { opacity: .9; }
+[data-mode=light] .mt-sun { opacity: .45; }
+.mt-sun-rot { transform-origin: 0 0; animation: spin 90s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .mt-sun-rot { animation: none } }
+.pc-tc { --pc-glow: rgba(74,50,200,.2); --pc-grid: rgba(74,50,200,.09); --pc-line2: rgba(74,50,200,.22); }
+[data-mode=dark] .pc-tc { --pc-glow: rgba(124,92,255,.38); --pc-grid: rgba(185,163,255,.1); --pc-line2: rgba(185,163,255,.24); }
+.pc-flow { stroke-dashoffset: 1.14; animation: tcflow 3.6s cubic-bezier(.45,0,.25,1) infinite; }
+@media (prefers-reduced-motion: reduce) { .pc-flow { animation: none; opacity: 0 } }
+/* V11 · perguntas da página da Ellen no visual dela */
+.ed-faq { --color-bg: var(--e-bg); --color-bg2: var(--e-bg); --color-card: var(--e-card); --color-ink: var(--e-ink); --color-ink2: var(--e-ink2); --color-mut: var(--e-ink2); --color-line: var(--e-line); --color-line2: var(--e-line); --color-acc: var(--e-acc); --bg: var(--e-bg); --bg2: var(--e-bg); --card: var(--e-card); --ink: var(--e-ink); --ink2: var(--e-ink2); --mut: var(--e-ink2); --line: var(--e-line); --line2: var(--e-line); --acc: var(--e-acc); --accs: color-mix(in srgb, var(--e-acc) 14%, transparent); background: var(--e-bg); color: var(--e-ink); }
+.ed-faq .serif { font-family: var(--font-ellen); font-style: italic; font-weight: 500; font-variation-settings: normal; letter-spacing: -0.01em; }
+.ed-faq h2 { font-family: var(--font-ellen); font-style: italic; font-weight: 500; letter-spacing: -0.01em; }

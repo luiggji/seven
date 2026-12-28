@@ -189,7 +189,7 @@ export function Header({ R, mode, onToggle, onRaioX, route, tone, lock }: { R: R
                 <a href={href('precos')} className="rounded-2xl border border-line px-4 py-3 text-[15px] font-medium text-ink">Preços</a>
                 <a href={href('contato')} className="rounded-2xl border border-line px-4 py-3 text-[15px] font-medium text-ink">Contato</a>
               </div>
-              <button type="button" onClick={() => { setMob(false); onRaioX() }} className="btn-ink mt-3 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full text-[15px] font-medium">{R ? `Seu Raio-X · ${R.total}/100` : 'Fazer o Raio-X grátis'}<ArrowRight className="size-4" /></button>
+              <button type="button" onClick={() => { setMob(false); onRaioX() }} className="btn-ink mt-3 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full text-[15px] font-medium">{R ? `Seu Raio-X: ${R.total}/100` : 'Fazer o Raio-X grátis'}<ArrowRight className="size-4" /></button>
             </div>
           </motion.div>
         )}
@@ -215,7 +215,7 @@ export function CartToast() {
         <motion.div role="status" initial={{ opacity: 0, y: 24, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 16 }} transition={{ duration: 0.4, ease: EASE }}
           className="fixed bottom-5 left-1/2 z-[60] flex w-[min(440px,calc(100vw-24px))] -translate-x-1/2 items-center gap-3 rounded-2xl border border-line bg-card p-3 pl-4 shadow-[0_30px_80px_-30px_rgba(21,18,43,.45)]">
           <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[var(--lv-hi)] text-white"><Check className="size-4" /></span>
-          <span className="min-w-0 flex-1"><span className="block truncate text-[14.5px] font-medium text-ink">{nm(p)}</span><span className="text-[13px] text-ink2">No carrinho · {items.length} {items.length === 1 ? 'item' : 'itens'}</span></span>
+          <span className="min-w-0 flex-1"><span className="block truncate text-[14.5px] font-medium text-ink">{nm(p)}</span><span className="text-[13px] text-ink2">No carrinho: {items.length} {items.length === 1 ? 'item' : 'itens'}</span></span>
           <button type="button" onClick={() => { setId(null); cart.open(true) }} className="btn-ink h-10 shrink-0 rounded-full px-4 text-[13.5px] font-medium">Ver carrinho</button>
         </motion.div>
       )}

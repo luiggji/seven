@@ -68,7 +68,7 @@ export function ContatoPage({ done }: { done: number[][] | null }) {
     <>Perfeito. <b className="font-medium">Qual é o seu WhatsApp com DDD?</b> A equipe continua a conversa por lá, com um plano para o seu objetivo.</>,
     <>Pronto, {first}! Confira se está tudo certo:</>,
   ]
-  const answers: React.ReactNode[] = [a.nome, a.momento, a.foco.map(k => FOCOS.find(f => f[0] === k)?.[1]).join(' · '), a.detalhe || <span className="opacity-70">Pulei esta</span>, a.whats]
+  const answers: React.ReactNode[] = [a.nome, a.momento, a.foco.map(k => FOCOS.find(f => f[0] === k)?.[1]).join(', '), a.detalhe || <span className="opacity-70">Pulei esta</span>, a.whats]
 
   return (
     <section aria-labelledby="h-ct" className="relative overflow-hidden px-5 pb-20 pt-[96px] md:px-10 md:pt-[100px]">

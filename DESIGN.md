@@ -42,3 +42,17 @@ Paleta, fontes e tokens: `src/index.css` (@theme). Modo claro lavanda e modo esc
 - Cartão do 7Box: hover escuro (azul-noite e roxo profundo), nunca lilás claro.
 - A arte da Tecnologia é o chip de vidro roxo, sem selo e sem papel.
 - Os valores de partida aparecem também na início (seção Quanto custa); a Educação nunca mostra valor.
+
+## Revisão V11 (22/12/2026, Luiggi)
+- Hero da início: o 7 começa só no contorno; a lâmina da vez flutua ao lado e segue o mouse. Cada clique encaixa uma lâmina (aproxima, alinha, entra e assenta com mola). Nunca monta sozinho. Cuidado ao misturar azul e roxo: o fundo é violeta, com no máximo um toque lilás frio.
+- Animações em sequência: o sinal vai até o centro, para um instante (o núcleo processa) e só então segue para o destino. Nada de pulsos soltos e fora de ordem.
+- Fundos de seção vivos (feixes de luz, estrelas, horizonte curvo), no claro e no escuro. Nada de "sombra em gradiente" parada nem círculos concêntricos.
+- Tudo o que a Seven entrega: tela de pedrinhas que desenha uma cena por produto; o desenho entra pela ponta do cabo que acendeu; o cursor levanta as pedrinhas.
+- Por onde começar é uma rota: sai de onde o escritório trava e acende cada parada. Sem logo embaixo das artes.
+- Sem selo em pílula com o nome da frente ou da pessoa ("Tecnologia · Luiggi"): o nome entra como texto simples.
+- Separador "·" em rótulos foi trocado por vírgula.
+- Foto do Luiggi: a foto real, no tamanho dela, emoldurada sobre um fundo da Tecnologia. Nunca ampliar e desfocar a foto para preencher.
+- Tecnologia: o herói é a placa com o chip do 7 (insumos entram, minutas saem). O chip que desmonta saiu.
+- 7Box: herói de SEO ("Software jurídico para escritórios de advocacia"), no design da Seven, sem o painel real.
+- Presença: herói mostra o caminho inteiro (busca, ficha, site, WhatsApp).
+- Cookies: aviso pequeno no canto, com "Só os essenciais" e "Aceitar".

@@ -1,40 +1,111 @@
-import { useRef } from 'react'
-import { motion, useScroll, useTransform } from 'motion/react'
-import { ArrowUpRight } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { motion, useInView } from 'motion/react'
+import { ArrowUpRight, BellRing, Brain, CalendarClock, FolderKanban, HandCoins, Users } from 'lucide-react'
 import { EASE } from '@/components/ui/kit'
 import { Words } from '@/components/ui/fx'
-import { BrowserFrame } from '@/components/visuals'
+import { Pixels } from '@/components/Ecossistema'
 import { OtherFronts } from '@/components/fronts'
 
-// O 7Box tem site próprio (planos, teste grátis e Stripe). Aqui a página é só a porta de entrada.
+// O 7Box tem site próprio (planos, teste grátis e Stripe). Aqui a página é a porta de entrada:
+// um título que diz o que ele é para quem procura no Google, e uma tela de pedrinhas que desenha cada módulo.
 const SITE = 'https://www.7bx.com.br'
+const MODS = [
+  { id: '7box', f: 'bx' as const, I: FolderKanban, n: 'Painel de trabalho', d: 'As tarefas da equipe em quadro, lista ou calendário.' },
+  { id: 'intim', f: 'bx' as const, I: BellRing, n: 'Central de intimações', d: 'As intimações reunidas num lugar só, com o prazo à vista.' },
+  { id: 'prazos', f: 'bx' as const, I: CalendarClock, n: 'Casos e prazos', d: 'Cada ação por fase, prazo e documento.' },
+  { id: 'crm', f: 'bx' as const, I: Users, n: 'Clientes e negócios', d: 'O funil de contratos, com o motivo de cada perda.' },
+  { id: 'fin', f: 'bx' as const, I: HandCoins, n: 'Financeiro', d: 'Honorários, recebimentos e despesas sem planilha.' },
+  { id: 'intel', f: 'bx' as const, I: Brain, n: 'Centro de inteligência', d: 'Onde o dinheiro escapa no mês e o que fazer agora.' },
+]
+
+function Tela() {
+  const [a, setA] = useState(0), [hold, setHold] = useState(false), [tl, setTl] = useState({ rx: 0, ry: 0, gx: 50, gy: 30, on: false })
+  const box = useRef<HTMLDivElement>(null)
+  const inView = useInView(box)
+  useEffect(() => {
+    if (hold || !inView || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const t = setTimeout(() => setA(x => (x + 1) % MODS.length), 4200)
+    return () => clearTimeout(t)
+  }, [a, hold, inView])
+  const m = MODS[a]
+  return (
+    <div ref={box} className="relative">
+      <div style={{ perspective: 1100 }}>
+        <motion.div onPointerEnter={() => setHold(true)} onPointerLeave={() => { setHold(false); setTl(t => ({ ...t, rx: 0, ry: 0, on: false })) }}
+          onPointerMove={e => { const b = e.currentTarget.getBoundingClientRect(), px = (e.clientX - b.left) / b.width, py = (e.clientY - b.top) / b.height; setTl({ rx: (0.5 - py) * 10, ry: (px - 0.5) * 12, gx: px * 100, gy: py * 100, on: true }) }}
+          animate={{ rotateX: tl.rx, rotateY: tl.ry, y: tl.on ? -6 : 0 }} transition={{ type: 'spring', stiffness: 200, damping: 20 }}
+          className="relative mx-auto aspect-[22/19] w-full max-w-[520px] overflow-hidden rounded-[28px] border border-white/12 bg-[#0D1430] [transform-style:preserve-3d]"
+          style={{ boxShadow: '0 60px 120px -50px rgba(120,90,255,.6), 0 0 0 1px rgba(255,255,255,.04)' }}>
+          <Pixels a={a} dark rows={19} entry={[-1, 9]} items={MODS} />
+          <span aria-hidden="true" className="pointer-events-none absolute inset-0 transition-opacity duration-300" style={{ opacity: tl.on ? 1 : 0, background: `radial-gradient(320px circle at ${tl.gx}% ${tl.gy}%, rgba(235,228,255,.14), transparent 62%)` }} />
+          <motion.div key={m.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease: EASE, delay: 0.1 }}
+            className="absolute bottom-4 left-4 right-4 flex items-center gap-3 rounded-2xl border border-white/10 bg-[#0A1022]/85 p-3 backdrop-blur-md" style={{ transform: 'translateZ(30px)' }}>
+            <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[#F9DB5B] text-[#0A1022]"><m.I className="size-[18px]" /></span>
+            <span className="min-w-0"><span className="block text-[14.5px] font-semibold text-white">{m.n}</span><span className="block truncate text-[13px] text-white/60">{m.d}</span></span>
+          </motion.div>
+        </motion.div>
+      </div>
+      {/* os módulos: passar o mouse troca o desenho */}
+      <div className="mx-auto mt-5 grid max-w-[520px] grid-cols-3 gap-1.5 sm:grid-cols-6">
+        {MODS.map((x, j) => (
+          <button key={x.id} type="button" onMouseEnter={() => { setA(j); setHold(true) }} onMouseLeave={() => setHold(false)} onClick={() => { setA(j); setHold(true) }} aria-pressed={a === j} aria-label={x.n}
+            className={`group relative grid h-12 place-items-center rounded-2xl border transition-all duration-300 ${a === j ? 'border-[#F9DB5B]/60 bg-[#F9DB5B]/12 text-[#F9DB5B]' : 'border-white/10 bg-white/[.03] text-white/55 hover:border-white/25 hover:text-white'}`}>
+            <x.I className="size-[18px]" />
+            <span className="pointer-events-none absolute -bottom-7 whitespace-nowrap text-[11.5px] text-white/60 opacity-0 transition-opacity group-hover:opacity-100">{x.n}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}
 
 export function SeteBoxPage() {
-  const shot = useRef<HTMLDivElement>(null)
-  const { scrollYProgress } = useScroll({ target: shot, offset: ['start end', 'start 30%'] })
-  const rot = useTransform(scrollYProgress, [0, 1], [18, 0]), sc = useTransform(scrollYProgress, [0, 1], [0.9, 1])
   return (
     <div style={{ background: '#0A1022' }}>
       <section aria-labelledby="h-bx" className="relative isolate overflow-hidden pt-[72px] text-white">
-        <video className="absolute inset-0 -z-10 size-full object-cover opacity-50" src="assets/7box/hero-blue.mp4" autoPlay muted loop playsInline aria-hidden="true" />
-        <span aria-hidden="true" className="absolute inset-0 -z-10" style={{ background: 'linear-gradient(180deg, rgba(10,16,34,.55), rgba(10,16,34,.2) 40%, #0A1022 92%)' }} />
-        <div className="mx-auto flex max-w-[1240px] flex-col items-center px-5 pb-8 pt-16 text-center md:px-10 md:pt-24">
-          <motion.img src="assets/7box-logo.svg" alt="7Box" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, ease: EASE }} className="h-9 w-auto md:h-11" />
-          <h1 id="h-bx" className="mt-10 text-[clamp(40px,6.2vw,96px)] font-semibold leading-[0.98] tracking-[-0.045em]">
-            <Words text="Pare de operar no escuro." className="block" delay={0.15} />
-            <motion.span className="block text-[#F2B705]" initial={{ opacity: 0, y: 18, filter: 'blur(8px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} transition={{ duration: 0.9, ease: EASE, delay: 0.5 }}>Opere no claro.</motion.span>
-          </h1>
-          <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.8, delay: 0.7 }} className="mt-7 max-w-[54ch] text-[18px] leading-relaxed text-white/75">O software jurídico que reúne operação, financeiro e inteligência da banca num só painel, criado pela Ellen Conrado e pelo Luiggi.</motion.p>
-          <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease: EASE, delay: 0.85 }} className="mt-10 flex flex-wrap justify-center gap-3">
-            <a href={SITE} target="_blank" rel="noopener" className="group inline-flex h-[54px] items-center gap-2 rounded-full bg-[#F2B705] px-7 text-[16px] font-semibold text-[#0A1022] transition hover:brightness-105 active:scale-[.98]">Conhecer o 7Box<ArrowUpRight className="size-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" /></a>
-            <a href="https://app.7bx.com.br" target="_blank" rel="noopener" className="inline-flex h-[54px] items-center rounded-full border border-white/25 px-7 text-[16px] font-medium transition hover:bg-white/10">Já sou cliente · Entrar</a>
-          </motion.div>
-          <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1 }} className="mt-5 text-[14px] text-white/50">Planos, teste grátis de 15 dias e cadastro no site oficial do 7Box.</motion.p>
-          <div className="mt-16 w-full max-w-[1080px] [perspective:1400px]">
-            <motion.div ref={shot} style={{ rotateX: rot, scale: sc }} className="origin-bottom">
-              <BrowserFrame src="assets/7box/screen-painel-1.webp" alt="Tela real do 7Box: Meu Painel, com meta mensal, alertas e performance" />
+        {/* fundo: grade de pedrinhas, luz lilás atrás da tela e um amarelo discreto no chão */}
+        <span aria-hidden="true" className="absolute inset-0 -z-10" style={{ background: 'radial-gradient(60% 70% at 72% 42%, #2A2370 0%, #121A45 45%, #0A1022 78%)' }} />
+        <span aria-hidden="true" className="absolute inset-0 -z-10 opacity-60" style={{ backgroundImage: 'linear-gradient(rgba(198,161,248,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(198,161,248,.07) 1px, transparent 1px)', backgroundSize: '28px 28px', maskImage: 'radial-gradient(ellipse 60% 70% at 70% 45%, #000 20%, transparent 75%)' }} />
+        <span aria-hidden="true" className="eco-stars absolute inset-0 -z-10 opacity-60" />
+        <span aria-hidden="true" className="absolute bottom-[-30%] left-[55%] -z-10 h-[60%] w-[70%] -translate-x-1/2 rounded-[50%] bg-[#F9DB5B]/10 blur-[120px]" />
+        <div className="mx-auto grid max-w-[1320px] items-center gap-14 px-5 pb-20 pt-14 md:px-10 lg:min-h-[calc(100svh-72px)] lg:grid-cols-[1.02fr_.98fr] lg:pb-16 lg:pt-6">
+          <div>
+            <motion.img src="assets/7box-logo.svg" alt="7Box" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, ease: EASE }} className="h-8 w-auto md:h-9" />
+            <h1 id="h-bx" className="mt-9 text-[clamp(38px,4.5vw,70px)] font-semibold leading-[1] tracking-[-0.045em]">
+              <Words text="Software jurídico para" className="block" delay={0.15} />
+              <motion.span className="block text-[#F9DB5B]" initial={{ opacity: 0, y: 18, filter: 'blur(8px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} transition={{ duration: 0.9, ease: EASE, delay: 0.45 }}>escritórios de advocacia.</motion.span>
+            </h1>
+            <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.8, delay: 0.65 }} className="mt-7 max-w-[50ch] text-[18px] leading-relaxed text-white/75">
+              <b className="font-medium text-white">Pare de operar no escuro.</b> O 7Box reúne processos, prazos, intimações, clientes e financeiro num só painel e mostra onde o escritório ganha e perde dinheiro. Nasceu para quem advoga por famílias.
+            </motion.p>
+            <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease: EASE, delay: 0.8 }} className="mt-10 flex flex-wrap gap-3">
+              <a href={SITE} target="_blank" rel="noopener" className="group inline-flex h-[56px] items-center gap-2 rounded-full bg-[#F9DB5B] pl-7 pr-2 text-[16px] font-semibold text-[#0A1022] transition hover:brightness-105 active:scale-[.98]">Conhecer o 7Box<span className="grid size-10 place-items-center rounded-full bg-[#0A1022] text-[#F9DB5B] transition-transform duration-500 group-hover:translate-x-0.5"><ArrowUpRight className="size-4" /></span></a>
+              <a href="https://app.7bx.com.br" target="_blank" rel="noopener" className="inline-flex h-[56px] items-center rounded-full border border-white/25 px-7 text-[16px] font-medium transition hover:bg-white/10">Já sou cliente, entrar</a>
             </motion.div>
-            <p className="mt-4 text-[12.5px] text-white/40">Tela real do 7Box, com dados de demonstração.</p>
+            <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1 }} className="mt-5 text-[14px] text-white/55">Teste grátis por 15 dias, sem cartão. Planos e cadastro no site oficial do 7Box.</motion.p>
+          </div>
+          <motion.div initial={{ opacity: 0, scale: 0.95, filter: 'blur(10px)' }} animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }} transition={{ duration: 1.2, ease: EASE, delay: 0.2 }}><Tela /></motion.div>
+        </div>
+      </section>
+      {/* o que ele organiza: texto para quem pesquisa e para quem decide */}
+      <section aria-labelledby="h-bx2" className="relative border-t border-white/[.06] px-5 py-20 text-white md:px-10 md:py-28">
+        <div className="mx-auto max-w-[1240px]">
+          <div className="grid gap-6 md:grid-cols-[1fr_1fr] md:items-end">
+            <h2 id="h-bx2" className="text-[clamp(30px,3.6vw,52px)] font-semibold leading-[1.04] tracking-[-0.04em]">Tudo o que o escritório precisa enxergar, <span className="text-[#F9DB5B]">num lugar só.</span></h2>
+            <p className="max-w-[48ch] text-[16.5px] leading-relaxed text-white/65">Do primeiro contato ao honorário recebido. Os tipos de ação de Família e Sucessões já vêm mapeados por fase, prazo e documento.</p>
+          </div>
+          <ul className="mt-12 grid gap-px overflow-hidden rounded-[26px] border border-white/10 bg-white/10 sm:grid-cols-2 lg:grid-cols-3">
+            {MODS.map(({ I, n, d }, j) => (
+              <motion.li key={n} initial={{ opacity: 0, y: 14 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-8%' }} transition={{ duration: 0.6, ease: EASE, delay: (j % 3) * 0.06 }} className="group bg-[#0C1430] p-7 transition-colors duration-500 hover:bg-[#121B40]">
+                <span className="grid size-10 place-items-center rounded-xl bg-white/[.06] text-[#F9DB5B] transition-transform duration-500 group-hover:-translate-y-0.5"><I className="size-5" /></span>
+                <h3 className="mt-5 text-[19px] font-semibold tracking-[-0.02em]">{n}</h3>
+                <p className="mt-1.5 text-[15px] leading-relaxed text-white/60">{d}</p>
+              </motion.li>
+            ))}
+          </ul>
+          <div className="mt-10 flex flex-wrap items-center justify-between gap-4 rounded-[26px] border border-white/10 bg-[linear-gradient(110deg,#141C45,#1E1560)] p-7 md:p-9">
+            <p className="text-[20px] font-semibold tracking-[-0.02em] md:text-[24px]">Teste o 7Box por 15 dias, <span className="text-[#F9DB5B]">sem cartão.</span></p>
+            <a href={SITE} target="_blank" rel="noopener" className="group inline-flex h-[52px] items-center gap-2 rounded-full bg-[#F9DB5B] px-6 text-[15.5px] font-semibold text-[#0A1022] transition hover:brightness-105">Conhecer o 7Box<ArrowUpRight className="size-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" /></a>
           </div>
         </div>
       </section>

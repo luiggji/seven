@@ -27,10 +27,10 @@ export function PriceCard({ p, feat, i }: { p: Pkg; feat: boolean; i: number }) 
               <span className="text-[38px] font-medium leading-none tracking-[-0.045em]">{brl(today(p))}</span>
               {!p.nol && lancOn() && <s className="text-[14.5px] text-mut">{brl(p.p)}</s>}
             </p>
-            <p className="mt-1.5 text-[13px] text-mut">{p.pl || (p.nol ? (p.id === 'diag' ? 'diagnóstico' : 'protótipo') : 'pagamento único')} · Pix ou cartão</p>
+            <p className="mt-1.5 text-[13px] text-mut">{p.pl || (p.nol ? (p.id === 'diag' ? 'diagnóstico' : 'protótipo') : 'pagamento único')}, Pix ou cartão</p>
           </>
         )}
-        {!monthlyOnly && (p.m || p.manV) ? <p className="mt-3 rounded-xl bg-bg px-3 py-2 text-[13.5px] text-ink2">+ {brl(p.m || p.manV || 0)}/mês {p.man === 'opc' ? '(opcional)' : ''} · {p.manT}</p> : null}
+        {!monthlyOnly && (p.m || p.manV) ? <p className="mt-3 rounded-xl bg-bg px-3 py-2 text-[13.5px] text-ink2">+ {brl(p.m || p.manV || 0)}/mês {p.man === 'opc' ? '(opcional)' : ''}, {p.manT}</p> : null}
         {p.proj ? <p className="mt-3 rounded-xl bg-bg px-3 py-2 text-[13.5px] text-ink2">Projeto a partir de {brl(p.proj)}, com preço fechado na proposta. O valor pago agora é abatido.</p> : null}
       </div>
       <ul className="mt-6 grid gap-2.5 border-t border-line pt-5">
@@ -184,7 +184,7 @@ export function CartSheet() {
                 </dl>
                 {step === 'pedido' && <button type="button" onClick={() => setStep('dados')} className="btn-ink mt-4 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full text-[15px] font-medium">Continuar<ArrowRight className="size-4" /></button>}
                 {step === 'dados' && <button type="submit" form="fDados" disabled={!okDados} className="btn-ink mt-4 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full text-[15px] font-medium disabled:opacity-40">Ir para o pagamento<ArrowRight className="size-4" /></button>}
-                {step === 'pagamento' && <button type="button" onClick={() => { track('purchase_test', { value: T.pay }); setStep('pronto') }} className="btn-ink mt-4 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full text-[15px] font-medium">Pagar {brl(T.pay)} {pay === 'pix' ? 'no Pix' : 'no cartão'} · teste</button>}
+                {step === 'pagamento' && <button type="button" onClick={() => { track('purchase_test', { value: T.pay }); setStep('pronto') }} className="btn-ink mt-4 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full text-[15px] font-medium">Pagar {brl(T.pay)} {pay === 'pix' ? 'no Pix' : 'no cartão'} (teste)</button>}
               </div>
             )}
             {step === 'pronto' && <div className="border-t border-line px-6 py-5"><button type="button" onClick={() => { cart.clear(); setStep('pedido'); cart.open(false) }} className="btn-ink inline-flex h-12 w-full items-center justify-center rounded-full text-[15px] font-medium">Concluir</button></div>}

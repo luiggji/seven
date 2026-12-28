@@ -14,6 +14,7 @@ import { HomePage } from '@/pages/Home'
 import { SeteBoxPage } from '@/pages/SeteBox'
 import { EducacaoPage, PresencaPage, TecnologiaPage } from '@/pages/Fronts'
 import { ContatoPage } from '@/pages/Contato'
+import { CookieBar } from '@/components/Cookies'
 import { META, readRoute, useRoute, type Route } from '@/lib/router'
 
 const KEY = 'seven-raiox'
@@ -138,6 +139,7 @@ export default function App({ initialRoute = '' as Route }: { initialRoute?: Rou
       {route !== 'contato' && <Footer onRaioX={openRaioX} />}
       <CartSheet />
       {phase === 'site' && <CartToast />}
+      {phase === 'site' && <CookieBar />}
       <QuizLayer phase={phase} answers={answers} setAnswers={setAnswers} onDone={onDone} onContinue={toSite} onReset={onReset} onGo={onGo} />
     </LayoutGroup>
   )

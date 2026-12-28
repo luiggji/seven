@@ -7,7 +7,7 @@ export const EC = 'https://ellenconrado.com'
 export type Oferta = { id: string; n: string; tag: string; d: string; preco: string; cond: string; pts: string[]; href: string; cta: string; nota?: string }
 
 export const mentoria = (): Oferta => ({
-  id: 'mentoria', n: 'Mentoria Virada Estratégica', tag: 'Turma de janeiro · em grupo', d: 'Do primeiro contato ao contrato assinado. Em 12 semanas, em turma pequena e com a Ellen de perto, você trabalha o ponto em que o seu escritório trava.',
+  id: 'mentoria', n: 'Mentoria Virada Estratégica', tag: 'Turma de janeiro, em grupo', d: 'Do primeiro contato ao contrato assinado. Em 12 semanas, em turma pequena e com a Ellen de perto, você trabalha o ponto em que o seu escritório trava.',
   preco: '12x de R$ 124,75', cond: 'sem juros, ou R$ 1.497 no Pix',
   pts: ['12 encontros ao vivo, um por semana, com hot seat', 'Tarefa prática toda semana, com retorno em até 48 horas', '2 conversas de acompanhamento', 'Curso A consulta que fecha contrato incluso', '12 meses de gravações e materiais'],
   href: `${EC}/mentoria/`, cta: 'Garantir a minha vaga', nota: 'Garantia de 7 dias, com reembolso integral.',
