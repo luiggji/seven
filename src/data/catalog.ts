@@ -16,6 +16,8 @@ export const PKG: Pkg[] = [
   { id: 'trafego', g: 'cr', n: 'Gestão de tráfego pago', p: 997, pl: 'implantação', m: 1497, man: 'mensal', d: 'Campanhas no Meta e no Google, dentro das regras da OAB. Os anúncios são pagos direto às plataformas.', inc: ['Implantação: contas, pixel e públicos', 'Campanhas com mensagem e destino', 'Ajustes toda semana', 'Relatório por conversas, não por curtidas'], need: ['Acesso às contas de anúncio, combinado pelo WhatsApp', 'A verba mensal para os anúncios'] },
 ]
 export const PK: Record<string, Pkg> = Object.fromEntries(PKG.map(p => [p.id, p]))
+// Contato da Seven. Preencha o WhatsApp (só números, com DDI e DDD, ex.: 5543999999999) para os botões abrirem a conversa.
+export const SEVEN = { wa: '' }
 export const LANC = { pct: 40, ate: new Date('2027-02-28T23:59:59-03:00') }
 export const CUPONS: Record<string, { pct: number; ate?: string }> = {}
 export const IA = { base: 1997, extra: 1000, m: 147, mExtra: 50 }

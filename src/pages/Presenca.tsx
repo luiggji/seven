@@ -4,6 +4,7 @@ import { ArrowDown, Clock, Globe, Image, MapPin, MessageCircle, Search, ShieldCh
 import { EASE, Section, SH, reveal } from '@/components/ui/kit'
 import { Beam, Words } from '@/components/ui/fx'
 import { AnimatedBeam } from '@/components/ui/beams'
+import { OrcChamada } from '@/components/Orcamento'
 import { Iphone } from '@/components/ui/magic'
 import { SearchMap } from '@/components/visuals'
 import { Faq } from '@/components/Faq'
@@ -216,6 +217,7 @@ export function PresencaPage() {
       <Hero />
       <Caminho />
       <Anatomia />
+      <OrcChamada f="pr" id="orcamento" />
       <Precos only={['pres', 'sites', 'marca']} id="pacotes" k="Pacotes de presença digital" title={<>Do Google ao site, <span className="serif text-acc">com preço na tela.</span></>} />
       <OAB />
       <Faq group="presenca" k="Presença digital, perguntas" title={<>Antes de <span className="serif text-acc">aparecer.</span></>} />
