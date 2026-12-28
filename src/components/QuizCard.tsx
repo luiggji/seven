@@ -17,8 +17,9 @@ function Check({ on }: { on: boolean }) {
 }
 
 // O teste: um componente só, limpo, com teclado, barra de etapas e troca de pergunta com direção
-export function QuizCard({ answers, setAnswers, onDone }: { answers: number[][]; setAnswers: (a: number[][]) => void; onDone: (a: number[][]) => void }) {
+export function QuizCard({ answers, setAnswers, onDone, onStep }: { answers: number[][]; setAnswers: (a: number[][]) => void; onDone: (a: number[][]) => void; onStep?: (i: number) => void }) {
   const [i, setI] = useState(() => Math.min(answers.length, QS.length - 1))
+  useEffect(() => { onStep?.(i) }, [i, onStep])
   const [dir, setDir] = useState(1)
   const [busy, setBusy] = useState(false)
   const q = QS[i], sel = answers[i] || [], n = QS.length

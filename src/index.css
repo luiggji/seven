@@ -91,3 +91,13 @@ html.lock { overflow: hidden; }
 
 /* Brilho que corre no DIVÓRCIO da página do 7Box */
 @keyframes bxshine { to { background-position: 200% 0; } }
+
+/* V6 · brilho que atravessa o botão principal */
+@keyframes shine { 0%, 55% { transform: translateX(0) skewX(-20deg); } 100% { transform: translateX(520%) skewX(-20deg); } }
+/* V6 · fundo do símbolo de vidro enquanto o 3D carrega */
+:root { --hero-a: #F6F3FF; --hero-b: #E3DDFA; --hero-c: #D6CFF5; }
+[data-mode=dark] { --hero-a: #2A2350; --hero-b: #121019; --hero-c: #0B0B0E; }
+/* V6 · luz do 7Box respirando devagar */
+.bx-glow { animation: bxglow 14s ease-in-out infinite alternate; will-change: transform; }
+@keyframes bxglow { 0% { transform: translate3d(0,0,0) rotate(0deg) scale(1); } 50% { transform: translate3d(3%,-2%,0) rotate(6deg) scale(1.06); } 100% { transform: translate3d(-3%,2%,0) rotate(-4deg) scale(1.02); } }
+@media (prefers-reduced-motion: reduce) { .bx-glow { animation: none; } }

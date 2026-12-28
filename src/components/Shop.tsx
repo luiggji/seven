@@ -45,7 +45,7 @@ export function PriceCard({ p, feat, i }: { p: Pkg; feat: boolean; i: number }) 
         ) : (
           <>
             <button type="button" onClick={buy} className={`inline-flex h-11 flex-1 items-center justify-center rounded-full text-[14.5px] font-medium transition active:scale-[.97] ${feat ? 'bg-acc text-onacc' : 'btn-ink'}`}>Contratar</button>
-            <button type="button" onClick={() => (inCart ? cart.open(true) : cart.add(p.id))} aria-label={inCart ? `${nm(p)} já está no pedido` : `Adicionar ${nm(p)} ao pedido`} className="grid size-11 place-items-center rounded-full border border-line2 text-ink transition hover:bg-bg">{inCart ? <Check className="size-4" /> : <Plus className="size-4" />}</button>
+            <button type="button" onClick={() => (inCart ? cart.open(true) : cart.add(p.id))} aria-label={inCart ? `${nm(p)} já está no carrinho` : `Adicionar ${nm(p)} ao carrinho`} className="grid size-11 place-items-center rounded-full border border-line2 text-ink transition hover:bg-bg">{inCart ? <Check className="size-4" /> : <Plus className="size-4" />}</button>
           </>
         )}
       </div>
@@ -79,14 +79,14 @@ export function Precos({ only, k = 'Preços', title, id = 'precos' }: { only?: s
       <div role="tabpanel" className={`${tabs.length > 1 ? 'mt-6' : 'mt-12'} grid gap-3 ${T.ids.length === 4 ? 'md:grid-cols-2 xl:grid-cols-4' : 'md:grid-cols-3'}`}>
         {T.ids.map((pid, i) => <PriceCard key={tab + pid} p={PK[pid]} feat={pid === T.feat} i={i} />)}
       </div>
-      <p className="mt-6 max-w-[80ch] text-[13.5px] leading-relaxed text-mut">Os anúncios do tráfego pago são pagos direto às plataformas. Se a sua agenda online tiver mensalidade, ela é paga direto à ferramenta. A Seven não presta serviço jurídico: cuida de educação, software, tecnologia e presença digital para escritórios.</p>
+      <p className="mt-6 max-w-[80ch] text-[13.5px] leading-relaxed text-mut">Os anúncios do tráfego pago são pagos direto às plataformas. A Seven não presta serviço jurídico: cuida de educação, software, tecnologia e presença digital para escritórios.</p>
     </Section>
   )
 }
 
 /* ───────────────────────── PEDIDO (gaveta) ───────────────────────── */
 type Step = 'pedido' | 'dados' | 'pagamento' | 'pronto'
-const STEPS: [Step, string][] = [['pedido', 'Pedido'], ['dados', 'Seus dados'], ['pagamento', 'Pagamento'], ['pronto', 'Pronto']]
+const STEPS: [Step, string][] = [['pedido', 'Seu carrinho'], ['dados', 'Seus dados'], ['pagamento', 'Pagamento'], ['pronto', 'Pronto']]
 
 export function CartSheet() {
   const { items, open, cup } = useCart()
@@ -109,8 +109,8 @@ export function CartSheet() {
     <AnimatePresence>
       {open && (
         <motion.div className="fixed inset-0 z-[95]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-          <button type="button" aria-label="Fechar pedido" onClick={() => cart.open(false)} className="absolute inset-0 bg-[#0B0B0E]/45 backdrop-blur-[2px]" />
-          <motion.aside role="dialog" aria-modal="true" aria-label="Seu pedido" initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }} transition={{ duration: 0.55, ease: EASE }}
+          <button type="button" aria-label="Fechar carrinho" onClick={() => cart.open(false)} className="absolute inset-0 bg-[#0B0B0E]/45 backdrop-blur-[2px]" />
+          <motion.aside role="dialog" aria-modal="true" aria-label="Seu carrinho" initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }} transition={{ duration: 0.55, ease: EASE }}
             className="absolute inset-y-0 right-0 flex w-full max-w-[480px] flex-col border-l border-line bg-bg">
             <div className="flex items-center justify-between border-b border-line px-6 py-4">
               <div className="flex items-center gap-3">
@@ -122,7 +122,7 @@ export function CartSheet() {
             <div className="flex gap-1.5 px-6 pt-4" aria-hidden="true">{STEPS.map((s, j) => <span key={s[0]} className={`h-1 flex-1 rounded-full transition-colors duration-500 ${j <= si ? 'bg-ink' : 'bg-line2'}`} />)}</div>
             <div className="flex-1 overflow-y-auto px-6 py-6" data-lenis-prevent>
               {step === 'pedido' && (!items.length ? (
-                <div className="grid place-items-center py-16 text-center"><ShoppingBag className="size-8 text-mut" /><p className="mt-4 text-[16px] font-medium text-ink">Seu pedido está vazio</p><p className="mt-1 text-[14.5px] text-ink2">Escolha um pacote na tabela de preços.</p>
+                <div className="grid place-items-center py-16 text-center"><ShoppingBag className="size-8 text-mut" /><p className="mt-4 text-[16px] font-medium text-ink">Seu carrinho está vazio</p><p className="mt-1 max-w-[30ch] text-[14.5px] text-ink2">Junte aqui os serviços que você quer contratar e pague tudo de uma vez, no Pix ou no cartão.</p>
                   <a href="#/precos" onClick={() => cart.open(false)} className="btn-ink mt-6 inline-flex h-11 items-center rounded-full px-5 text-[14.5px] font-medium">Ver preços</a></div>
               ) : (
                 <ul className="grid gap-3">
@@ -165,7 +165,7 @@ export function CartSheet() {
               {step === 'pronto' && (
                 <div>
                   <div className="grid size-12 place-items-center rounded-full bg-[var(--lv-hi)] text-white"><Check className="size-6" /></div>
-                  <p className="mt-5 text-[22px] font-medium tracking-[-0.02em] text-ink">Pedido registrado{f.nome ? `, ${f.nome.split(' ')[0]}` : ''}.</p>
+                  <p className="mt-5 text-[22px] font-medium tracking-[-0.02em] text-ink">Pedido feito{f.nome ? `, ${f.nome.split(' ')[0]}` : ''}.</p>
                   <p className="mt-2 text-[15px] leading-relaxed text-ink2">Modo de teste: nada foi cobrado e nada foi enviado. No site no ar, a equipe entra em contato pelo WhatsApp para combinar a entrega.</p>
                   {needs.length > 0 && (<><p className="mt-7 eyebrow !text-[11px]">O que vamos precisar de você</p>
                     <ul className="mt-3 grid gap-2">{needs.map(t => <li key={t} className="flex items-start gap-2.5 text-[14.5px] text-ink"><span className="mt-2 size-1.5 shrink-0 rounded-full bg-acc" />{t}</li>)}</ul></>)}

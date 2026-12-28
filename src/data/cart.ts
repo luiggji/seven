@@ -13,7 +13,7 @@ const set = (p: Partial<State>) => { st = { ...st, ...p }; emit() }
 const track = (event: string, p: Record<string, unknown> = {}) => { const w = window as unknown as { dataLayer?: unknown[] }; (w.dataLayer = w.dataLayer || []).push({ event, ...p }) }
 
 export const cart = {
-  add(id: string, areas?: string[]) { const p = PK[id]; if (!p) return; const items = p.ia ? [...st.items.filter(x => x.id !== 'ia'), { id, areas: areas || [] }] : st.items.some(x => x.id === id) ? st.items : [...st.items, { id }]; set({ items, open: true }); track('add_to_cart', { item: id }) },
+  add(id: string, areas?: string[]) { const p = PK[id]; if (!p) return; const items = p.ia ? [...st.items.filter(x => x.id !== 'ia'), { id, areas: areas || [] }] : st.items.some(x => x.id === id) ? st.items : [...st.items, { id }]; set({ items }); track('add_to_cart', { item: id }); if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('seven:added', { detail: id })) },
   del(id: string) { set({ items: st.items.filter(x => x.id !== id) }); track('remove_from_cart', { item: id }) },
   open(v = true) { set({ open: v }) },
   coupon(c: string) { set({ cup: c.trim().toUpperCase() }) },

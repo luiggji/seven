@@ -13,12 +13,19 @@ import { rxPdf } from '@/lib/pdf'
 
 const up = (d = 0) => ({ initial: { opacity: 0, y: 14 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.7, ease: EASE, delay: d } })
 
-export function Result({ answers, onContinue, onReset, onGo }: { answers: number[][]; onContinue: () => void; onReset: () => void; onGo: (href: string) => void }) {
-  const R = rx(answers), rec = recommend(answers), first = OF[rec.offer], D = DOORS[rec.door], lvl = level(R.total), lowLv = level(R.s[R.low.k])
+const CARD = {
+  ed: { bg: '#2A1A1E', ink: '#FFFFFF', btn: '#FFFFFF', btnInk: '#2A1A1E', chip: 'rgba(0,0,0,.35)' },
+  bx: { bg: '#1B0E4A', ink: '#FFFFFF', btn: '#F9DB5B', btnInk: '#1B0E4A', chip: 'rgba(0,0,0,.3)' },
+  tc: { bg: '#E9D9FC', ink: '#1F1440', btn: '#1F1440', btnInk: '#FFFFFF', chip: 'rgba(255,255,255,.6)' },
+  pr: { bg: '#FBC7BF', ink: '#3A1420', btn: '#3A1420', btnInk: '#FFFFFF', chip: 'rgba(255,255,255,.6)' },
+} as const
+
+export function Result({ answers, onContinue, onReset, onGo, inline = false, cta = 'Continuar para o site' }: { answers: number[][]; onContinue: () => void; onReset: () => void; onGo: (href: string) => void; inline?: boolean; cta?: string }) {
+  const R = rx(answers), rec = recommend(answers), first = OF[rec.offer], D = DOORS[rec.door], C = CARD[rec.door], lvl = level(R.total), lowLv = level(R.s[R.low.k])
   const [who, setWho] = useState(''), [pdf, setPdf] = useState<'' | 'busy' | 'ok' | 'err'>('')
   const go = (href: string) => (e: React.MouseEvent) => { if (href.startsWith('#')) { e.preventDefault(); onGo(href) } }
   return (
-    <motion.div layoutId="raiox" className="relative w-full overflow-hidden rounded-[32px] border border-line bg-card" style={{ boxShadow: 'var(--shadow)' }} transition={{ duration: 0.8, ease: EASE }}>
+    <motion.div layoutId={inline ? undefined : 'raiox'} className="relative w-full overflow-hidden rounded-[32px] border border-line bg-card" style={{ boxShadow: 'var(--shadow)' }} transition={{ duration: 0.8, ease: EASE }}>
       <div className="grid lg:grid-cols-[1.18fr_.82fr]">
         <div className="p-6 md:p-10">
           <motion.p {...up(0.25)} className="eyebrow">Seu Raio-X · 4 frentes</motion.p>
@@ -59,12 +66,12 @@ export function Result({ answers, onContinue, onReset, onGo }: { answers: number
         <motion.aside {...up(0.7)} className="flex flex-col gap-4 border-t border-line p-6 md:p-10 lg:border-l lg:border-t-0" style={{ background: 'color-mix(in srgb, var(--bg) 50%, var(--card))' }}>
           <p className="eyebrow">Por onde começar</p>
           <a href={first.href} onClick={go(first.href)} target={first.href.startsWith('http') ? '_blank' : undefined} rel="noopener"
-            className="group relative flex min-h-[270px] flex-col overflow-hidden rounded-3xl p-6 text-white transition-transform duration-500 ease-out-expo hover:-translate-y-1" style={{ background: D.bg }}>
-            <FrontArt k={rec.door} />
-            <span className="relative font-mono text-[11.5px] uppercase tracking-[0.14em] opacity-80">{D.label}</span>
-            <span className="relative mt-auto block text-[25px] font-medium leading-tight tracking-[-0.02em]" style={rec.door === 'ed' ? D.titleStyle : undefined}>{first.n}</span>
-            <span className="relative mt-2 block max-w-[34ch] text-[14px] leading-snug opacity-85">{first.d}</span>
-            <span className="relative mt-4 inline-flex w-fit items-center gap-2 rounded-full px-4 py-2.5 text-[14px] font-medium transition-[gap] duration-300 group-hover:gap-3" style={{ background: rec.door === 'bx' ? D.btn : '#FFFFFF', color: rec.door === 'bx' ? D.btnInk : '#15122B' }}>
+            className="group relative flex min-h-[300px] flex-col overflow-hidden rounded-3xl p-6 transition-transform duration-500 ease-out-expo hover:-translate-y-1" style={{ background: C.bg, color: C.ink }}>
+            <span className="absolute inset-x-0 top-0 h-[58%] overflow-hidden"><FrontArt k={rec.door} small /><span className="absolute inset-x-0 bottom-0 h-1/2" style={{ background: `linear-gradient(180deg, transparent, ${C.bg})` }} /></span>
+            <span className="relative w-fit rounded-full px-2.5 py-1 font-mono text-[10.5px] uppercase tracking-[0.14em] backdrop-blur" style={{ background: C.chip }}>{D.label}</span>
+            <span className="relative mt-auto block pt-24 text-[25px] font-medium leading-tight tracking-[-0.02em]" style={rec.door === 'ed' ? D.titleStyle : undefined}>{first.n}</span>
+            <span className="relative mt-2 block max-w-[34ch] text-[14px] leading-snug opacity-80">{first.d}</span>
+            <span className="relative mt-4 inline-flex w-fit items-center gap-2 rounded-full px-4 py-2.5 text-[14px] font-medium transition-[gap] duration-300 group-hover:gap-3" style={{ background: C.btn, color: C.btnInk }}>
               {first.cta}<ArrowUpRight className="size-4" />
             </span>
           </a>
@@ -93,7 +100,7 @@ export function Result({ answers, onContinue, onReset, onGo }: { answers: number
         <button type="button" onClick={onReset} className="inline-flex h-10 items-center gap-2 text-[14px] font-medium text-ink2 hover:text-ink"><RotateCcw className="size-4" />Refazer</button>
         <Magnetic intensity={0.25} range={120}>
           <button type="button" onClick={onContinue} className="btn-ink group inline-flex h-12 items-center gap-3 rounded-full pl-6 pr-2 text-[15px] font-medium transition active:scale-[.97]">
-            Continuar para o site
+            {cta}
             <span className="grid size-8 place-items-center rounded-full bg-bg text-ink transition-transform duration-500 ease-out-expo group-hover:translate-x-0.5"><ArrowRight className="size-4" /></span>
           </button>
         </Magnetic>

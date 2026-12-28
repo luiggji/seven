@@ -5,7 +5,7 @@ import Lenis from 'lenis'
 import { QS, recommend, rx } from '@/data/quiz'
 import { track } from '@/data/cart'
 import { QuizLayer, type Phase } from '@/components/QuizLayer'
-import { Header, MenuOverlay, SiteDock } from '@/components/Nav'
+import { CartToast, Header } from '@/components/Nav'
 import { CartSheet, Precos } from '@/components/Shop'
 import { Footer } from '@/components/Home3'
 import { Faq } from '@/components/Faq'
@@ -25,7 +25,6 @@ export default function App({ initialRoute = '' as Route }: { initialRoute?: Rou
   const [done, setDone] = useState<number[][] | null>(null)
   const [phase, setPhase] = useState<Phase>(initialRoute ? 'site' : 'quiz')
   const [mode, setMode] = useState<'light' | 'dark'>('light')
-  const [menu, setMenu] = useState(false)
   const lenis = useRef<Lenis | null>(null)
 
   useIso(() => {
@@ -53,7 +52,6 @@ export default function App({ initialRoute = '' as Route }: { initialRoute?: Rou
     if (first.current) { first.current = false; return }
     if (route) setPhase('site')
     if (lenis.current) lenis.current.scrollTo(0, { immediate: true, force: true }); else scrollTo(0, 0)
-    setMenu(false)
     track('page_view', { page: route || 'inicio' })
   }, [route])
 
@@ -106,13 +104,12 @@ export default function App({ initialRoute = '' as Route }: { initialRoute?: Rou
 
   const R = useMemo(() => (done ? rx(done) : null), [done])
   const chip = phase === 'site' ? R : null
-  const dark = route === '7box'
+  const tone = route === '7box' ? 'dark' : route === 'tecnologia' || route === 'presenca' ? 'light' : undefined
 
   return (
     <LayoutGroup>
       <a href="#conteudo" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-card focus:px-4 focus:py-2 focus:text-ink">Pular para o conteúdo</a>
-      <Header R={chip} mode={mode} onToggle={toggle} onRaioX={openRaioX} onMenu={() => setMenu(true)} menuOpen={menu} route={route} onDark={dark} darkTop={route === 'tecnologia'} />
-      <MenuOverlay open={menu} onClose={() => setMenu(false)} />
+      <Header R={chip} mode={mode} onToggle={toggle} onRaioX={openRaioX} route={route} tone={tone} />
       <main id="conteudo">
         <AnimatePresence mode="wait" initial={false}>
           <motion.div key={route || 'inicio'} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}>
@@ -127,8 +124,8 @@ export default function App({ initialRoute = '' as Route }: { initialRoute?: Rou
         </AnimatePresence>
       </main>
       {route !== 'contato' && <Footer onRaioX={openRaioX} />}
-      {route !== 'contato' && <SiteDock R={R} onRaioX={openRaioX} />}
       <CartSheet />
+      {phase === 'site' && <CartToast />}
       <QuizLayer phase={phase} answers={answers} setAnswers={setAnswers} onDone={onDone} onContinue={toSite} onReset={onReset} onGo={onGo} />
     </LayoutGroup>
   )
