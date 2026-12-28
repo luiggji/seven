@@ -1,0 +1,51 @@
+@import "tailwindcss";
+@import "@fontsource-variable/geist/wght.css";
+@import "@fontsource-variable/geist-mono/wght.css";
+@import "@fontsource/instrument-serif/400.css";
+@import "@fontsource/instrument-serif/400-italic.css";
+@import "@fontsource/playfair-display/500-italic.css";
+
+@custom-variant dark (&:where([data-mode=dark], [data-mode=dark] *));
+
+@theme {
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, monospace;
+  --font-serif: "Instrument Serif", Georgia, serif;
+  --font-ellen: "Playfair Display", Georgia, serif;
+  --color-bg: var(--bg);
+  --color-bg2: var(--bg2);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-ink2: var(--ink2);
+  --color-mut: var(--mut);
+  --color-line: var(--line);
+  --color-acc: var(--acc);
+  --color-accs: var(--accs);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Claro: o lilás-azulado da barra do ecossistema. Escuro: azul-marinho com roxo. Sem brilho, sem sombra grande. */
+:root {
+  --bg: #ECEAF8; --bg2: #E3E0F5; --card: #FFFFFF; --ink: #15122B; --ink2: #4F4B6B; --mut: #8682A3;
+  --line: rgba(21, 18, 43, 0.10); --line2: rgba(21, 18, 43, 0.18);
+  --acc: #4A32C8; --accs: #E4DFFF; --on-acc: #FFFFFF;
+  --f-g: #5B3FD6; --f-o: #2E6BF0; --f-t: #0F9A86; --f-p: #E04F7A;
+  --lv-lo: #D9485F; --lv-mid: #D98A1F; --lv-hi: #12936B;
+  color-scheme: light;
+}
+[data-mode=dark] {
+  --bg: #0C0B19; --bg2: #121027; --card: #16142E; --ink: #F0EEFB; --ink2: #ADA8CC; --mut: #7A7599;
+  --line: rgba(240, 238, 251, 0.10); --line2: rgba(240, 238, 251, 0.18);
+  --acc: #9A86FF; --accs: rgba(154, 134, 255, 0.14); --on-acc: #0C0B19;
+  --f-g: #9A86FF; --f-o: #6E9BFF; --f-t: #3CCDB6; --f-p: #FF7FA3;
+  --lv-lo: #FF6B81; --lv-mid: #F2B04A; --lv-hi: #3CD39C;
+  color-scheme: dark;
+}
+
+html { background: var(--bg); color: var(--ink); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+body { font-family: var(--font-sans); font-feature-settings: "ss01", "cv11"; }
+::selection { background: var(--acc); color: var(--on-acc); }
+.serif { font-family: var(--font-serif); font-style: italic; font-weight: 400; letter-spacing: -0.01em; }
+.tnum { font-variant-numeric: tabular-nums; }
+:focus-visible { outline: 2px solid var(--acc); outline-offset: 3px; border-radius: 8px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
