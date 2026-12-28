@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <script>(function(){var d=document.documentElement,m,s=null,h=location.hash;try{m=localStorage.getItem("seven-mode");s=localStorage.getItem("seven-raiox")}catch(e){}if(m!=="dark")m="light";d.setAttribute("data-mode",m);if(h!=="#raiox"&&((s&&s.length>4)||(h&&h!=="#")))d.classList.add("rx-done");else d.classList.add("lock")})();</script>
+    <script>(function(){var d=document.documentElement,m,s=null,h=location.hash;try{m=localStorage.getItem("seven-mode");s=localStorage.getItem("seven-raiox")}catch(e){}if(m!=="dark")m="light";d.setAttribute("data-mode",m);var p=location.pathname.split("/").filter(Boolean).pop()||"";if(h!=="#raiox"&&((s&&s.length>4)||(h&&h!=="#"&&h!=="#/")||/^(educacao|7box|tecnologia|presenca|precos|contato)$/.test(p)))d.classList.add("rx-done");else d.classList.add("lock")})();</script>
     <title>Seven · Aceleradora de Negócios Jurídicos para advogados</title>
     <meta name="description" content="Educação com Ellen Conrado, o software jurídico 7Box, Estagiários de IA e presença digital para escritórios de advocacia. Faça o Raio-X grátis do seu escritório e veja os preços na tela." />
     <link rel="canonical" href="https://sevenjur.com/" />
@@ -19,8 +19,7 @@
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" type="image/png" href="assets/favicon.png" />
-    <link rel="preload" as="image" href="assets/img/ed-laptop.webp" imagesrcset="assets/img/ed-laptop-m.webp 1000w, assets/img/ed-laptop.webp 2000w" imagesizes="(min-width: 1024px) 54vw, 100vw" fetchpriority="high" />
-    <meta name="claude:search" content="V4 do site da Seven, completo: Raio-X do escritório como primeira tela, resultado com PDF e recomendação equilibrada, hero com foto real, quatro portas com imagens, Educação, 7Box, Tecnologia com Estagiário de IA e GitHub real do Luiggi, Presença digital, preços com pedido e checkout em teste, fundadores, perguntas, contato e rodapé com o SEVEN animado. Com SEO, dados estruturados e HTML pré-renderizado." />
+    <meta name="claude:search" content="V5 do site da Seven, com páginas por frente (Educação, 7Box, Tecnologia, Presença, Preços e Contato em conversa). Antes, V4: Raio-X do escritório como primeira tela, resultado com PDF e recomendação equilibrada, hero com foto real, quatro portas com imagens, Educação, 7Box, Tecnologia com Estagiário de IA e GitHub real do Luiggi, Presença digital, preços com pedido e checkout em teste, fundadores, perguntas, contato e rodapé com o SEVEN animado. Com SEO, dados estruturados e HTML pré-renderizado." />
     <noscript><style>#raiox-layer{display:none!important}html.lock{overflow:auto!important}</style></noscript>
   </head>
   <body>

@@ -1,34 +1,34 @@
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { ArrowUpRight, MapPin, Moon, ShoppingBag, Sun, Tag, X } from 'lucide-react'
+import { ArrowUpRight, MapPin, Moon, ShoppingBag, Sparkles, Sun, Tag, X } from 'lucide-react'
 import { Logo } from '@/components/Logo'
 import { Dock, DockIcon } from '@/components/ui/dock'
 import { EASE } from '@/components/ui/kit'
+import { FrontArt } from '@/components/fronts'
+import type { Door } from '@/data/quiz'
 import { useCart } from '@/data/cart'
 import { cart } from '@/data/cart'
 
 type R = { total: number; low: { n: string } } | null
 
-const LINKS: { n: string; t: string; href: string; img?: string; note: string }[] = [
-  { n: '01', t: 'Educação', href: '#educacao', img: 'assets/img/ed-book-m.webp', note: 'Mentoria, Caixa Forte e cursos com Ellen Conrado' },
-  { n: '02', t: '7Box', href: '#setebox', img: 'assets/img/ed-desk-m.webp', note: 'O software jurídico do ecossistema' },
-  { n: '03', t: 'Tecnologia', href: '#tecnologia', note: 'Estagiários de IA, automações e aplicativos com o Luiggi' },
-  { n: '04', t: 'Presença digital', href: '#presenca', img: 'assets/img/ed-phone-m.webp', note: 'Google, sites, identidade e campanhas' },
-  { n: '05', t: 'Preços', href: '#precos', note: 'A tabela completa, com o lançamento de 40%' },
-  { n: '06', t: 'Quem somos', href: '#fundadores', img: 'assets/img/ed-portrait-m.webp', note: 'Ellen Conrado e Luiggi' },
-  { n: '07', t: 'Perguntas', href: '#perguntas', note: 'Pagamento, prazos, IA e regras da OAB' },
-  { n: '08', t: 'Contato', href: '#contato', note: 'Fale com a equipe' },
+const LINKS: { n: string; t: string; href: string; art?: Door; note: string }[] = [
+  { n: '01', t: 'Educação', href: '#/educacao', art: 'ed', note: 'Mentoria, Caixa Forte e cursos com Ellen Conrado' },
+  { n: '02', t: '7Box', href: '#/7box', art: 'bx', note: 'O software jurídico que mostra onde o escritório ganha e perde dinheiro' },
+  { n: '03', t: 'Tecnologia', href: '#/tecnologia', art: 'tc', note: 'Estagiários de IA, agenda, automações e aplicativos' },
+  { n: '04', t: 'Presença digital', href: '#/presenca', art: 'pr', note: 'Google, sites, identidade visual e campanhas' },
+  { n: '05', t: 'Preços', href: '#/precos', note: 'A tabela completa, com o lançamento de 40%' },
+  { n: '06', t: 'Contato', href: '#/contato', note: 'Conte o momento do seu escritório' },
 ]
 
-export function Header({ R, mode, onToggle, onRaioX, onMenu, menuOpen }: { R: R; mode: 'light' | 'dark'; onToggle: (e: React.MouseEvent) => void; onRaioX: () => void; onMenu: () => void; menuOpen: boolean }) {
+export function Header({ R, mode, onToggle, onRaioX, onMenu, menuOpen, onDark, darkTop }: { R: R; mode: 'light' | 'dark'; onToggle: (e: React.MouseEvent) => void; onRaioX: () => void; onMenu: () => void; menuOpen: boolean; route?: string; onDark?: boolean; darkTop?: boolean }) {
   const [solid, setSolid] = useState(false)
   const { items } = useCart()
   useEffect(() => { const f = () => setSolid(scrollY > 40); f(); addEventListener('scroll', f, { passive: true }); return () => removeEventListener('scroll', f) }, [])
   return (
-    <header className={`fixed inset-x-0 top-0 z-50 transition-[background-color,border-color,backdrop-filter] duration-500 ${solid ? 'border-b border-line backdrop-blur-xl' : 'border-b border-transparent'}`}
+    <header data-mode={onDark || (darkTop && !solid) ? 'dark' : undefined} className={`fixed inset-x-0 top-0 z-50 transition-[background-color,border-color,backdrop-filter] duration-500 ${solid ? 'border-b border-line backdrop-blur-xl' : 'border-b border-transparent'}`}
       style={{ background: solid ? 'color-mix(in srgb, var(--bg) 82%, transparent)' : 'transparent' }}>
       <div className="mx-auto flex h-[72px] max-w-[1400px] items-center justify-between gap-4 px-5 md:px-10">
-        <a href="#inicio" aria-label="Seven, início" className="text-ink"><Logo h={28} /></a>
+        <a href="#/" aria-label="Seven, início" className="text-ink"><Logo h={28} /></a>
         <div className="flex items-center gap-1.5 md:gap-2">
           {R ? (
             <motion.button layoutId="raiox" type="button" onClick={onRaioX} transition={{ duration: 0.8, ease: EASE }}
@@ -47,7 +47,7 @@ export function Header({ R, mode, onToggle, onRaioX, onMenu, menuOpen }: { R: R;
           <button type="button" onClick={onToggle} aria-label={mode === 'dark' ? 'Mudar para o modo claro' : 'Mudar para o modo escuro'} className="grid size-10 place-items-center rounded-full text-ink transition hover:bg-card">
             {mode === 'dark' ? <Sun className="size-[18px]" /> : <Moon className="size-[18px]" />}
           </button>
-          <a href="#contato" className="btn-ink hidden h-10 items-center rounded-full px-4 text-[14px] font-medium transition hover:opacity-90 lg:inline-flex">Falar com a Seven</a>
+          <a href="#/contato" className="btn-ink hidden h-10 items-center rounded-full px-4 text-[14px] font-medium transition hover:opacity-90 lg:inline-flex">Falar com a Seven</a>
           <button type="button" onClick={onMenu} aria-expanded={menuOpen} aria-controls="menu" className="group inline-flex h-10 items-center gap-2.5 rounded-full px-3 text-[14px] font-medium text-ink transition hover:bg-card">
             <span className="relative block h-[10px] w-[18px]" aria-hidden="true">
               <span className="absolute left-0 top-0 h-[1.5px] w-full rounded bg-current transition-transform duration-500 ease-out-expo group-hover:translate-x-0.5" />
@@ -71,7 +71,7 @@ export function MenuOverlay({ open, onClose }: { open: boolean; onClose: () => v
         <motion.div id="menu" role="dialog" aria-modal="true" aria-label="Menu" className="fixed inset-0 z-[90] overflow-y-auto bg-bg"
           initial={{ clipPath: 'inset(0 0 100% 0)' }} animate={{ clipPath: 'inset(0 0 0% 0)' }} exit={{ clipPath: 'inset(0 0 100% 0)' }} transition={{ duration: 0.75, ease: [0.76, 0, 0.24, 1] }}>
           <div className="mx-auto flex h-[72px] max-w-[1400px] items-center justify-between px-5 md:px-10">
-            <a href="#inicio" onClick={onClose} className="text-ink"><Logo h={28} /></a>
+            <a href="#/" onClick={onClose} className="text-ink"><Logo h={28} /></a>
             <button type="button" onClick={onClose} className="inline-flex h-10 items-center gap-2 rounded-full px-3 text-[14px] font-medium text-ink hover:bg-card"><X className="size-4" />Fechar</button>
           </div>
           <div className="mx-auto grid max-w-[1400px] gap-10 px-5 pb-16 pt-6 md:grid-cols-[1.1fr_.9fr] md:px-10 md:pt-10">
@@ -89,7 +89,7 @@ export function MenuOverlay({ open, onClose }: { open: boolean; onClose: () => v
             <div className="relative hidden overflow-hidden rounded-[28px] border border-line bg-card md:block">
               <AnimatePresence mode="popLayout">
                 <motion.div key={hi} initial={{ opacity: 0, scale: 1.04 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.6, ease: EASE }} className="absolute inset-0">
-                  {cur.img ? <img src={cur.img} alt="" className="size-full object-cover" /> : <div className="size-full" style={{ background: 'linear-gradient(160deg, var(--bg2), var(--card))' }} />}
+                  {cur.art ? <FrontArt k={cur.art} /> : <div className="size-full" style={{ background: 'linear-gradient(160deg, var(--bg2), var(--card))' }} />}
                   <div className="absolute inset-0" style={{ background: 'linear-gradient(180deg, transparent 40%, rgba(10,10,14,.75) 100%)' }} />
                   <div className="absolute inset-x-0 bottom-0 p-8 text-white">
                     <p className="font-mono text-[12px] uppercase tracking-[0.16em] opacity-70">{cur.n}</p>
@@ -114,7 +114,7 @@ export function MenuOverlay({ open, onClose }: { open: boolean; onClose: () => v
 export function SiteDock({ R, onRaioX }: { R: R; onRaioX: () => void }) {
   const [show, setShow] = useState(false)
   const { items } = useCart()
-  useEffect(() => { const f = () => setShow(scrollY > innerHeight * 0.7 && scrollY < document.documentElement.scrollHeight - innerHeight * 1.6); f(); addEventListener('scroll', f, { passive: true }); return () => removeEventListener('scroll', f) }, [])
+  useEffect(() => { let last = scrollY, acc = 0; const f = () => { const y = scrollY, d = y - last; last = y; acc = Math.sign(d) === Math.sign(acc) ? acc + d : d; const zone = y > innerHeight * 0.7 && y < document.documentElement.scrollHeight - innerHeight * 1.6; if (!zone) setShow(false); else if (acc < -40) setShow(true); else if (acc > 60) setShow(false) }; addEventListener('scroll', f, { passive: true }); return () => removeEventListener('scroll', f) }, [])
   const ring = 'bg-card border border-line hover:border-line2'
   return (
     <AnimatePresence>
@@ -126,12 +126,12 @@ export function SiteDock({ R, onRaioX }: { R: R; onRaioX: () => void }) {
               {R ? <span className="font-mono text-[13px] font-medium">{R.total}</span> : <img src="assets/seven-symbol.png" alt="" className="size-[60%] object-contain" />}
             </DockIcon>
             <span className="mx-1 h-8 w-px self-center bg-line" aria-hidden="true" />
-            <DockIcon label="Educação · Ellen Conrado" href="#educacao" className={ring}><img src="assets/ellen-founder.webp" alt="" className="size-full object-cover object-top" /></DockIcon>
-            <DockIcon label="7Box" href="#setebox" className="bg-[#120B33]"><img src="assets/7box-icon.svg" alt="" className="size-[58%]" /></DockIcon>
-            <DockIcon label="Tecnologia · Luiggi" href="#tecnologia" className={ring}><img src="assets/luiggi.webp" alt="" className="size-full object-cover" /></DockIcon>
-            <DockIcon label="Presença digital" href="#presenca" className={ring}><MapPin className="size-[46%] text-ink" /></DockIcon>
+            <DockIcon label="Educação · Ellen Conrado" href="#/educacao" className={ring}><img src="assets/ellen-founder.webp" alt="" className="size-full object-cover object-top" /></DockIcon>
+            <DockIcon label="7Box" href="#/7box" className="bg-[#120B33]"><img src="assets/7box-icon.svg" alt="" className="size-[58%]" /></DockIcon>
+            <DockIcon label="Tecnologia" href="#/tecnologia" className="bg-[#0E1838]"><Sparkles className="size-[44%] text-[#8FA6FF]" /></DockIcon>
+            <DockIcon label="Presença digital" href="#/presenca" className={ring}><MapPin className="size-[46%] text-ink" /></DockIcon>
             <span className="mx-1 h-8 w-px self-center bg-line" aria-hidden="true" />
-            <DockIcon label="Preços" href="#precos" className={ring}><Tag className="size-[44%] text-ink" /></DockIcon>
+            <DockIcon label="Preços" href="#/precos" className={ring}><Tag className="size-[44%] text-ink" /></DockIcon>
             <DockIcon label="Seu pedido" onClick={() => cart.open(true)} badge={items.length} className={ring}><ShoppingBag className="size-[44%] text-ink" /></DockIcon>
           </Dock>
         </motion.nav>
@@ -143,7 +143,7 @@ export function SiteDock({ R, onRaioX }: { R: R; onRaioX: () => void }) {
             <span className="btn-ink grid size-8 place-items-center rounded-full font-mono text-[12px]">{R ? R.total : <img src="assets/seven-symbol.png" alt="" className="size-[60%] object-contain" />}</span>{R ? 'Seu Raio-X' : 'Fazer o Raio-X'}
           </button>
           <button type="button" onClick={() => cart.open(true)} aria-label={`Pedido, ${items.length} ${items.length === 1 ? 'item' : 'itens'}`} className="relative grid size-11 place-items-center rounded-full text-ink"><ShoppingBag className="size-[18px]" />{items.length > 0 && <span className="absolute right-1 top-1 grid size-[16px] place-items-center rounded-full bg-acc font-mono text-[10px] text-onacc">{items.length}</span>}</button>
-          <a href="#precos" className="btn-ink inline-flex h-11 items-center rounded-full px-5 text-[14px] font-medium">Ver preços</a>
+          <a href="#/precos" className="btn-ink inline-flex h-11 items-center rounded-full px-5 text-[14px] font-medium">Ver preços</a>
         </motion.div>
       )}
     </AnimatePresence>

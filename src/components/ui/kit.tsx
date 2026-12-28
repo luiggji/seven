@@ -25,5 +25,5 @@ export function Btn({ children, href, onClick, variant = 'ink', className, targe
 }
 
 export const Section = ({ id, children, className, label }: { id?: string; children: ReactNode; className?: string; label?: string }) => (
-  <section id={id} aria-label={label} className={cn('relative px-5 py-24 md:px-10 md:py-32', className)}><div className="mx-auto max-w-[1240px]">{children}</div></section>
+  <section id={id} aria-label={label} className={cn('relative px-5 py-20 md:px-10 md:py-28', className)}><div className="mx-auto max-w-[1240px]">{children}</div></section>
 )

@@ -7,7 +7,7 @@ import { AnimatedCircularProgressBar } from '@/components/ui/circular-progress'
 import { Highlighter } from '@/components/ui/highlighter'
 import { Magnetic } from '@/components/ui/magnetic'
 import { DOORS } from '@/components/doors'
-import { DoorArt } from '@/components/DoorArt'
+import { FrontArt } from '@/components/fronts'
 import { EASE } from '@/components/ui/kit'
 import { rxPdf } from '@/lib/pdf'
 
@@ -60,7 +60,7 @@ export function Result({ answers, onContinue, onReset, onGo }: { answers: number
           <p className="eyebrow">Por onde começar</p>
           <a href={first.href} onClick={go(first.href)} target={first.href.startsWith('http') ? '_blank' : undefined} rel="noopener"
             className="group relative flex min-h-[270px] flex-col overflow-hidden rounded-3xl p-6 text-white transition-transform duration-500 ease-out-expo hover:-translate-y-1" style={{ background: D.bg }}>
-            <DoorArt d={D} />
+            <FrontArt k={rec.door} />
             <span className="relative font-mono text-[11.5px] uppercase tracking-[0.14em] opacity-80">{D.label}</span>
             <span className="relative mt-auto block text-[25px] font-medium leading-tight tracking-[-0.02em]" style={rec.door === 'ed' ? D.titleStyle : undefined}>{first.n}</span>
             <span className="relative mt-2 block max-w-[34ch] text-[14px] leading-snug opacity-85">{first.d}</span>

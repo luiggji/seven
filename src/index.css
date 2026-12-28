@@ -38,6 +38,10 @@
   color-scheme: dark;
 }
 
+/* Um trecho pode forçar o modo (ex.: cabeçalho sobre a página escura do 7Box) */
+[data-mode] { --color-bg: var(--bg); --color-bg2: var(--bg2); --color-card: var(--card); --color-ink: var(--ink); --color-ink2: var(--ink2); --color-mut: var(--mut); --color-line: var(--line); --color-line2: var(--line2); --color-acc: var(--acc); --color-accs: var(--accs); --color-onacc: var(--on-acc); color: var(--ink); }
+[data-mode=light] { --bg: #ECEAF8; --bg2: #E3E0F5; --card: #FFFFFF; --ink: #15122B; --ink2: #4F4B6B; --mut: #827E9E; --line: rgba(21,18,43,.10); --line2: rgba(21,18,43,.18); --acc: #4A32C8; --accs: #E4DFFF; --on-acc: #FFFFFF; --btn: #15122B; --btn-ink: #FFFFFF; }
+
 html { background: var(--bg); color: var(--ink); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; scroll-padding-top: 88px; }
 body { font-family: var(--font-sans); font-feature-settings: "ss01", "cv11"; }
 ::selection { background: var(--acc); color: var(--on-acc); }
@@ -76,3 +80,14 @@ html.lock { overflow: hidden; }
 
 /* Troca de tema com a transição de visualização do navegador */
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+
+/* Educação: um tom de cartão dentro da área da Ellen */
+.ed-scope { --e-card: #EADBCD; }
+[data-mode=dark] .ed-scope { --e-card: #231418; }
+
+/* Mapa da Presença digital (desenhado em código) */
+:root { --map-bg: #EEF0F4; --map-road: #FFFFFF; --map-ave: #FFFFFF; --map-edge: #DADDE4; --map-park: #D9EED6; --map-water: #C9DEF3; }
+[data-mode=dark] { --map-bg: #1A1C22; --map-road: #262932; --map-ave: #343846; --map-edge: #1F2129; --map-park: #1E2A22; --map-water: #1C2838; }
+
+/* Brilho que corre no DIVÓRCIO da página do 7Box */
+@keyframes bxshine { to { background-position: 200% 0; } }

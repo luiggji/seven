@@ -7,7 +7,7 @@ import { cart, itM, itName, itP, itT, totals, track, useCart } from '@/data/cart
 
 const daysLeft = () => Math.max(0, Math.ceil((LANC.ate.getTime() - Date.now()) / 86400000))
 
-function PriceCard({ p, feat, i }: { p: Pkg; feat: boolean; i: number }) {
+export function PriceCard({ p, feat, i }: { p: Pkg; feat: boolean; i: number }) {
   const { items } = useCart()
   const inCart = items.some(x => x.id === p.id)
   const monthlyOnly = p.man === 'mensal' && !p.p
@@ -41,7 +41,7 @@ function PriceCard({ p, feat, i }: { p: Pkg; feat: boolean; i: number }) {
       </ul>
       <div className="mt-auto flex gap-2 pt-7">
         {p.ia ? (
-          <a href="#tecnologia" className="btn-ink inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full text-[14.5px] font-medium">Escolher as áreas<ArrowRight className="size-4" /></a>
+          <a href="#/tecnologia" className="btn-ink inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full text-[14.5px] font-medium">Escolher as áreas<ArrowRight className="size-4" /></a>
         ) : (
           <>
             <button type="button" onClick={buy} className={`inline-flex h-11 flex-1 items-center justify-center rounded-full text-[14.5px] font-medium transition active:scale-[.97] ${feat ? 'bg-acc text-onacc' : 'btn-ink'}`}>Contratar</button>
@@ -53,28 +53,31 @@ function PriceCard({ p, feat, i }: { p: Pkg; feat: boolean; i: number }) {
   )
 }
 
-export function Precos() {
-  const [tab, setTab] = useState(TABS[0].k)
+export function Precos({ only, k = 'Preços', title, id = 'precos' }: { only?: string[]; k?: string; title?: React.ReactNode; id?: string }) {
+  const tabs = only ? TABS.filter(t => only.includes(t.k)) : TABS
+  const [tab, setTab] = useState(tabs[0].k)
   const [left, setLeft] = useState<number | null>(null)
   useEffect(() => setLeft(daysLeft()), [])
-  useEffect(() => { const f = (e: Event) => { const k = (e as CustomEvent).detail; if (TABS.some(t => t.k === k)) setTab(k) }; addEventListener('seven:tab', f); return () => removeEventListener('seven:tab', f) }, [])
-  const T = TABS.find(t => t.k === tab)!
+  useEffect(() => { const f = (e: Event) => { const x = (e as CustomEvent).detail; if (tabs.some(t => t.k === x)) setTab(x) }; addEventListener('seven:tab', f); return () => removeEventListener('seven:tab', f) }, [tabs])
+  const T = tabs.find(t => t.k === tab) || tabs[0]
   return (
-    <Section id="precos" label="Preços">
-      <SH k="05 · Preços" title={<>Preço na tela. <span className="serif text-acc">Sem “sob consulta”.</span></>}
-        lead={lancOn() ? `Lançamento: ${LANC.pct}% de desconto em todos os pagamentos únicos até ${dEnd()}. ${left !== null ? `Faltam ${left} dias. ` : ''}Mensalidades à parte, sempre informadas.` : 'Pagamentos únicos e mensalidades sempre informados antes da compra.'} />
-      <div className="mt-12 flex justify-start overflow-x-auto pb-1">
-        <div role="tablist" aria-label="Categorias de preço" className="inline-flex gap-1 rounded-full border border-line bg-card p-1">
-          {TABS.map(t => (
-            <button key={t.k} role="tab" aria-selected={tab === t.k} onClick={() => setTab(t.k)} className="relative h-10 whitespace-nowrap rounded-full px-4 text-[14px] font-medium md:px-5">
-              {tab === t.k && <motion.span layoutId="tab-pill" className="btn-ink absolute inset-0 rounded-full" transition={{ type: 'spring', stiffness: 420, damping: 36 }} />}
-              <span className={`relative ${tab === t.k ? 'text-[var(--btn-ink)]' : 'text-ink2'}`}>{t.t}</span>
-            </button>
-          ))}
+    <Section id={id} label="Preços">
+      <SH k={k} title={title || <>Preço na tela. <span className="serif text-acc">Sem “sob consulta”.</span></>}
+        lead={lancOn() ? `Lançamento: ${LANC.pct}% de desconto nos pagamentos únicos até ${dEnd()}. ${left !== null ? `Faltam ${left} dias. ` : ''}Mensalidades à parte, sempre informadas.` : 'Pagamentos únicos e mensalidades sempre informados antes da compra.'} />
+      {tabs.length > 1 && (
+        <div className="mt-12 flex justify-start overflow-x-auto pb-1">
+          <div role="tablist" aria-label="Categorias de preço" className="inline-flex gap-1 rounded-full border border-line bg-card p-1">
+            {tabs.map(t => (
+              <button key={t.k} role="tab" aria-selected={tab === t.k} onClick={() => setTab(t.k)} className="relative h-10 whitespace-nowrap rounded-full px-4 text-[14px] font-medium md:px-5">
+                {tab === t.k && <motion.span layoutId={'tab-pill-' + id} className="btn-ink absolute inset-0 rounded-full" transition={{ type: 'spring', stiffness: 420, damping: 36 }} />}
+                <span className={`relative ${tab === t.k ? 'text-[var(--btn-ink)]' : 'text-ink2'}`}>{t.t}</span>
+              </button>
+            ))}
+          </div>
         </div>
-      </div>
-      <div role="tabpanel" className={`mt-6 grid gap-3 ${T.ids.length === 4 ? 'md:grid-cols-2 xl:grid-cols-4' : 'md:grid-cols-3'}`}>
-        {T.ids.map((id, i) => <PriceCard key={tab + id} p={PK[id]} feat={id === T.feat} i={i} />)}
+      )}
+      <div role="tabpanel" className={`${tabs.length > 1 ? 'mt-6' : 'mt-12'} grid gap-3 ${T.ids.length === 4 ? 'md:grid-cols-2 xl:grid-cols-4' : 'md:grid-cols-3'}`}>
+        {T.ids.map((pid, i) => <PriceCard key={tab + pid} p={PK[pid]} feat={pid === T.feat} i={i} />)}
       </div>
       <p className="mt-6 max-w-[80ch] text-[13.5px] leading-relaxed text-mut">Os anúncios do tráfego pago são pagos direto às plataformas. Se a sua agenda online tiver mensalidade, ela é paga direto à ferramenta. A Seven não presta serviço jurídico: cuida de educação, software, tecnologia e presença digital para escritórios.</p>
     </Section>
@@ -120,7 +123,7 @@ export function CartSheet() {
             <div className="flex-1 overflow-y-auto px-6 py-6" data-lenis-prevent>
               {step === 'pedido' && (!items.length ? (
                 <div className="grid place-items-center py-16 text-center"><ShoppingBag className="size-8 text-mut" /><p className="mt-4 text-[16px] font-medium text-ink">Seu pedido está vazio</p><p className="mt-1 text-[14.5px] text-ink2">Escolha um pacote na tabela de preços.</p>
-                  <a href="#precos" onClick={() => cart.open(false)} className="btn-ink mt-6 inline-flex h-11 items-center rounded-full px-5 text-[14.5px] font-medium">Ver preços</a></div>
+                  <a href="#/precos" onClick={() => cart.open(false)} className="btn-ink mt-6 inline-flex h-11 items-center rounded-full px-5 text-[14.5px] font-medium">Ver preços</a></div>
               ) : (
                 <ul className="grid gap-3">
                   {items.map(x => (
