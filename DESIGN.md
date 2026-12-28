@@ -56,3 +56,10 @@ Paleta, fontes e tokens: `src/index.css` (@theme). Modo claro lavanda e modo esc
 - 7Box: herói de SEO ("Software jurídico para escritórios de advocacia"), no design da Seven, sem o painel real.
 - Presença: herói mostra o caminho inteiro (busca, ficha, site, WhatsApp).
 - Cookies: aviso pequeno no canto, com "Só os essenciais" e "Aceitar".
+
+## V12 (28/12/2026): Raio-X de orçamento
+- Tecnologia e Presença são sob medida: cada serviço tem um Raio-X de orçamento (`src/components/Orcamento.tsx`), que abre por cima do site com `openOrc('app')`.
+- Sob medida (aplicativo, automações, site): faixa de preço, mensalidade, prazo e "o que mais pesou no valor". Preço fixo (Estagiário de IA, landing page, Perfil no Google): o preço da tabela e o briefing.
+- A mensalidade aparece sempre; no Perfil no Google a gestão mensal vem recomendada.
+- O resumo vai para o formulário (contato), para o WhatsApp da Seven (quando `SEVEN.wa` estiver preenchido em `src/data/catalog.ts`) e para um PDF.
+- Os valores ficam em `src/data/orcamento.ts`. São um rascunho até a Ellen e o Luiggi aprovarem.

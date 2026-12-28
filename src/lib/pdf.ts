@@ -1,4 +1,6 @@
 import { FR, OF, level, recommend, rx } from '@/data/quiz'
+import { answerText, moText, priceText, type Ans, type Est, type Svc } from '@/data/orcamento'
+import { LANC, brl } from '@/data/catalog'
 
 type Dl = { save: (o: { filename: string; data: Blob }) => Promise<void> }
 let DLP: Promise<Dl | null> | null = null
@@ -56,5 +58,41 @@ export async function rxPdf(answers: number[][], who: string) {
   doc.setFontSize(8.5); doc.setTextColor(...mut)
   doc.text('Este Raio-X é uma leitura rápida a partir das suas respostas, não uma consultoria. Para um plano completo, fale com a Seven.', M, 285, { maxWidth: W - 2 * M })
   const name = `Raio-X do escritório${who ? ' - ' + who.replace(/[^\p{L}\p{N} ._-]/gu, '').trim().slice(0, 50) : ''}.pdf`
+  return saveFile(doc.output('blob'), name)
+}
+
+// o orçamento estimado, em uma página, para o cliente guardar ou mandar para o sócio
+export async function orcPdf(s: Svc, a: Ans, e: Est, who: string) {
+  const { jsPDF } = await import('jspdf')
+  const doc = new jsPDF({ unit: 'mm', format: 'a4' })
+  const W = 210, M = 18, ink: [number, number, number] = [21, 18, 43], mut: [number, number, number] = [110, 106, 140], acc: [number, number, number] = [74, 50, 200]
+  const wrap = (t: string, size: number, w: number) => { doc.setFontSize(size); return doc.splitTextToSize(t, w) as string[] }
+  doc.setFillColor(236, 234, 248); doc.rect(0, 0, W, 42, 'F')
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(11); doc.setTextColor(...ink); doc.text('SEVEN', M, 16)
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(...mut); doc.text('Aceleradora de negócios jurídicos, sevenjur.com', M, 21)
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(22); doc.setTextColor(...ink); doc.text(`Orçamento: ${s.n}`, M, 34)
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5); doc.setTextColor(...mut); doc.text(`${who ? who + ', ' : ''}${new Date().toLocaleDateString('pt-BR')}`, W - M, 34, { align: 'right' })
+  let y = 58
+  doc.setFontSize(10); doc.setTextColor(...mut); doc.text(s.kind === 'fixo' ? 'PREÇO' : 'ESTIMATIVA', M, y); y += 9
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(26); doc.setTextColor(...ink); doc.text(priceText(s, e).replace(/\u00a0/g, ' '), M, y); y += 7
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(10.5); doc.setTextColor(...mut)
+  if (e.lanc) { doc.text(`Com o desconto de lançamento de ${LANC.pct}%. Valor cheio: ${(e.fullLo === e.fullHi ? brl(e.fullLo) : `${brl(e.fullLo)} a ${brl(e.fullHi)}`).replace(/\u00a0/g, ' ')}.`, M, y); y += 6 }
+  if (e.mo > 0) { doc.setTextColor(...ink); doc.text(`Mensalidade: ${moText(e).replace(/\u00a0/g, ' ')}, ${e.moT.toLowerCase()}.`, M, y); y += 6 }
+  if (e.wk) { doc.setTextColor(...ink); doc.text(`Prazo estimado: ${e.wk[0]} a ${e.wk[1]} semanas.`, M, y); y += 6 }
+  if (s.start) { doc.setTextColor(...mut); const t = wrap(`${s.start.d} ${s.start.n}: ${brl(s.start.p).replace(/\u00a0/g, ' ')}.`, 10.5, W - 2 * M); doc.text(t, M, y); y += t.length * 5 + 1 }
+  if (e.pesos.length) {
+    y += 5; doc.setFont('helvetica', 'bold'); doc.setFontSize(11); doc.setTextColor(...ink); doc.text('O que mais pesou no valor', M, y); y += 6
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(10.5)
+    e.pesos.forEach(p => { doc.setTextColor(...ink); doc.text(p.t, M, y); doc.setTextColor(...acc); doc.text(`+ ${brl(p.v).replace(/\u00a0/g, ' ')}`, W - M, y, { align: 'right' }); y += 6 })
+  }
+  y += 5; doc.setFont('helvetica', 'bold'); doc.setFontSize(11); doc.setTextColor(...ink); doc.text('Suas respostas', M, y); y += 7
+  s.q.forEach(q => {
+    const t = answerText(q, a); if (!t) return
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(...mut); doc.text(q.t, M, y); y += 4.6
+    doc.setFontSize(10.5); doc.setTextColor(...ink); const l = wrap(t, 10.5, W - 2 * M); doc.text(l, M, y); y += l.length * 5 + 3
+  })
+  doc.setFontSize(8.5); doc.setTextColor(...mut)
+  doc.text('Estimativa feita a partir das suas respostas. O valor fechado vem na proposta, depois de uma conversa com a Seven.', M, 285, { maxWidth: W - 2 * M })
+  const name = `Orçamento Seven - ${s.n}${who ? ' - ' + who.replace(/[^\p{L}\p{N} ._-]/gu, '').trim().slice(0, 40) : ''}.pdf`
   return saveFile(doc.output('blob'), name)
 }

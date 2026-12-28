@@ -7,6 +7,7 @@ import { Spot, Words } from '@/components/ui/fx'
 import { AnimatedBeam } from '@/components/ui/beams'
 import { AnimatedList, Iphone } from '@/components/ui/magic'
 import { TecHero } from '@/components/TecHero'
+import { OrcChamada, openOrc } from '@/components/Orcamento'
 import { Logo } from '@/components/Logo'
 import { Faq } from '@/components/Faq'
 import { OtherFronts } from '@/components/fronts'
@@ -262,6 +263,7 @@ function Montar() {
           <p className="mt-3 text-[14px] text-ink2">+ <Rolling v={brl(mo)} />/mês de manutenção: ajustes, modelos novos e atualizações</p>
           <ul className="mt-6 grid gap-2.5 border-t border-line pt-5">{PK.ia.inc.map(t => <li key={t} className="flex items-start gap-2.5 text-[14px] text-ink"><Check className="mt-0.5 size-4 shrink-0 text-acc" />{t}</li>)}</ul>
           <button type="button" disabled={!areas.length} onClick={() => cart.add('ia', areas)} className="btn-ink mt-auto inline-flex h-12 items-center justify-center gap-2 rounded-full text-[15px] font-medium transition active:scale-[.97] disabled:opacity-40" style={{ marginTop: 28 }}>{inCart ? 'Atualizar no carrinho' : 'Adicionar ao carrinho'}<Plus className="size-4" /></button>
+          <button type="button" onClick={() => openOrc('ia')} className="mt-3 text-center text-[13.5px] font-medium text-ink2 underline decoration-line2 underline-offset-4 transition hover:text-ink">Prefere responder umas perguntas? Faça o Raio-X do estagiário</button>
           <p className="mt-3 text-center text-[12.5px] text-mut">Pix ou cartão. A gente combina o envio dos modelos pelo WhatsApp.</p>
         </motion.aside>
       </div>
@@ -460,7 +462,7 @@ function SobMedida() {
                   <div className="mt-auto flex flex-wrap items-end justify-between gap-3 pt-8">
                     <div><p className="text-[28px] font-medium tracking-[-0.03em] text-ink">{price}</p><p className="text-[12.5px] text-mut">{sub}</p></div>
                     <div className="flex gap-2">
-                      <a href={href('contato')} className="inline-flex h-11 items-center gap-2 rounded-full border border-line2 px-5 text-[14px] font-medium text-ink transition hover:bg-bg">Contar o meu caso</a>
+                      <button type="button" onClick={() => openOrc(id === 'diag' ? 'auto' : 'app')} className="inline-flex h-11 items-center gap-2 rounded-full border border-line2 px-5 text-[14px] font-medium text-ink transition hover:bg-bg">Calcular o orçamento<ArrowRight className="size-4" /></button>
                       <motion.button whileTap={{ scale: 0.9 }} type="button" onClick={() => cart.add(id)} aria-label={`Adicionar ${t} ao carrinho`} className="btn-ink grid size-11 place-items-center rounded-full">{cart.has(id) ? <Check className="size-4" /> : <Plus className="size-4" />}</motion.button>
                     </div>
                   </div>
@@ -508,6 +510,7 @@ export function TecnologiaPage() {
       <ModeloMinuta />
       <Montar />
       <SobMedida />
+      <OrcChamada f="tc" id="orcamento" />
       <Chamada />
       <Faq group="tecnologia" k="Tecnologia, perguntas" title={<>O que perguntam <span className="serif text-acc">sobre IA.</span></>} />
       <OtherFronts current="tc" />
