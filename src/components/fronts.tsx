@@ -4,6 +4,7 @@ import { EASE } from '@/components/ui/kit'
 import { Spot } from '@/components/ui/fx'
 import { href, type Route } from '@/lib/router'
 import type { Door } from '@/data/quiz'
+import { PresArt, TecArt } from '@/components/arts'
 
 export type Front = { k: Door; r: Route; n: string; tag: string; line: string; cta: string; pts: string[] }
 export const FRONTS: Front[] = [
@@ -13,7 +14,7 @@ export const FRONTS: Front[] = [
   { k: 'pr', r: 'presenca', n: 'Presença digital', tag: 'Google, sites e marca', line: 'Para quem procura advogado encontrar você.', cta: 'Conhecer a presença digital', pts: ['Perfil da Empresa no Google', 'Landing pages e sites', 'Identidade visual e campanhas'] },
 ]
 export const FR_BY = Object.fromEntries(FRONTS.map(f => [f.k, f])) as Record<Door, Front>
-export const ART_BG: Record<Door, string> = { ed: '#2A1A1E', bx: '#1B0E4A', tc: '#E9D9FC', pr: '#FBC7BF' }
+export const ART_BG: Record<Door, string> = { ed: '#2A1A1E', bx: '#1B0E4A', tc: '#1C1540', pr: '#0F0C1E' }
 
 // 7Box: só o logo, num fundo vivo (violeta, lilás e o amarelo da marca)
 export function BoxArt({ className = '', logo = 'w-[46%] max-w-[260px]' }: { className?: string; logo?: string }) {
@@ -26,7 +27,7 @@ export function BoxArt({ className = '', logo = 'w-[46%] max-w-[260px]' }: { cla
   )
 }
 
-// A arte de cada frente: foto da Ellen só na Educação; 7Box com o logo; Tecnologia e Presença com objetos de vidro
+// A arte de cada frente: foto da Ellen só na Educação; 7Box com o logo; Tecnologia e Presença com ilustração de produto
 export function FrontArt({ k, zoom = false, small = false }: { k: Door; zoom?: boolean; small?: boolean }) {
   const z = `transition-transform duration-[1200ms] ease-out-expo ${zoom ? 'scale-[1.06]' : 'scale-100'}`
   if (k === 'ed') return (
@@ -35,10 +36,9 @@ export function FrontArt({ k, zoom = false, small = false }: { k: Door; zoom?: b
     </span>
   )
   if (k === 'bx') return <span className={`pointer-events-none absolute inset-0 ${z}`}><BoxArt logo={small ? 'w-[70%]' : 'w-[46%] max-w-[260px]'} /></span>
-  const img = k === 'tc' ? 'tec' : 'pres'
   return (
     <span className="pointer-events-none absolute inset-0 overflow-hidden" style={{ background: ART_BG[k] }} aria-hidden="true">
-      <img src={`assets/front/${img}${small ? '-m' : ''}.webp`} srcSet={small ? undefined : `assets/front/${img}-m.webp 700w, assets/front/${img}.webp 1254w`} sizes="(min-width: 1024px) 40vw, 100vw" alt="" loading="lazy" className={`absolute left-1/2 top-1/2 h-[112%] w-auto max-w-none -translate-x-1/2 -translate-y-1/2 ${z}`} />
+      <span className={`absolute inset-0 ${z}`}>{k === 'tc' ? <TecArt labels={!small} /> : <PresArt />}</span>
     </span>
   )
 }
@@ -47,7 +47,7 @@ export function FrontArt({ k, zoom = false, small = false }: { k: Door; zoom?: b
 export function SolutionCard({ f, i, rec }: { f: Front; i: number; rec?: boolean }) {
   return (
     <motion.div initial={{ opacity: 0, y: 30, filter: 'blur(8px)' }} whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }} viewport={{ once: true, margin: '-8%' }} transition={{ duration: 0.9, ease: EASE, delay: (i % 2) * 0.08 }}>
-      <Spot className="rounded-[30px]" color={f.k === 'bx' ? '#F9DB5B' : f.k === 'pr' ? '#F08A9B' : 'var(--acc)'}>
+      <Spot className="rounded-[30px]" color={f.k === 'bx' ? '#F9DB5B' : 'var(--acc)'}>
         <a href={href(f.r)} className="group flex h-full flex-col overflow-hidden rounded-[30px] border border-line bg-card">
           <span className="relative block aspect-[16/10] overflow-hidden">
             <FrontArt k={f.k} />

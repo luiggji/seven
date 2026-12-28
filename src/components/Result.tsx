@@ -16,8 +16,8 @@ const up = (d = 0) => ({ initial: { opacity: 0, y: 14 }, animate: { opacity: 1, 
 const CARD = {
   ed: { bg: '#2A1A1E', ink: '#FFFFFF', btn: '#FFFFFF', btnInk: '#2A1A1E', chip: 'rgba(0,0,0,.35)' },
   bx: { bg: '#1B0E4A', ink: '#FFFFFF', btn: '#F9DB5B', btnInk: '#1B0E4A', chip: 'rgba(0,0,0,.3)' },
-  tc: { bg: '#E9D9FC', ink: '#1F1440', btn: '#1F1440', btnInk: '#FFFFFF', chip: 'rgba(255,255,255,.6)' },
-  pr: { bg: '#FBC7BF', ink: '#3A1420', btn: '#3A1420', btnInk: '#FFFFFF', chip: 'rgba(255,255,255,.6)' },
+  tc: { bg: '#1C1540', ink: '#FFFFFF', btn: '#FFFFFF', btnInk: '#1C1540', chip: 'rgba(0,0,0,.3)' },
+  pr: { bg: '#0F0C1E', ink: '#FFFFFF', btn: '#7C5CFF', btnInk: '#FFFFFF', chip: 'rgba(0,0,0,.3)' },
 } as const
 
 export function Result({ answers, onContinue, onReset, onGo, inline = false, cta = 'Continuar para o site' }: { answers: number[][]; onContinue: () => void; onReset: () => void; onGo: (href: string) => void; inline?: boolean; cta?: string }) {

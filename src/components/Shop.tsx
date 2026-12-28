@@ -5,7 +5,6 @@ import { EASE, Section, SH } from '@/components/ui/kit'
 import { LANC, MAN, PK, TABS, brl, dEnd, lancOn, nm, today, type Pkg } from '@/data/catalog'
 import { cart, itM, itName, itP, itT, totals, track, useCart } from '@/data/cart'
 
-const daysLeft = () => Math.max(0, Math.ceil((LANC.ate.getTime() - Date.now()) / 86400000))
 
 export function PriceCard({ p, feat, i }: { p: Pkg; feat: boolean; i: number }) {
   const { items } = useCart()
@@ -15,10 +14,8 @@ export function PriceCard({ p, feat, i }: { p: Pkg; feat: boolean; i: number }) 
   return (
     <motion.article initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: EASE, delay: i * 0.05 }}
       className={`relative flex flex-col rounded-[26px] border bg-card p-6 md:p-7 ${feat ? 'border-[var(--acc)]' : 'border-line'}`} style={{ boxShadow: feat ? '0 0 0 1px var(--acc)' : undefined }}>
-      <div className="flex min-h-[26px] items-start justify-between gap-3">
-        <h3 className="text-[19px] font-medium leading-tight tracking-[-0.015em] text-ink">{nm(p)}</h3>
-        {p.hi && <span className={`shrink-0 rounded-full px-2.5 py-1 text-[11.5px] font-medium ${feat ? 'bg-acc text-onacc' : 'bg-accs text-acc'}`}>{p.hi}</span>}
-      </div>
+      <p className={`min-h-[18px] text-[12.5px] font-medium ${feat ? 'text-acc' : 'text-mut'}`}>{p.hi || ''}</p>
+      <h3 className="mt-1 text-[19px] font-medium leading-tight tracking-[-0.015em] text-ink">{nm(p)}</h3>
       <p className="mt-2 text-[14.5px] leading-relaxed text-ink2">{p.d}</p>
       <div className="mt-6">
         {monthlyOnly ? (
@@ -41,7 +38,7 @@ export function PriceCard({ p, feat, i }: { p: Pkg; feat: boolean; i: number }) 
       </ul>
       <div className="mt-auto flex gap-2 pt-7">
         {p.ia ? (
-          <a href="#/tecnologia" className="btn-ink inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full text-[14.5px] font-medium">Escolher as áreas<ArrowRight className="size-4" /></a>
+          <a href="#/tecnologia/montar" className="btn-ink inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full text-[14.5px] font-medium">Escolher as áreas<ArrowRight className="size-4" /></a>
         ) : (
           <>
             <button type="button" onClick={buy} className={`inline-flex h-11 flex-1 items-center justify-center rounded-full text-[14.5px] font-medium transition active:scale-[.97] ${feat ? 'bg-acc text-onacc' : 'btn-ink'}`}>Contratar</button>
@@ -56,14 +53,12 @@ export function PriceCard({ p, feat, i }: { p: Pkg; feat: boolean; i: number }) 
 export function Precos({ only, k = 'Preços', title, id = 'precos' }: { only?: string[]; k?: string; title?: React.ReactNode; id?: string }) {
   const tabs = only ? TABS.filter(t => only.includes(t.k)) : TABS
   const [tab, setTab] = useState(tabs[0].k)
-  const [left, setLeft] = useState<number | null>(null)
-  useEffect(() => setLeft(daysLeft()), [])
   useEffect(() => { const f = (e: Event) => { const x = (e as CustomEvent).detail; if (tabs.some(t => t.k === x)) setTab(x) }; addEventListener('seven:tab', f); return () => removeEventListener('seven:tab', f) }, [tabs])
   const T = tabs.find(t => t.k === tab) || tabs[0]
   return (
     <Section id={id} label="Preços">
       <SH k={k} title={title || <>Preço na tela. <span className="serif text-acc">Sem “sob consulta”.</span></>}
-        lead={lancOn() ? `Lançamento: ${LANC.pct}% de desconto nos pagamentos únicos até ${dEnd()}. ${left !== null ? `Faltam ${left} dias. ` : ''}Mensalidades à parte, sempre informadas.` : 'Pagamentos únicos e mensalidades sempre informados antes da compra.'} />
+        lead={lancOn() ? `Os pagamentos únicos estão com ${LANC.pct}% de desconto até ${dEnd()}; o preço riscado é o valor normal. Mensalidades à parte, sempre informadas.` : 'Pagamentos únicos e mensalidades sempre informados antes da compra.'} />
       {tabs.length > 1 && (
         <div className="mt-12 flex justify-start overflow-x-auto pb-1">
           <div role="tablist" aria-label="Categorias de preço" className="inline-flex gap-1 rounded-full border border-line bg-card p-1">

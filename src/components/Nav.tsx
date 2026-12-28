@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { ArrowRight, ArrowUpRight, Check, ChevronDown, Moon, ShoppingBag, Sun, X } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Check, ChevronDown, GraduationCap, LayoutDashboard, MapPin, Moon, ShoppingBag, Sun, Workflow, X } from 'lucide-react'
 import { Logo } from '@/components/Logo'
 import { EASE } from '@/components/ui/kit'
 import { FRONTS, FrontArt } from '@/components/fronts'
@@ -11,13 +11,21 @@ import { href, type Route } from '@/lib/router'
 
 type R = { total: number; low: { n: string } } | null
 const FRONT_ROUTES: Route[] = ['educacao', '7box', 'tecnologia', 'presenca']
+const MENU_ICON = { ed: GraduationCap, bx: LayoutDashboard, tc: Workflow, pr: MapPin }
+const MENU_TINT = { ed: '#E8B9A6', bx: '#F9DB5B', tc: '#B9A3FF', pr: '#9C8CFF' }
+const MENU_EXTRA: Record<string, { t: string; href: string; ext?: boolean } | undefined> = {
+  ed: { t: 'Mentoria', href: 'https://ellenconrado.com/mentoria/', ext: true },
+  bx: { t: 'Testar 15 dias grátis', href: 'https://app.7bx.com.br/signup?mode=trial', ext: true },
+  tc: { t: 'Montar o estagiário', href: '#/tecnologia/montar' },
+  pr: { t: 'Ver os pacotes', href: '#/presenca/pacotes' },
+}
 
 // Cabeçalho no estilo de um site de produto: Soluções abre um painel com as quatro frentes
-export function Header({ R, mode, onToggle, onRaioX, route, tone }: { R: R; mode: 'light' | 'dark'; onToggle: (e: React.MouseEvent) => void; onRaioX: () => void; route: Route; tone?: 'light' | 'dark' }) {
+export function Header({ R, mode, onToggle, onRaioX, route, tone, lock }: { R: R; mode: 'light' | 'dark'; onToggle: (e: React.MouseEvent) => void; onRaioX: () => void; route: Route; tone?: 'light' | 'dark'; lock?: boolean }) {
   const [solid, setSolid] = useState(false)
   const [open, setOpen] = useState(false)
   const [mob, setMob] = useState(false)
-  const [hi, setHi] = useState(0)
+  const [hi, setHi] = useState(Math.max(0, FRONT_ROUTES.indexOf(route)))
   const { items } = useCart()
   const [bump, setBump] = useState(0)
   const t = useRef<number>(0)
@@ -30,7 +38,7 @@ export function Header({ R, mode, onToggle, onRaioX, route, tone }: { R: R; mode
   // clique logo depois de o painel abrir pelo mouse não fecha de novo
   const click = () => { if (Date.now() - hov.current < 600) return; setOpen(o => !o) }
   const leave = () => { clearTimeout(t.current); t.current = window.setTimeout(() => setOpen(false), 160) }
-  const forced = open || mob ? undefined : !solid ? tone : undefined
+  const forced = lock ? tone : open || mob ? undefined : !solid ? tone : undefined
   const link = (r: Route, label: string) => (
     <a href={href(r)} className={`relative rounded-full px-4 py-2 text-[14.5px] font-medium transition-colors ${route === r ? 'text-ink' : 'text-ink2 hover:text-ink'}`}>
       {label}{route === r && <motion.span layoutId="nav-dot" className="absolute -bottom-0.5 left-1/2 size-1 -translate-x-1/2 rounded-full bg-acc" />}
@@ -76,34 +84,59 @@ export function Header({ R, mode, onToggle, onRaioX, route, tone }: { R: R; mode
         </div>
       </div>
 
-      {/* painel Soluções (desktop) */}
+      {/* painel Soluções (desktop), no jeito da Rocketseat: lista à esquerda, prévia viva à direita */}
       <AnimatePresence>
         {open && (
-          <motion.div id="solucoes" onMouseEnter={enter} initial={{ opacity: 0, y: -8, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -6, scale: 0.985 }} transition={{ duration: 0.28, ease: EASE }}
-            className="absolute left-1/2 top-[64px] hidden w-[min(1000px,calc(100vw-40px))] -translate-x-1/2 origin-top overflow-hidden rounded-[26px] border border-line bg-card p-2.5 shadow-[0_40px_100px_-30px_rgba(21,18,43,.35)] lg:block">
-            <div className="grid grid-cols-[1fr_300px] gap-2.5">
-              <div className="grid grid-cols-2 gap-1" onMouseLeave={() => setHi(-1)}>
-                {FRONTS.map((f, j) => (
-                  <a key={f.k} href={href(f.r)} onMouseEnter={() => setHi(j)} className="relative flex items-center gap-4 rounded-[18px] p-3">
-                    {hi === j && <motion.span layoutId="mega-hi" className="absolute inset-0 rounded-[18px] bg-bg" transition={{ type: 'spring', stiffness: 500, damping: 40 }} />}
-                    <span className="relative size-[76px] shrink-0 overflow-hidden rounded-[14px]"><FrontArt k={f.k} small zoom={hi === j} /></span>
-                    <span className="relative min-w-0">
-                      <span className="flex items-center gap-1.5 text-[16px] font-medium text-ink">{f.n}<ArrowUpRight className={`size-3.5 transition-all duration-300 ${hi === j ? 'translate-x-0 opacity-100' : '-translate-x-1 opacity-0'}`} /></span>
-                      <span className="mt-0.5 block text-[13.5px] leading-snug text-ink2">{f.line}</span>
-                    </span>
-                  </a>
-                ))}
+          <motion.div id="solucoes" data-mode="dark" onMouseEnter={enter} initial={{ opacity: 0, y: -10, clipPath: 'inset(0 0 100% 0 round 24px)' }} animate={{ opacity: 1, y: 0, clipPath: 'inset(0 0 0% 0 round 24px)' }} exit={{ opacity: 0, y: -6, clipPath: 'inset(0 0 100% 0 round 24px)' }} transition={{ duration: 0.42, ease: EASE }}
+            className="absolute left-1/2 top-[66px] hidden w-[min(1080px,calc(100vw-40px))] -translate-x-1/2 overflow-hidden rounded-[24px] border border-white/10 text-[#EDEBFA] shadow-[0_50px_120px_-30px_rgba(8,6,20,.7)] lg:block" style={{ background: '#0F0D1A' }}>
+            <span aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-60" style={{ background: 'radial-gradient(50% 80% at 85% 0%, rgba(124,92,255,.18), transparent 70%)' }} />
+            <div className="relative grid grid-cols-[360px_1fr]">
+              <div className="border-r border-white/[.07] p-3">
+                <p className="px-3 pb-2 pt-2 font-mono text-[10.5px] uppercase tracking-[0.18em] text-white/40">Soluções</p>
+                {FRONTS.map((f, j) => {
+                  const I = MENU_ICON[f.k], on = hi === j
+                  return (
+                    <a key={f.k} href={href(f.r)} onMouseEnter={() => setHi(j)} onFocus={() => setHi(j)} className="relative flex items-center gap-3.5 rounded-[14px] px-3 py-3 outline-none">
+                      {on && <motion.span layoutId="mega-hi" className="absolute inset-0 rounded-[14px] bg-white/[.06]" transition={{ type: 'spring', stiffness: 520, damping: 42 }} />}
+                      <span className="relative grid size-10 shrink-0 place-items-center rounded-[11px] border border-white/10 transition-colors duration-300" style={{ background: on ? MENU_TINT[f.k] : 'rgba(255,255,255,.04)', color: on ? '#0F0D1A' : 'rgba(237,235,250,.8)' }}><I className="size-[18px]" /></span>
+                      <span className="relative min-w-0 flex-1">
+                        <span className="block text-[15px] font-medium leading-tight">{f.n}</span>
+                        <span className="mt-0.5 block truncate text-[13px] text-white/50">{f.tag}</span>
+                      </span>
+                      <ArrowRight className={`relative size-4 shrink-0 transition-all duration-300 ${on ? 'translate-x-0 opacity-80' : '-translate-x-2 opacity-0'}`} />
+                    </a>
+                  )
+                })}
               </div>
-              <div className="btn-ink relative flex flex-col overflow-hidden rounded-[20px] p-6">
-                <span className="font-mono text-[11px] uppercase tracking-[0.16em] opacity-60">Não sabe por onde começar?</span>
-                <span className="mt-3 text-[22px] font-medium leading-tight tracking-[-0.02em]">Faça o Raio-X do escritório.</span>
-                <span className="mt-2 text-[14px] leading-snug opacity-70">7 perguntas, 1 minuto, com PDF do plano no final.</span>
-                <button type="button" onClick={() => { setOpen(false); onRaioX() }} className="mt-auto inline-flex h-11 w-fit items-center gap-2 rounded-full bg-bg px-5 text-[14px] font-medium text-ink">{R ? 'Ver o meu resultado' : 'Começar agora'}<ArrowRight className="size-4" /></button>
+              <div className="relative p-3">
+                <AnimatePresence mode="wait" initial={false}>
+                  {(() => {
+                    const f = FRONTS[Math.max(0, hi)], x = MENU_EXTRA[f.k]
+                    return (
+                      <motion.div key={f.k} initial={{ opacity: 0, x: 14, filter: 'blur(6px)' }} animate={{ opacity: 1, x: 0, filter: 'blur(0px)' }} exit={{ opacity: 0, x: -10, filter: 'blur(4px)' }} transition={{ duration: 0.28, ease: EASE }} className="grid h-full grid-cols-[1.05fr_1fr] gap-3">
+                        <a href={href(f.r)} className="group relative block min-h-[250px] overflow-hidden rounded-[18px]"><FrontArt k={f.k} zoom /><span className="absolute inset-0" style={{ background: 'linear-gradient(180deg, transparent 50%, rgba(10,8,20,.55))' }} /></a>
+                        <div className="flex flex-col px-3 py-2">
+                          <p className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-white/40">{f.tag}</p>
+                          <p className="mt-2 text-[24px] font-medium leading-tight tracking-[-0.025em]" style={f.k === 'ed' ? { fontFamily: 'var(--font-ellen)', fontStyle: 'italic' } : undefined}>{f.n}</p>
+                          <p className="mt-2 text-[14px] leading-relaxed text-white/60">{f.line}</p>
+                          <ul className="mt-4 grid gap-2 text-[13.5px] text-white/80">{f.pts.map(t => <li key={t} className="flex items-center gap-2"><Check className="size-3.5 shrink-0" style={{ color: MENU_TINT[f.k] }} />{t}</li>)}</ul>
+                          <div className="mt-auto flex flex-wrap gap-2 pt-5">
+                            <a href={href(f.r)} className="inline-flex h-10 items-center gap-2 rounded-full bg-white px-4 text-[13.5px] font-medium text-[#0F0D1A] transition hover:bg-white/90">{f.cta}<ArrowRight className="size-3.5" /></a>
+                            {x && <a href={x.href} target={x.ext ? '_blank' : undefined} rel={x.ext ? 'noopener' : undefined} className="inline-flex h-10 items-center gap-1.5 rounded-full border border-white/15 px-4 text-[13.5px] font-medium transition hover:bg-white/[.06]">{x.t}{x.ext && <ArrowUpRight className="size-3.5" />}</a>}
+                          </div>
+                        </div>
+                      </motion.div>
+                    )
+                  })()}
+                </AnimatePresence>
               </div>
             </div>
-            <div className="mt-2.5 flex items-center justify-between rounded-[16px] bg-bg px-5 py-3 text-[13.5px] text-ink2">
-              <span>Preço na tela em todos os pacotes · Pix ou cartão</span>
-              <a href={href('precos')} className="inline-flex items-center gap-1 font-medium text-ink hover:underline">Ver a tabela completa<ArrowUpRight className="size-3.5" /></a>
+            <div className="relative flex items-center justify-between gap-6 border-t border-white/[.07] px-6 py-4">
+              <p className="text-[13.5px] text-white/60"><span className="text-white">Não sabe por onde começar?</span> O Raio-X indica a frente certa para o seu escritório.</p>
+              <div className="flex shrink-0 items-center gap-4">
+                <a href={href('precos')} className="text-[13.5px] font-medium text-white/70 transition hover:text-white">Todos os preços</a>
+                <button type="button" onClick={() => { setOpen(false); onRaioX() }} className="inline-flex h-9 items-center gap-2 rounded-full bg-[#7C5CFF] px-4 text-[13.5px] font-medium text-white transition hover:brightness-110">{R ? 'Ver o meu Raio-X' : 'Fazer o Raio-X'}<ArrowRight className="size-3.5" /></button>
+              </div>
             </div>
           </motion.div>
         )}

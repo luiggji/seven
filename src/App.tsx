@@ -6,7 +6,8 @@ import { QS, recommend, rx } from '@/data/quiz'
 import { track } from '@/data/cart'
 import { QuizLayer, type Phase } from '@/components/QuizLayer'
 import { CartToast, Header } from '@/components/Nav'
-import { CartSheet, Precos } from '@/components/Shop'
+import { CartSheet } from '@/components/Shop'
+import { PrecosPage } from '@/pages/Precos'
 import { Footer } from '@/components/Home3'
 import { Faq } from '@/components/Faq'
 import { HomePage } from '@/pages/Home'
@@ -77,7 +78,14 @@ export default function App({ initialRoute = '' as Route }: { initialRoute?: Rou
       setTimeout(() => { if (lenis.current) lenis.current.scrollTo(el as HTMLElement, { offset: -76, force: true, duration: 1.1 }); else (el as HTMLElement).scrollIntoView({ behavior: rm ? 'auto' : 'smooth' }) }, 60)
     }
     document.addEventListener('click', click)
-    return () => { cancelAnimationFrame(id); lenis.current?.destroy(); lenis.current = null; document.removeEventListener('click', click) }
+    // #/rota/secao: abre a página e desce até a seção
+    const sub = () => {
+      const a = location.hash.slice(2).split('/')[1]
+      if (!a) return
+      setTimeout(() => { const el = document.getElementById(a); if (!el) return; if (lenis.current) lenis.current.scrollTo(el, { offset: -76, force: true, duration: 1.1 }); else el.scrollIntoView({ behavior: rm ? 'auto' : 'smooth' }) }, 450)
+    }
+    sub(); addEventListener('hashchange', sub)
+    return () => { cancelAnimationFrame(id); lenis.current?.destroy(); lenis.current = null; document.removeEventListener('click', click); removeEventListener('hashchange', sub) }
   }, [])
 
   const onDone = useCallback((a: number[][]) => {
@@ -104,12 +112,13 @@ export default function App({ initialRoute = '' as Route }: { initialRoute?: Rou
 
   const R = useMemo(() => (done ? rx(done) : null), [done])
   const chip = phase === 'site' ? R : null
-  const tone = route === '7box' ? 'dark' : route === 'tecnologia' || route === 'presenca' ? 'light' : undefined
+  const tone = route === '7box' || route === 'presenca' || route === 'tecnologia' ? 'dark' : undefined
+  const lock = route === '7box' || route === 'presenca'
 
   return (
     <LayoutGroup>
       <a href="#conteudo" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-card focus:px-4 focus:py-2 focus:text-ink">Pular para o conteúdo</a>
-      <Header R={chip} mode={mode} onToggle={toggle} onRaioX={openRaioX} route={route} tone={tone} />
+      <Header R={chip} mode={mode} onToggle={toggle} onRaioX={openRaioX} route={route} tone={tone} lock={lock} />
       <main id="conteudo">
         <AnimatePresence mode="wait" initial={false}>
           <motion.div key={route || 'inicio'} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}>
@@ -118,7 +127,7 @@ export default function App({ initialRoute = '' as Route }: { initialRoute?: Rou
             {route === '7box' && <SeteBoxPage />}
             {route === 'tecnologia' && <TecnologiaPage />}
             {route === 'presenca' && <PresencaPage />}
-            {route === 'precos' && <div className="pt-[72px]"><Precos k="Tabela completa" /><Faq group="geral" /></div>}
+            {route === 'precos' && <PrecosPage />}
             {route === 'contato' && <ContatoPage done={done} />}
           </motion.div>
         </AnimatePresence>
