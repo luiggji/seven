@@ -9,3 +9,15 @@ Paleta, fontes e tokens: `src/index.css` (@theme). Modo claro lavanda e modo esc
 - Menu Soluções no estilo Rocketseat: lista à esquerda, prévia viva à direita, sem menu inferior.
 - Cada página precisa converter: herói forte, seções suficientes (nem curtas demais), animações e micro-interações.
 - O hero da Seven fala só da Seven; as quatro frentes ficam numa seção própria.
+
+## Regras pedidas pelo Luiggi na revisão da V7 (18/12/2026, 18h30)
+- Animação precisa ter sentido: o 7 que se desmonta revela as quatro frentes; o chip da Tecnologia se desmonta nas camadas do estagiário. Nada de "explodir" só por efeito.
+- Menu Soluções abre com clique, escurece a página atrás e tem painel de tamanho fixo (não pode mudar de tamanho ao trocar de frente).
+- O hero não leva a frase "Criada por Ellen e Luiggi"; quem faz fica na seção Quem faz.
+- 7Box no site da Seven é só uma porta de entrada: um hero e o botão "Conhecer o 7Box" para o site oficial (planos e Stripe ficam lá). Não copiar a landing do 7Box.
+- Arte do 7Box mínima: logo menor e centralizado, sem sombras ou brilhos coloridos.
+- Pagamentos: Educação vai para os links da Ellen; Tecnologia e Presença usam o carrinho da Seven.
+- Tecnologia: nada de pilha de cartões no hero nem cartõezinhos pequenos de benefícios; a minuta parece uma petição de verdade, com papel timbrado; diagramas com beams fogem do "quadradão" (radial, com a Seven no centro).
+- Faixas de chamada (banners) não ficam com fundo liso: luz, textura ou movimento discreto.
+- Modo escuro mais fechado, entre roxo e azul (#07070D, #0C0C16, #11111C).
+- Fotos da Ellen e do Luiggi: manter as escolhidas (Luiggi com a foto do GitHub).

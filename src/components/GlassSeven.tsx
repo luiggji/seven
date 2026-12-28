@@ -8,9 +8,13 @@ const FACES: { pts: [number, number][]; tint: string; z: number }[] = [
   { pts: [[56, 124], [136, 50], [131, 124], [53, 198]], tint: '#B48BEA', z: -10 }, // traço diagonal
   { pts: [[136, 48], [198, 4], [177, 79], [131, 124]], tint: '#D9C2FA', z: 10 },  // dobra clara
 ]
-const BG = { light: { a: '#F6F3FF', b: '#E3DDFA', c: '#D6CFF5' }, dark: { a: '#2A2350', b: '#121019', c: '#0B0B0E' } }
+const BG = { light: { a: '#F6F3FF', b: '#E3DDFA', c: '#D6CFF5' }, dark: { a: '#241E4A', b: '#0E0D1A', c: '#07070D' } }
 
-export function GlassSeven({ className = '', side = 'right' }: { className?: string; side?: 'right' | 'center' }) {
+export function GlassSeven({ className = '', side = 'right', open = false, onToggle }: { className?: string; side?: 'right' | 'center'; open?: boolean; onToggle?: () => void }) {
+  // aberto = a Seven "desmontada": as três faces se afastam e as frentes saem de dentro (cartões no Home)
+  const openRef = useRef(open), toggleRef = useRef(onToggle), wake = useRef<() => void>(() => {})
+  useEffect(() => { openRef.current = open; wake.current() }, [open])
+  useEffect(() => { toggleRef.current = onToggle }, [onToggle])
   const host = useRef<HTMLDivElement>(null)
   const [ready, setReady] = useState(false)
   useEffect(() => {
@@ -104,7 +108,7 @@ export function GlassSeven({ className = '', side = 'right' }: { className?: str
       const cents = FACES.map(f => new THREE.Vector3((f.pts.reduce((a, p) => a + p[0], 0) / 4 - 100) * S, -(f.pts.reduce((a, p) => a + p[1], 0) / 4 - 100) * S, 0))
       const dirs = cents.map((c, i) => c.clone().normalize().add(new THREE.Vector3(0, 0, [0.9, -0.7, 1.3][i])))
       const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(9, 9)
-      let hit = false, hov = 0, ex = rm ? 0 : 0.75, exT = 0, clickAt = -10, now = 0, last = 0
+      let hit = false, hov = 0, ex = rm ? 0 : 0.75, exT = 0, last = 0
       const toNdc = (e: PointerEvent) => { const r = el.getBoundingClientRect(); ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1) }
       const pick = () => { ray.setFromCamera(ndc, camera); return ray.intersectObjects(group.children, false).length > 0 }
       const interactive = (t: EventTarget | null) => !!(t as Element | null)?.closest?.('a,button,input,textarea,select,label,[role=dialog]')
@@ -116,20 +120,20 @@ export function GlassSeven({ className = '', side = 'right' }: { className?: str
       const down = (e: PointerEvent) => {
         toNdc(e)
         if (interactive(e.target) || !pick()) return
-        exT = exT ? 0 : 1; clickAt = now
-        if (!raf) raf = requestAnimationFrame(tick)
+        toggleRef.current?.()
       }
       addEventListener('pointermove', move, { passive: true })
       addEventListener('pointerdown', down, { passive: true })
 
       let vis = true, raf = 0
+      wake.current = () => { if (!raf && vis) raf = requestAnimationFrame(tick) }
       const io = new IntersectionObserver(([e]) => { vis = e.isIntersecting; if (vis && !raf) raf = requestAnimationFrame(tick) }); io.observe(el)
       const t0 = performance.now()
       function tick(ts: number) {
         raf = 0
         const t = (ts - t0) / 1000, intro = Math.min(1, t / 1.8), e = 1 - Math.pow(1 - intro, 4)
-        const dt = Math.min(0.1, t - last); last = t; now = t
-        if (exT && t - clickAt > 2.2) exT = 0
+        const dt = Math.min(0.1, t - last); last = t
+        exT = openRef.current ? 1 : 0
         ex += (exT - ex) * (rm ? 1 : 1 - Math.exp(-dt * (exT ? 5 : 2.6)))
         hov += ((hit ? 1 : 0) - hov) * (1 - Math.exp(-dt * 7))
         mx += (tx - mx) * 0.05; my += (ty - my) * 0.05
@@ -141,12 +145,12 @@ export function GlassSeven({ className = '', side = 'right' }: { className?: str
         group.position.y += ((innerWidth >= 1024 && side === 'right' ? -0.05 : 1.25) + Math.sin(t * 0.9) * 0.08 * f - group.position.y) * 0.1
         shadow.material.opacity = 0.75 - Math.sin(t * 0.9) * 0.12 * f
         void base
-        const sep = ex * 0.85 + hov * 0.16
+        const sep = ex * 0.62 + hov * 0.16
         group.children.forEach((m, i) => {
           m.position.copy(dirs[i]).multiplyScalar(sep); m.position.z += Math.sin(t * 0.7 + i) * 0.06 * f * e
           m.rotation.set(dirs[i].y * ex * 0.9, dirs[i].x * ex * 1.2, ex * 0.5 * (i - 1))
         })
-        camera.position.z = 9 - ex * 1.7; camera.position.x = group.position.x * ex * 0.3
+        camera.position.z = 9 + ex * 0.8
         renderer.render(scene, camera)
         if (vis && (!rm || t < 2 || Math.abs(exT - ex) > 0.01)) raf = requestAnimationFrame(tick)
       }

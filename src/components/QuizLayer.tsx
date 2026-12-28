@@ -88,16 +88,26 @@ export function QuizLayer({ phase, answers, setAnswers, onDone, onContinue, onRe
   phase: Phase; answers: number[][]; setAnswers: (a: number[][]) => void; onDone: (a: number[][]) => void; onContinue: () => void; onReset: () => void; onGo: (h: string) => void
 }) {
   const [step, setStep] = useState(0)
+  // a camada sobe como uma cortina e revela o site que já estava atrás dela
+  const leaving = phase === 'site'
+  const [gone, setGone] = useState(leaving)
+  const [shown, setShown] = useState<Phase>(leaving ? 'quiz' : phase)
+  if (!leaving && (gone || shown !== phase)) { setGone(false); setShown(phase) }
+  const view = leaving ? shown : phase
   return (
-    <AnimatePresence initial={false}>
-      {phase !== 'site' && (
-        <motion.div key="layer" id="raiox-layer" role="dialog" aria-modal="true" aria-label="Raio-X do escritório" data-lenis-prevent
-          className="fixed inset-0 z-[80] flex overflow-y-auto bg-bg lg:overflow-hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.55, delay: 0.1 } }} transition={{ duration: 0.4 }}>
-          {phase === 'quiz' && <Aside step={step} answers={answers} onEnter={onContinue} />}
+    <>
+      {!gone && (
+        <motion.div key="layer" id="raiox-layer" role="dialog" aria-modal="true" aria-label="Raio-X do escritório" aria-hidden={leaving || undefined} data-lenis-prevent
+          className={`fixed inset-0 z-[80] flex overflow-y-auto bg-bg shadow-[0_40px_80px_-20px_rgba(7,7,13,.45)] lg:overflow-hidden ${leaving ? 'pointer-events-none' : ''}`}
+          initial={{ opacity: 0 }}
+          animate={leaving ? { y: '-100%', borderBottomLeftRadius: 56, borderBottomRightRadius: 56 } : { opacity: 1, y: '0%', borderBottomLeftRadius: 0, borderBottomRightRadius: 0 }}
+          transition={leaving ? { duration: 0.95, ease: [0.76, 0, 0.24, 1] } : { duration: 0.4 }}
+          onAnimationComplete={() => { if (leaving) setGone(true) }}>
+          {view === 'quiz' && <Aside step={step} answers={answers} onEnter={onContinue} />}
           <div className="relative flex min-h-full min-w-0 flex-1 flex-col px-5 md:px-10 lg:h-full">
             {/* número grande da pergunta, ao fundo */}
             <span aria-hidden="true" className="pointer-events-none absolute inset-0 hidden opacity-70 lg:block" style={{ backgroundImage: 'radial-gradient(color-mix(in srgb, var(--ink) 14%, transparent) 1px, transparent 1px)', backgroundSize: '22px 22px', maskImage: 'radial-gradient(ellipse 60% 55% at 50% 45%, transparent 40%, #000 75%, transparent 100%)' }} />
-            {phase === 'quiz' && (
+            {view === 'quiz' && (
               <span aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden"><AnimatePresence mode="popLayout">
                 <motion.span key={step} aria-hidden="true" initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -40 }} transition={{ duration: 0.6, ease: EASE }}
                   className="pointer-events-none absolute -right-4 bottom-[-6vh] hidden select-none font-medium leading-none tracking-[-0.08em] lg:block" style={{ fontSize: '42vh', color: 'transparent', WebkitTextStroke: '1.5px color-mix(in srgb, var(--ink) 10%, transparent)' }}>0{step + 1}</motion.span>
@@ -105,13 +115,13 @@ export function QuizLayer({ phase, answers, setAnswers, onDone, onContinue, onRe
             )}
             <span aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-60" style={{ background: 'radial-gradient(60% 50% at 50% 40%, color-mix(in srgb, var(--acc) 10%, transparent), transparent 70%)' }} />
             <div className="relative flex h-[72px] shrink-0 items-center justify-between">
-              <button type="button" onClick={onContinue} className={`text-ink transition-opacity hover:opacity-70 ${phase === 'quiz' ? 'lg:invisible' : ''}`} aria-label="Ir para o site da Seven"><Logo h={28} /></button>
+              <button type="button" onClick={onContinue} className={`text-ink transition-opacity hover:opacity-70 ${view === 'quiz' ? 'lg:invisible' : ''}`} aria-label="Ir para o site da Seven"><Logo h={28} /></button>
               <button type="button" onClick={onContinue} className="group inline-flex h-10 items-center gap-2 rounded-full border border-line2 bg-card/60 px-4 text-[14px] font-medium text-ink2 backdrop-blur transition hover:text-ink">
-                {phase === 'result' ? 'Ir para o site' : 'Pular para o site'}<ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+                {view === 'result' ? 'Ir para o site' : 'Pular para o site'}<ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
               </button>
             </div>
             <div className="relative flex flex-1 flex-col py-4 lg:min-h-0 lg:py-6">
-              {phase === 'quiz'
+              {view === 'quiz'
                 ? <Fit pad={8}><div className="mx-auto w-full max-w-[640px]"><QuizCard answers={answers} setAnswers={setAnswers} onDone={onDone} onStep={setStep} /></div></Fit>
                 : <Fit pad={8}><div className="mx-auto w-full max-w-[1120px]"><Result answers={answers} onContinue={onContinue} onReset={onReset} onGo={onGo} /></div></Fit>}
             </div>
@@ -119,6 +129,6 @@ export function QuizLayer({ phase, answers, setAnswers, onDone, onContinue, onRe
           </div>
         </motion.div>
       )}
-    </AnimatePresence>
+    </>
   )
 }

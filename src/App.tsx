@@ -40,9 +40,12 @@ export default function App({ initialRoute = '' as Route }: { initialRoute?: Rou
 
   useEffect(() => {
     const root = document.documentElement
-    root.classList.toggle('rx-done', phase === 'site')
     root.classList.toggle('lock', phase !== 'site')
     if (phase === 'site') lenis.current?.start(); else lenis.current?.stop()
+    // a cortina do Raio-X sobe antes de a camada sumir de vez
+    if (phase !== 'site') { root.classList.remove('rx-done'); return }
+    const t = setTimeout(() => root.classList.add('rx-done'), 1100)
+    return () => clearTimeout(t)
   }, [phase])
 
   // Troca de página: título e descrição da página, e volta ao topo

@@ -3,7 +3,7 @@ import { ArrowUpRight, Check } from 'lucide-react'
 import { EASE, Section, SH, reveal } from '@/components/ui/kit'
 import { Precos } from '@/components/Shop'
 import { Faq } from '@/components/Faq'
-import { BX_PLANS, bxPlan, bxTrial, caixaForte, cursos, mentoria, type Oferta } from '@/data/ofertas'
+import { BX_PLANS, caixaForte, cursos, mentoria, type Oferta } from '@/data/ofertas'
 
 const JUMP: [string, string][] = [['p-educacao', 'Educação'], ['p-7box', '7Box'], ['p-tecnologia', 'Tecnologia'], ['p-presenca', 'Presença digital']]
 
@@ -50,18 +50,17 @@ export function PrecosPage() {
       </Section>
 
       <Section id="p-7box" label="7Box">
-        <SH k="7Box · software jurídico" title={<>Quatro planos. <span className="serif text-acc">15 dias grátis em todos.</span></>} lead="Mensais, sem fidelidade, com migração assistida em 7 dias e suporte humano. O teste e a assinatura acontecem no app oficial do 7Box." />
+        <SH k="7Box · software jurídico" title={<>Quatro planos. <span className="serif text-acc">15 dias grátis em todos.</span></>} lead="Mensais, sem fidelidade, com migração assistida em 7 dias e suporte humano. O teste grátis e a assinatura acontecem no site oficial do 7Box." />
         <div className="mt-12 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
           {BX_PLANS.map((p, j) => (
-            <motion.article key={p.id} {...reveal(j * 0.05)} className={`relative flex flex-col overflow-hidden rounded-[26px] border p-7 ${p.hi ? 'border-transparent bg-[#1B0E4A] text-white' : 'border-line bg-card text-ink'}`}>
+            <motion.article key={p.id} {...reveal(j * 0.05)} className={`relative flex flex-col overflow-hidden rounded-[26px] border p-7 ${p.hi ? 'border-transparent bg-[#0A1022] text-white' : 'border-line bg-card text-ink'}`}>
               <p className={`text-[12.5px] font-medium ${p.hi ? 'text-[#F9DB5B]' : 'text-mut'}`}>{p.hi ? 'O mais escolhido' : p.k}</p>
               <h3 className="mt-1 text-[22px] font-medium tracking-[-0.02em]">{p.n}</h3>
               <p className={`mt-1 min-h-[2.8em] text-[14px] leading-snug ${p.hi ? 'text-white/70' : 'text-ink2'}`}>{p.d}</p>
               <p className="mt-5 flex items-baseline gap-1"><span className="text-[15px]">R$</span><span className="text-[42px] font-medium leading-none tracking-[-0.05em]">{p.p}</span><span className={`text-[14px] ${p.hi ? 'text-white/60' : 'text-mut'}`}>/mês</span></p>
               <ul className={`mt-6 grid gap-2.5 border-t pt-5 ${p.hi ? 'border-white/12' : 'border-line'}`}>{p.pts.map(t => <li key={t} className="flex items-start gap-2 text-[14px]"><Check className="mt-0.5 size-4 shrink-0" style={{ color: p.hi ? '#F9DB5B' : 'var(--acc)' }} />{t}</li>)}</ul>
               <div className="mt-auto grid gap-2 pt-7">
-                <a href={bxTrial()} target="_blank" rel="noopener" className={`inline-flex h-11 items-center justify-center gap-2 rounded-full text-[14.5px] font-medium ${p.hi ? 'bg-[#F9DB5B] text-[#1B0E4A]' : 'btn-ink'}`}>Testar 15 dias grátis<ArrowUpRight className="size-4" /></a>
-                <a href={bxPlan(p.id)} target="_blank" rel="noopener" className={`inline-flex h-11 items-center justify-center rounded-full border text-[14px] font-medium transition ${p.hi ? 'border-white/20 hover:bg-white/10' : 'border-line2 hover:bg-bg'}`}>Assinar agora</a>
+                <a href="https://www.7bx.com.br/#planos" target="_blank" rel="noopener" className={`inline-flex h-11 items-center justify-center gap-2 rounded-full text-[14.5px] font-medium ${p.hi ? 'bg-[#F9DB5B] text-[#1B0E4A]' : 'btn-ink'}`}>Escolher no site do 7Box<ArrowUpRight className="size-4" /></a>
               </div>
             </motion.article>
           ))}

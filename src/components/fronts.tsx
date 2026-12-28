@@ -14,15 +14,15 @@ export const FRONTS: Front[] = [
   { k: 'pr', r: 'presenca', n: 'Presença digital', tag: 'Google, sites e marca', line: 'Para quem procura advogado encontrar você.', cta: 'Conhecer a presença digital', pts: ['Perfil da Empresa no Google', 'Landing pages e sites', 'Identidade visual e campanhas'] },
 ]
 export const FR_BY = Object.fromEntries(FRONTS.map(f => [f.k, f])) as Record<Door, Front>
-export const ART_BG: Record<Door, string> = { ed: '#2A1A1E', bx: '#1B0E4A', tc: '#1C1540', pr: '#0F0C1E' }
+export const ART_BG: Record<Door, string> = { ed: '#2A1A1E', bx: '#0A1022', tc: '#1C1540', pr: '#0F0C1E' }
 
 // 7Box: só o logo, num fundo vivo (violeta, lilás e o amarelo da marca)
-export function BoxArt({ className = '', logo = 'w-[46%] max-w-[260px]' }: { className?: string; logo?: string }) {
+export function BoxArt({ className = '', logo = 'w-[34%] max-w-[190px]' }: { className?: string; logo?: string }) {
+  // minimalista: azul-noite do 7Box, uma luz suave e o logo menor, no centro
   return (
-    <span className={`absolute inset-0 overflow-hidden ${className}`} style={{ background: '#1B0E4A' }} aria-hidden="true">
-      <span className="bx-glow absolute -inset-[20%]" style={{ background: 'radial-gradient(40% 45% at 28% 22%, rgba(124,77,255,.95), transparent 70%), radial-gradient(38% 40% at 82% 80%, rgba(198,161,248,.75), transparent 70%), radial-gradient(22% 24% at 78% 26%, rgba(249,219,91,.55), transparent 70%), radial-gradient(50% 60% at 50% 120%, rgba(59,43,146,1), transparent 70%)' }} />
-      <span className="absolute inset-0 opacity-[.18]" style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,.5) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.5) 1px, transparent 1px)', backgroundSize: '36px 36px', maskImage: 'radial-gradient(circle at 50% 50%, #000 10%, transparent 65%)' }} />
-      <img src="assets/7box-logo.svg" alt="" className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 drop-shadow-[0_10px_40px_rgba(10,4,40,.55)] ${logo}`} />
+    <span className={`absolute inset-0 overflow-hidden ${className}`} style={{ background: 'radial-gradient(80% 90% at 50% 45%, #14203F, #0A1022 70%)' }} aria-hidden="true">
+      <span className="absolute inset-0 opacity-[.10]" style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,.6) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.6) 1px, transparent 1px)', backgroundSize: '32px 32px', maskImage: 'radial-gradient(circle at 50% 50%, #000 15%, transparent 60%)' }} />
+      <img src="assets/7box-logo.svg" alt="" className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 ${logo}`} />
     </span>
   )
 }

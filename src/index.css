@@ -30,9 +30,9 @@
 }
 /* Escuro: neutro como o de um software sério. Roxo só no símbolo e em detalhe pequeno. Sem brilho. */
 [data-mode=dark] {
-  --bg: #0B0B0E; --bg2: #111115; --card: #15151A; --ink: #EDEDF1; --ink2: #A3A3AE; --mut: #6E6E7A;
+  --bg: #07070D; --bg2: #0C0C16; --card: #11111C; --ink: #EDEDF3; --ink2: #A4A3B4; --mut: #6F6E82;
   --line: rgba(255, 255, 255, 0.08); --line2: rgba(255, 255, 255, 0.15);
-  --acc: #B4A7FF; --accs: rgba(180, 167, 255, 0.10); --on-acc: #0B0B0E; --btn: #EDEDF1; --btn-ink: #0B0B0E;
+  --acc: #B4A7FF; --accs: rgba(180, 167, 255, 0.10); --on-acc: #07070D; --btn: #EDEDF3; --btn-ink: #07070D;
   --lv-lo: #FF6B7F; --lv-mid: #F0AD4E; --lv-hi: #3FD39A;
   --shadow: 0 0 0 1px rgba(255,255,255,.06);
   color-scheme: dark;
@@ -96,7 +96,7 @@ html.lock { overflow: hidden; }
 @keyframes shine { 0%, 55% { transform: translateX(0) skewX(-20deg); } 100% { transform: translateX(520%) skewX(-20deg); } }
 /* V6 · fundo do símbolo de vidro enquanto o 3D carrega */
 :root { --hero-a: #F6F3FF; --hero-b: #E3DDFA; --hero-c: #D6CFF5; }
-[data-mode=dark] { --hero-a: #2A2350; --hero-b: #121019; --hero-c: #0B0B0E; }
+[data-mode=dark] { --hero-a: #241E4A; --hero-b: #0E0D1A; --hero-c: #07070D; }
 /* V6 · luz do 7Box respirando devagar */
 .bx-glow { animation: bxglow 14s ease-in-out infinite alternate; will-change: transform; }
 @keyframes bxglow { 0% { transform: translate3d(0,0,0) rotate(0deg) scale(1); } 50% { transform: translate3d(3%,-2%,0) rotate(6deg) scale(1.06); } 100% { transform: translate3d(-3%,2%,0) rotate(-4deg) scale(1.02); } }
@@ -121,3 +121,4 @@ html.lock { overflow: hidden; }
 .flow-dot { animation: flowdot 3.2s cubic-bezier(.65,0,.35,1) infinite; }
 @keyframes flowdot { 0% { left: 2rem; opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { left: calc(100% - 2rem); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .circuit-flow, .flow-dot { animation: none; } }
+@keyframes spin { to { transform: rotate(360deg); } }
