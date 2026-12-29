@@ -1,57 +1,3 @@
-<<<<<<< HEAD
-# Seven
-
-Site da Seven, aceleradora de negócios jurídicos: Educação (com a Ellen Conrado), 7Box, Tecnologia e Presença digital, com o Raio-X do escritório na entrada.
-
-## Como rodar
-
-Precisa do Node 22 ou mais novo.
-
-```bash
-npm install
-npm run dev      # servidor local com recarga automática
-npm run build    # gera o site final em dist/
-npm run preview  # abre o dist/ localmente
-npm run check    # confere os tipos (TypeScript)
-```
-
-O `npm run build` faz três coisas: gera o site com o Vite, gera a versão de servidor (`dist-ssr/`) e pré-renderiza as páginas em HTML (`scripts/prerender.mjs`), para o Google ler o conteúdo sem precisar rodar o JavaScript.
-
-## Onde fica cada coisa
-
-| Pasta | O que tem |
-|---|---|
-| `src/pages/` | Uma página por rota: início, Educação, 7Box, Tecnologia, Presença, Preços e Contato |
-| `src/components/` | Partes do site: menu, Raio-X, palco 3D do herói, ecossistema, rota, artes de cada frente |
-| `src/heroes/` | As heroes animadas do início, da Tecnologia e da Presença. Tem um guia próprio na pasta |
-| `src/components/ui/` | Componentes de base (beams, kit de seções, efeitos, Magic UI adaptado) |
-| `src/data/` | Conteúdo e regras: perguntas do Raio-X, catálogo de preços, perguntas frequentes, carrinho |
-| `src/lib/` | Rotas por hash, modo claro e escuro, geração do PDF |
-| `public/assets/` | Imagens, logos e fontes servidas como estão |
-| `scripts/prerender.mjs` | Pré-renderização das páginas e do `sitemap.xml` |
-| `DESIGN.md` | Regras de design e de texto combinadas em cada revisão. Leia antes de mexer no visual |
-
-## Tecnologias
-
-React 19, Vite, Tailwind CSS v4, Motion, Three.js (herói em 3D) e Lenis (rolagem suave).
-
-## Branches e pull requests
-
-- `main`: a versão aprovada, que vai para o ar.
-- `development`: onde as mudanças se juntam antes de ir para a `main`.
-- Cada mudança nasce numa branch própria (`feat/...`, `fix/...`, `docs/...`), vira um pull request para a `development` e é mesclada lá.
-- Quando a `development` estiver aprovada, ela é mesclada na `main` para o deploy.
-
-## Deploy
-
-O resultado do `npm run build` é um site estático: basta publicar a pasta `dist/`. As rotas usam `#/` (por exemplo, `#/tecnologia`), então não precisa de regra de redirecionamento no servidor.
-
-### Hospedagem e pagamento
-
-O site é estático e vai para a Vercel: build `npm run build`, pasta de saída `dist/`.
-
-O pagamento é pela InfinitePay, fora do site. A sacola monta o pedido e manda pronto para o WhatsApp da Seven; a equipe responde com o link de pagamento (Pix ou cartão em até 12x). Para ligar, preencha `SEVEN.wa` em `src/data/catalog.ts` com o número só em dígitos, com DDI e DDD (ex.: `5543999999999`). Sem o número, a sacola roda em modo de prévia.
-=======
 <div align="center">
 
 <img src="public/assets/seven-symbol.png" alt="Símbolo da Seven" width="72">
@@ -66,9 +12,9 @@ Sete perguntas, um minuto, e o advogado descobre onde o escritório trava e por 
 ![TypeScript](https://img.shields.io/badge/TypeScript-7-5B3DF5?logo=typescript&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-8-5B3DF5?logo=vite&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-4-5B3DF5?logo=tailwindcss&logoColor=white)
-![Three.js](https://img.shields.io/badge/Three.js-WebGL-5B3DF5?logo=threedotjs&logoColor=white)
+![Motion](https://img.shields.io/badge/Motion-15-5B3DF5?logo=framer&logoColor=white)
 
-[Destaques](#destaques) · [Como funciona o Raio-X](#como-funciona-o-raio-x) · [Rodar localmente](#rodando-localmente) · [Estrutura](#estrutura)
+[Destaques](#destaques) · [Como funciona o Raio-X](#como-funciona-o-raio-x) · [Rodar localmente](#rodando-localmente) · [Estrutura](#estrutura) · [Branches](#branches-e-pull-requests)
 
 <img src="docs/readme/hero.webp" alt="Início do site da Seven, com uma petição de papel dobrada até virar o 7" width="100%">
 
@@ -91,15 +37,18 @@ um menu cheio de serviços, a pessoa responde a sete perguntas e recebe uma reco
 ## Destaques
 
 - **Uma cena para cada frente.** No início, uma petição se dobra até virar o 7. Na Tecnologia, o estagiário de IA escreve
-  a peça no papel timbrado. Na Presença, uma busca levanta a cidade e encontra o escritório.
+  a peça no papel timbrado e deixa a caneta para a pessoa assinar. Na Presença, uma busca levanta a cidade e encontra o
+  escritório. Tudo em vídeo, imagem e canvas 2D, sem WebGL, para rodar bem em computador comum.
 - **Diagnóstico com resultado em PDF.** O relatório é gerado no próprio navegador, sem enviar as respostas a nenhum
   servidor.
+- **Raio-X de orçamento.** Os serviços de Tecnologia e Presença têm perguntas próprias, com o valor de partida na tela e
+  um resumo pronto para a primeira conversa.
 - **Páginas prontas antes do JavaScript.** O build gera o HTML completo das sete páginas, com título, descrição e
   endereço canônico próprios.
 - **Feito para busca e para IA.** O build também grava dados estruturados (`schema.org`), `sitemap.xml` e `llms.txt`. Os
   preços deles vêm do mesmo catálogo que alimenta a tela. Um dado, uma fonte.
-- **Animação com sentido.** Cenas em pixels explicam cada produto. Quem prefere menos movimento recebe uma versão calma.
-- **Claro e escuro**, com a troca de tema abrindo em círculo a partir do botão (View Transitions).
+- **Escuro por padrão, claro se quiser**, com a troca de tema abrindo em círculo a partir do botão. Quem pede menos
+  movimento recebe uma versão calma.
 
 ## Como funciona o Raio-X
 
@@ -154,23 +103,23 @@ flowchart LR
   D --> O["7 páginas em HTML<br/>sitemap.xml · llms.txt"]
 ```
 
-A saída é estática: qualquer hospedagem de arquivos serve o site.
-
 ## Estrutura
 
 ```
 src/
 ├── pages/            uma por frente: Início, Educação, 7Box, Tecnologia, Presença, Preços e Contato
-├── components/       seções, cabeçalho, Raio-X, carrinho e cenas animadas
-│   ├── SevenStage    o 7 de vidro em Three.js
-│   ├── Ecossistema   as cenas em pixels de cada produto
+├── heroes/           as cenas animadas do início, da Tecnologia e da Presença, com guia próprio
+├── components/       seções, cabeçalho, Raio-X, orçamento, sacola e ecossistema
 │   └── ui/           peças pequenas reutilizáveis
-├── data/             perguntas, catálogo, ofertas e textos: tudo o que muda sem mexer na tela
+├── data/             perguntas, catálogo, orçamento e textos: tudo o que muda sem mexer na tela
 ├── lib/              rotas, tema e geração do PDF
 └── entry-server.tsx  HTML, dados estruturados e llms.txt no build
 scripts/prerender.mjs grava uma página por rota
-DESIGN.md             as regras visuais do projeto, revisão por revisão
+public/assets/        imagens, logos e os quadros das heroes, servidos como estão
+DESIGN.md             as regras visuais e de texto de cada revisão; leia antes de mexer no visual
 ```
+
+Para trocar textos ou imagens das cenas animadas, siga o guia em [`src/heroes/README.md`](src/heroes/README.md).
 
 ## Decisões que valem contar
 
@@ -178,17 +127,29 @@ DESIGN.md             as regras visuais do projeto, revisão por revisão
 |---|---|
 | Pré-renderizar em vez de usar um framework com servidor | o conteúdo muda pouco; arquivos estáticos são rápidos, baratos e simples de hospedar |
 | Respostas só no navegador | quem responde fala do próprio escritório; nada precisa sair do aparelho |
-| Three.js e jsPDF em pacotes separados | são as partes mais pesadas; o gerador de PDF só carrega quando alguém pede o relatório |
+| Heroes em vídeo e canvas 2D, sem WebGL | a versão em 3D travou um computador de verdade; a cena pronta entrega o visual com menos esforço |
+| Cada cena só é baixada na página que a usa | são cerca de 7 MB no total, e ninguém precisa carregar tudo |
 | Preço, SEO e dados estruturados na mesma fonte | evita o clássico preço diferente entre a tela e o Google |
 
-## Status
+## Branches e pull requests
 
-As telas acima são da branch `development`, a próxima versão a entrar no ar.
+- `main`: a versão aprovada, que vai para o ar.
+- `development`: onde as mudanças se juntam antes de ir para a `main`.
+- Cada mudança nasce numa branch própria (`feat/...`, `fix/...`, `docs/...`), vira um pull request para a `development` e
+  é mesclada lá.
+- Quando a `development` estiver aprovada, ela é mesclada na `main` para o deploy.
 
-Em evolução ativa. O carrinho está em **modo de teste**: percorre o fluxo inteiro, mas não cobra nem envia o pedido.
+## Deploy e pagamento
+
+O resultado do `npm run build` é um site estático: na Vercel, a pasta de saída é `dist/`. As rotas usam `#/` (por
+exemplo, `#/tecnologia`), então não precisa de regra de redirecionamento no servidor.
+
+O pagamento é pela InfinitePay, **fora do site**. A sacola monta o pedido e manda pronto para o WhatsApp da Seven; a
+equipe responde com o link de pagamento, em Pix ou cartão em até 12x. Para ligar, preencha `SEVEN.wa` em
+`src/data/catalog.ts` com o número só em dígitos, com DDI e DDD (ex.: `5543999999999`). Sem o número, a sacola roda em
+modo de prévia e não envia nada.
 
 ## Autoria e direitos
 
 Desenvolvido por **Luiz Felipe Borges** ([@luiggji](https://github.com/luiggji)). Marca, textos e imagens pertencem à
 Seven. O código está aberto para leitura; para reutilizar, fale com o autor.
->>>>>>> origin/main
