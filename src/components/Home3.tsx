@@ -74,7 +74,7 @@ export function Footer({ onRaioX }: { onRaioX: () => void }) {
   )
   return (
     <footer className="ft2 relative overflow-hidden border-t border-line bg-bg2">
-      <div className="mx-auto max-w-[1400px] px-5 md:px-10">
+      <div className="mx-auto max-w-[1320px] px-5 md:px-10">
         <div className="flex flex-wrap items-end justify-between gap-8 border-b border-line py-16 md:py-24">
           <h2 className="max-w-[14ch] text-[clamp(36px,5vw,72px)] font-medium leading-[1] tracking-[-0.045em] text-ink">Comece pelo Raio-X. <span className="serif text-acc">Leva 1 minuto.</span></h2>
           <div className="flex flex-wrap gap-3">

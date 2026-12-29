@@ -72,7 +72,7 @@ export function Header({ R, mode, onToggle, onRaioX, route, tone, lock }: { R: R
     <AnimatePresence>{open && <motion.button key="veil" type="button" aria-label="Fechar o menu" onClick={() => setOpen(false)} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }} className="fixed inset-0 z-40 hidden cursor-default bg-[#07070D]/55 backdrop-blur-[3px] lg:block" />}</AnimatePresence>
     <header data-mode={forced} className={`fixed inset-x-0 top-0 z-50 transition-[background-color,border-color] duration-500 ${solid || open || mob ? 'border-b border-line backdrop-blur-xl' : 'border-b border-transparent'}`}
       style={{ background: solid || open || mob ? 'color-mix(in srgb, var(--bg) 86%, transparent)' : 'transparent' }}>
-      <div className="relative mx-auto flex h-[72px] max-w-[1400px] items-center justify-between gap-4 px-5 md:px-10">
+      <div className="relative mx-auto flex h-[72px] max-w-[1320px] items-center justify-between gap-4 px-5 md:px-10">
         <a href="#/" aria-label="Seven, início" className="text-ink"><Logo h={28} /></a>
         <nav aria-label="Principal" onMouseLeave={() => setHov(null)} className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-0.5 lg:flex">
           <button type="button" onClick={click} onMouseEnter={() => setHov('sol')} aria-expanded={open} aria-controls="solucoes"

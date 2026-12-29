@@ -40,7 +40,7 @@ function Aside({ step, answers, onEnter }: { step: number; answers: number[][]; 
   const R = answered ? rx(answers) : null
   return (
     <aside className="relative hidden w-[40%] max-w-[580px] shrink-0 flex-col overflow-hidden bg-[#15122B] px-10 pb-14 pt-10 text-[#EDEBFA] lg:flex xl:px-12 xl:pb-16 xl:pt-12 [@media(max-height:800px)]:[&_.rx-lead]:hidden [@media(max-height:790px)]:[&_.rx-who]:hidden [@media(max-height:720px)]:[&_.rx-part]:hidden" data-mode="dark">
-      <img src="assets/seven-symbol.png" alt="" aria-hidden="true" className="pointer-events-none absolute -bottom-24 -right-24 w-[420px] rotate-[-8deg] opacity-[.07]" />
+      <img src="assets/seven-symbol.webp" alt="" aria-hidden="true" className="pointer-events-none absolute -bottom-24 -right-24 w-[420px] rotate-[-8deg] opacity-[.07]" />
       <span aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-[.35]" style={{ backgroundImage: 'radial-gradient(rgba(180,167,255,.25) 1px, transparent 1px)', backgroundSize: '22px 22px', maskImage: 'linear-gradient(180deg, #000, transparent 70%)' }} />
       <motion.span aria-hidden="true" className="pointer-events-none absolute -left-40 -top-40 size-[520px] rounded-full blur-3xl" style={{ background: 'radial-gradient(circle, rgba(124,93,255,.45), transparent 65%)' }} animate={{ x: [0, 40, 0], y: [0, 30, 0] }} transition={{ duration: 14, repeat: Infinity, ease: 'easeInOut' }} />
       <button type="button" onClick={onEnter} className="relative w-fit shrink-0 text-white transition-opacity hover:opacity-80" aria-label="Ir para o site da Seven"><Logo h={30} /></button>
@@ -114,7 +114,7 @@ export function QuizLayer({ phase, answers, setAnswers, onDone, onContinue, onRe
   return (
     <>
       {!gone && (
-        <motion.div key="layer" id="raiox-layer" role="dialog" aria-modal="true" aria-label="Raio-X do escritório" aria-hidden={leaving || undefined} data-lenis-prevent
+        <motion.div key="layer" id="raiox-layer" data-mode="light" role="dialog" aria-modal="true" aria-label="Raio-X do escritório" aria-hidden={leaving || undefined} data-lenis-prevent
           className={`fixed inset-0 z-[80] flex overflow-y-auto bg-bg shadow-[0_40px_80px_-20px_rgba(7,7,13,.45)] lg:overflow-hidden ${leaving ? 'pointer-events-none' : ''}`}
           initial={{ opacity: 0 }}
           animate={leaving ? { y: '-100%', borderBottomLeftRadius: 56, borderBottomRightRadius: 56 } : { opacity: 1, y: '0%', borderBottomLeftRadius: 0, borderBottomRightRadius: 0 }}

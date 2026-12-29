@@ -53,7 +53,7 @@ export function Chip({ pins, anchors, live = false, label, className = '', pulse
         <span aria-hidden="true" className="chip-sweep absolute inset-y-0 -left-1/2 w-1/2" />
         <span aria-hidden="true" className="absolute left-[11%] top-[11%] size-[6%] rounded-full bg-white/35" />
         <span className="relative grid size-full place-items-center content-center">
-          <img src="assets/seven-symbol.png" alt="" className={`${label ? 'w-[32%]' : 'w-[40%]'} drop-shadow-[0_0_14px_rgba(160,130,255,.55)]`} style={{ filter: 'saturate(1.15) brightness(1.08)' }} />
+          <img src="assets/seven-symbol.webp" alt="" className={`${label ? 'w-[32%]' : 'w-[40%]'} drop-shadow-[0_0_14px_rgba(160,130,255,.55)]`} style={{ filter: 'saturate(1.15) brightness(1.08)' }} />
           {label && <span className="mt-[9%] block text-center text-[12px] font-medium leading-none tracking-[-0.01em] text-white/85">{label}</span>}
         </span>
       </div>

@@ -17,17 +17,17 @@ function Hero() {
   const y = useTransform(scrollYProgress, [0, 1], ['0%', '14%'])
   const sc = useTransform(scrollYProgress, [0, 1], [1, 1.08])
   return (
-    <section ref={ref} aria-labelledby="h-ed" className="relative isolate overflow-hidden pt-[72px] lg:min-h-[100svh]">
+    <section ref={ref} aria-labelledby="h-ed" className="relative isolate overflow-hidden pt-[72px] lg:min-h-[min(100svh,940px)]">
       <div className="relative h-[54svh] overflow-hidden lg:absolute lg:inset-y-0 lg:right-0 lg:h-auto lg:w-[60%]">
         <motion.img style={{ y, scale: sc }} src="assets/img/ed-desk.webp" srcSet="assets/img/ed-desk-m.webp 1000w, assets/img/ed-desk.webp 2000w" sizes="(min-width: 1024px) 60vw, 100vw" alt="Ellen Conrado no escritório, olhando para a câmera"
           className="absolute inset-0 size-full object-cover" initial={{ opacity: 0, filter: 'blur(12px)' }} animate={{ opacity: 1, filter: 'blur(0px)' }} transition={{ duration: 1.4, ease: EASE }} />
         <span className="absolute inset-0 hidden lg:block" style={{ background: 'linear-gradient(90deg, var(--e-bg) 0%, color-mix(in srgb, var(--e-bg) 70%, transparent) 22%, transparent 55%)' }} />
         <span className="absolute inset-0 lg:hidden" style={{ background: 'linear-gradient(180deg, transparent 55%, var(--e-bg))' }} />
       </div>
-      <div className="relative mx-auto flex max-w-[1400px] flex-col justify-center px-5 pb-16 md:px-10 lg:min-h-[calc(100svh-72px)] lg:pb-10">
+      <div className="relative mx-auto flex max-w-[1320px] flex-col justify-center px-5 pb-16 md:px-10 lg:min-h-[min(calc(100svh-72px),868px)] lg:pb-10">
         <div className="max-w-[560px]">
           <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.8 }} className={eyebrow} style={{ color: 'var(--e-ink2)' }}>Educação, com a Ellen Conrado</motion.p>
-          <h1 id="h-ed" className="mt-6 text-[clamp(48px,6vw,100px)] leading-[0.98] tracking-[-0.03em]" style={PF}><Words text="Gestão se aprende com quem já fez." delay={0.15} step={0.07} /></h1>
+          <h1 id="h-ed" className="mt-6 text-[clamp(44px,min(5.3vw,10vh),72px)] leading-[0.98] tracking-[-0.03em]" style={PF}><Words text="Gestão se aprende com quem já fez." delay={0.15} step={0.07} /></h1>
           <motion.p initial={{ opacity: 0, y: 12, filter: 'blur(6px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} transition={{ duration: 0.9, ease: EASE, delay: 0.6 }} className="mt-8 max-w-[46ch] text-[18px] leading-relaxed" style={{ color: 'var(--e-ink2)' }}>Mentoria, comunidade e cursos para o advogado que quer um escritório organizado: do primeiro contato ao contrato, das finanças à equipe. Valores, turmas e inscrição ficam no site da Ellen.</motion.p>
           <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease: EASE, delay: 0.75 }} className="mt-10 flex flex-wrap gap-3">
             <a href="#/educacao/caminhos" className="group inline-flex h-[54px] items-center gap-2 rounded-full px-6 text-[15.5px] font-medium transition active:scale-[.98]" style={{ background: 'var(--e-ink)', color: 'var(--e-bg)' }}>Ver o que a Ellen ensina<ArrowDown className="size-4 transition-transform group-hover:translate-y-0.5" /></a>

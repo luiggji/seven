@@ -285,7 +285,7 @@ export function OrcLayer() {
   return (
     <AnimatePresence>
       {open && (
-        <motion.div key="orc" role="dialog" aria-modal="true" aria-label="Raio-X de orçamento" data-lenis-prevent className="fixed inset-0 z-[96]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }}>
+        <motion.div key="orc" data-mode="light" role="dialog" aria-modal="true" aria-label="Raio-X de orçamento" data-lenis-prevent className="fixed inset-0 z-[96]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }}>
           <button type="button" aria-label="Fechar" onClick={() => setOpen(false)} className="absolute inset-0 bg-[#07060F]/55 backdrop-blur-[3px]" />
           <motion.div initial={{ opacity: 0, y: 30, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 20, scale: 0.98 }} transition={{ duration: 0.5, ease: EASE }}
             className="absolute inset-0 grid overflow-hidden bg-bg md:inset-4 md:rounded-[28px] md:border md:border-line lg:grid-cols-[380px_1fr]">

@@ -5,7 +5,7 @@ import { EASE } from '@/components/ui/kit'
 import { Spot } from '@/components/ui/fx'
 import { href, type Route } from '@/lib/router'
 import type { Door } from '@/data/quiz'
-import { PresArt, TecArt } from '@/components/arts'
+import { BoxIso, PresArt, TecArt } from '@/components/arts'
 import { MenuIcon } from '@/components/MenuIcons'
 
 export type Front = { k: Door; r: Route; n: string; tag: string; line: string; cta: string; pts: string[] }
@@ -16,24 +16,7 @@ export const FRONTS: Front[] = [
   { k: 'pr', r: 'presenca', n: 'Presença digital', tag: 'Google, sites e marca', line: 'Para quem procura advogado encontrar você.', cta: 'Conhecer a presença digital', pts: ['Perfil da Empresa no Google', 'Landing pages e sites', 'Identidade visual e campanhas'] },
 ]
 export const FR_BY = Object.fromEntries(FRONTS.map(f => [f.k, f])) as Record<Door, Front>
-export const ART_BG: Record<Door, string> = { ed: '#2A1A1E', bx: '#0A1022', tc: '#1C1540', pr: '#0F0C1E' }
-
-// 7Box: azul-noite do 7Box, o 7 da marca enorme e vazado ao fundo e o logo pequeno no centro.
-// No hover do cartão, a luz vira lilás (a cor da peça do 7 do 7Box).
-const BOX_7 = 'M1412,123L1394,88L90,88L357,494L478,476L429,287L1089,287L679,1026L777,1199Z'
-export function BoxArt({ className = '', logo = 'w-[30%] max-w-[170px]' }: { className?: string; logo?: string }) {
-  return (
-    <span className={`absolute inset-0 overflow-hidden ${className}`} style={{ background: 'radial-gradient(80% 90% at 50% 45%, #15214A, #0A1022 72%)' }} aria-hidden="true">
-      <span className="absolute inset-0 opacity-0 transition-opacity duration-700 ease-out group-hover:opacity-100" style={{ background: 'radial-gradient(70% 80% at 50% 50%, #2B2170, #17143F 50%, #0A1022 88%)' }} />
-      <span className="absolute inset-0 opacity-[.08]" style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,.7) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.7) 1px, transparent 1px)', backgroundSize: '30px 30px', maskImage: 'radial-gradient(circle at 50% 50%, #000 10%, transparent 62%)' }} />
-      <svg viewBox="48 39 1408 1202" className="absolute -right-[12%] -top-[22%] h-[150%] w-auto rotate-[-8deg] transition-transform duration-[1200ms] ease-out-expo group-hover:-translate-x-[3%] group-hover:rotate-[-4deg]">
-        <path d={BOX_7} fill="none" stroke="rgba(255,255,255,.10)" strokeWidth="6" />
-        <path d="M819,447L626,447L477,689L572,878Z" fill="none" stroke="rgba(198,161,248,.22)" strokeWidth="6" className="transition-[stroke] duration-700 group-hover:stroke-[rgba(198,161,248,.55)]" />
-      </svg>
-      <img src="assets/7box-logo.svg" alt="" className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 transition-transform duration-700 ease-out-expo group-hover:-translate-y-[54%] ${logo}`} />
-    </span>
-  )
-}
+export const ART_BG: Record<Door, string> = { ed: '#2A1A1E', bx: '#0F0A2A', tc: '#1C1540', pr: '#0E0B1F' }
 
 // A arte de cada frente: foto da Ellen só na Educação; 7Box com o logo; Tecnologia e Presença com ilustração de produto
 export function FrontArt({ k, zoom = false, small = false }: { k: Door; zoom?: boolean; small?: boolean }) {
@@ -43,10 +26,9 @@ export function FrontArt({ k, zoom = false, small = false }: { k: Door; zoom?: b
       <img src={small ? 'assets/img/ed-desk-m.webp' : 'assets/img/ed-desk.webp'} srcSet={small ? undefined : 'assets/img/ed-desk-m.webp 1000w, assets/img/ed-desk.webp 2000w'} sizes="(min-width: 1024px) 40vw, 100vw" alt="" loading="lazy" className={`absolute inset-0 size-full object-cover ${z}`} style={{ objectPosition: '46% 30%' }} />
     </span>
   )
-  if (k === 'bx') return <span className={`pointer-events-none absolute inset-0 ${z}`}><BoxArt logo={small ? 'w-[52%]' : 'w-[30%] max-w-[170px]'} /></span>
   return (
     <span className="pointer-events-none absolute inset-0 overflow-hidden" style={{ background: ART_BG[k] }} aria-hidden="true">
-      <span className={`absolute inset-0 ${z}`}>{k === 'tc' ? <TecArt /> : <PresArt />}</span>
+      <span className={`absolute inset-0 ${z}`}>{k === 'tc' ? <TecArt /> : k === 'bx' ? <BoxIso /> : <PresArt />}</span>
     </span>
   )
 }

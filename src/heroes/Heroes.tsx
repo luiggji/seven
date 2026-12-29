@@ -24,7 +24,7 @@ function Palco({ id, titulo, motor, ativo = true, children }: { id: string; titu
     return () => { vivo = false; clearTimeout(t); desmonta?.() }
   }, [motor, ativo])
   return (
-    <div className="h7">
+    <div className={`h7 h7-${id}`}>
       <section ref={sec} id={id} className="hero" aria-labelledby={titulo}>
         <div className="txt">{children}</div>
       </section>
