@@ -6,6 +6,7 @@ import { QS, recommend, rx } from '@/data/quiz'
 import { FR_BY } from '@/components/fronts'
 import { track } from '@/data/cart'
 import { SEVEN } from '@/data/catalog'
+import { abreWhats, fmtTel, quemAtende, temWhats } from '@/lib/whats'
 import { wa } from '@/components/Shop'
 
 // Contato em forma de conversa: uma pergunta por vez, com idas e vindas
@@ -13,7 +14,6 @@ type A = { nome: string; momento: string; foco: string[]; detalhe: string; whats
 const MOMENTOS = QS[0].o.map(o => o.t)
 const FOCOS: [string, string][] = [['ed', 'Gestão e método do escritório'], ['bx', 'Organizar processos, prazos e financeiro'], ['tc', 'Ganhar tempo com IA e automação'], ['pr', 'Ser encontrado no Google'], ['?', 'Ainda não sei']]
 const STEPS = ['nome', 'momento', 'foco', 'detalhe', 'whats', 'fim'] as const
-const fmtTel = (v: string) => { const d = v.replace(/\D/g, '').slice(0, 11); if (d.length <= 2) return d ? `(${d}` : ''; if (d.length <= 6) return `(${d.slice(0, 2)}) ${d.slice(2)}`; if (d.length <= 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`; return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}` }
 
 function Bot({ children }: { children: React.ReactNode }) {
   return (
@@ -63,7 +63,7 @@ export function ContatoPage({ done }: { done: number[][] | null }) {
   const back = (to: number) => { setSent(false); setStep(to); const k = STEPS[to]; setTxt(k === 'nome' ? a.nome : k === 'detalhe' ? a.detalhe : k === 'whats' ? a.whats : '') }
   // a mensagem no formato do WhatsApp, como o pedido da sacola: a equipe sabe na hora que veio do contato
   const msg = useMemo(() => ['*Contato pelo site da Seven*', '', `Olá! Sou ${a.nome.trim()}.`, `*Momento:* ${a.momento}`, `*Quero resolver:* ${a.foco.map(k => FOCOS.find(f => f[0] === k)?.[1]).filter(Boolean).join(', ') || 'ainda não sei'}`, ...(a.detalhe.trim() ? ['', a.detalhe.trim()] : []), ...(R ? ['', `_Meu Raio-X: ${R.total}/100, travando em ${R.low.n.toLowerCase()}_`] : [])].join('\n'), [a, R])
-  const envia = () => { if (SEVEN.wa) window.open(`https://wa.me/${SEVEN.wa}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener'); setSent(true); track('contato_enviado', { foco: a.foco.join(','), canal: 'whatsapp' }) }
+  const envia = () => { abreWhats(msg); setSent(true); track('contato_enviado', { foco: a.foco.join(','), canal: 'whatsapp' }) }
 
   const bots: React.ReactNode[] = [
     <>Oi! Aqui é a equipe da Seven. <b className="font-medium">Como você prefere ser chamado?</b></>,
@@ -110,7 +110,7 @@ export function ContatoPage({ done }: { done: number[][] | null }) {
             </motion.div>
           )}
           {sent && (
-            <Bot><span className="flex items-start gap-2"><Check className="mt-1 size-4 shrink-0 text-[var(--lv-hi)]" /><span>{SEVEN.wa ? <>Mensagem enviada para o WhatsApp da Seven. <span className="text-ink2">Se ele não abriu, toque em enviar de novo.</span></> : <>Mensagem pronta! <span className="text-ink2">Nesta prévia nada é enviado. Com o número da Seven configurado, este botão abre o WhatsApp com tudo preenchido.</span></>}</span></span></Bot>
+            <Bot><span className="flex items-start gap-2"><Check className="mt-1 size-4 shrink-0 text-[var(--lv-hi)]" /><span>{temWhats() ? <>A conversa abriu no WhatsApp da {quemAtende()}. <span className="text-ink2">Se ele não abriu, toque em enviar de novo.</span></> : <>Mensagem pronta! <span className="text-ink2">Nesta prévia nada é enviado. Com o número da Seven configurado, este botão abre o WhatsApp com tudo preenchido.</span></>}</span></span></Bot>
           )}
         </div>
 

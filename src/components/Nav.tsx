@@ -72,17 +72,17 @@ export function Header({ R, mode, onToggle, onRaioX, route, tone, lock }: { R: R
     <AnimatePresence>{open && <motion.button key="veil" type="button" aria-label="Fechar o menu" onClick={() => setOpen(false)} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }} className="fixed inset-0 z-40 hidden cursor-default bg-[#07070D]/55 backdrop-blur-[3px] lg:block" />}</AnimatePresence>
     <header data-mode={forced} className={`fixed inset-x-0 top-0 z-50 transition-[background-color,border-color] duration-500 ${solid || open || mob ? 'border-b border-line backdrop-blur-xl' : 'border-b border-transparent'}`}
       style={{ background: solid || open || mob ? 'color-mix(in srgb, var(--bg) 86%, transparent)' : 'transparent' }}>
-      <div className="relative mx-auto flex h-[72px] max-w-[1320px] items-center justify-between gap-4 px-5 md:px-10">
+      <div className="frame relative flex h-[72px] items-center justify-between gap-4">
         <a href="#/" aria-label="Seven, início" className="text-ink"><Logo h={28} /></a>
-        <nav aria-label="Principal" onMouseLeave={() => setHov(null)} className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-0.5 lg:flex">
+        <nav aria-label="Principal" onMouseLeave={() => setHov(null)} className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-2 lg:flex">
           <button type="button" onClick={click} onMouseEnter={() => setHov('sol')} aria-expanded={open} aria-controls="solucoes"
             className={`relative isolate inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-[14.5px] font-medium transition-colors ${open || FRONT_ROUTES.includes(route) ? 'text-ink' : 'text-ink2 hover:text-ink'}`}>
             {(open && hov !== 'precos' && hov !== 'contato') ? <span className="absolute inset-0 -z-10 rounded-full bg-ink/[.07]" /> : cap('sol')}
             Soluções<ChevronDown className={`size-4 transition-transform duration-300 ${open ? 'rotate-180' : ''}`} />
           </button>
-          <span className="flex items-center gap-1">{link('precos', 'Preços')}{link('contato', 'Contato')}</span>
+          <span className="flex items-center gap-2">{link('precos', 'Preços')}{link('contato', 'Contato')}</span>
         </nav>
-        <div className="flex items-center gap-1.5 md:gap-2">
+        <div className="flex items-center gap-1.5 md:gap-3">
           <button type="button" onClick={onToggle} aria-label={mode === 'dark' ? 'Mudar para o modo claro' : 'Mudar para o modo escuro'} className="grid size-10 place-items-center rounded-full text-ink transition hover:bg-card">
             <AnimatePresence mode="wait" initial={false}><motion.span key={mode} initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 90, opacity: 0 }} transition={{ duration: 0.25 }}>{mode === 'dark' ? <Sun className="size-[18px]" /> : <Moon className="size-[18px]" />}</motion.span></AnimatePresence>
           </button>

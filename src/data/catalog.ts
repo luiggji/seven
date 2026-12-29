@@ -16,11 +16,21 @@ export const PKG: Pkg[] = [
   { id: 'trafego', g: 'cr', n: 'Gestão de tráfego pago', p: 997, pl: 'implantação', m: 1497, man: 'mensal', d: 'Campanhas no Meta e no Google, dentro das regras da OAB. Os anúncios são pagos direto às plataformas.', inc: ['Implantação: contas, pixel e públicos', 'Campanhas com mensagem e destino', 'Ajustes toda semana', 'Relatório por conversas, não por curtidas'], need: ['Acesso às contas de anúncio, combinado pelo WhatsApp', 'A verba mensal para os anúncios'] },
 ]
 export const PK: Record<string, Pkg> = Object.fromEntries(PKG.map(p => [p.id, p]))
-// Contato e pagamento da Seven.
-// wa: o WhatsApp, só números, com DDI e DDD (ex.: 5543999999999). A sacola manda o pedido pronto para esse número,
-// e a equipe responde com o link de pagamento da InfinitePay (Pix ou cartão em até 12x).
-// email: o e-mail de contato da Seven. Vazio, o botão de e-mail não aparece no contato.
-export const SEVEN = { wa: '', email: '' }
+// Contato e pagamento da Seven, tudo num lugar só (o fluxo completo está em docs/ARQUITETURA-DE-PEDIDOS.md).
+// wa: o WhatsApp que recebe os pedidos, só números, com DDI e DDD (ex.: 5543999999999). Pode vir daqui ou da
+//     variável VITE_SEVEN_WA na Vercel. Por enquanto é o WhatsApp da Ellen Conrado (o da educação). Nunca usar os
+//     números do Conrado Advocacia: a Seven não divulga a advocacia (Estatuto da OAB, art. 1º, § 3º).
+// waNome e waFoto: o nome e a foto que a pessoa vê no topo da conversa, para ela não estranhar quem responde.
+// email: o e-mail de contato. Vazio, o botão de e-mail não aparece.
+// Quando a Seven tiver número próprio: trocar wa, waNome e waFoto (e deixar uma resposta automática no número antigo).
+const env = import.meta.env as Record<string, string | undefined>
+export const SEVEN = {
+  wa: String(env.VITE_SEVEN_WA || '').replace(/\D/g, ''),
+  waNome: env.VITE_SEVEN_WA_NOME || 'Ellen Conrado',
+  waPapel: env.VITE_SEVEN_WA_PAPEL || 'fundadora da Seven',
+  waFoto: 'assets/ellen-avatar.webp',
+  email: env.VITE_SEVEN_EMAIL || '',
+}
 export const metodos = () => 'Pix ou cartão em até 12x'
 export const LANC = { pct: 40, ate: new Date('2027-02-28T23:59:59-03:00') }
 export const CUPONS: Record<string, { pct: number; ate?: string }> = {}

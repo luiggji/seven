@@ -163,8 +163,8 @@ export function AreasPaginas() {
 /* ───────── Identidade visual: arraste para comparar ───────── */
 // Do lado com identidade, um escritório fictício com marca de verdade: monograma, cores, tipografia,
 // e tudo aplicado no site, no cartão, no WhatsApp e no Google. Do outro lado, o mesmo conteúdo sem cuidado.
-const BR = { ink: '#0F2A25', paper: '#F6F0E4', brass: '#C6A15B', sage: '#8FA89A', deep: '#173C35' }
-function Mono({ s = 40, line = BR.brass, fill = 'transparent', draw = false }: { s?: number; line?: string; fill?: string; draw?: boolean }) {
+export const BR = { ink: '#0F2A25', paper: '#F6F0E4', brass: '#C6A15B', sage: '#8FA89A', deep: '#173C35' }
+export function Mono({ s = 40, line = BR.brass, fill = 'transparent', draw = false }: { s?: number; line?: string; fill?: string; draw?: boolean }) {
   return (
     <svg viewBox="0 0 40 40" width={s} height={s} aria-hidden="true" className="shrink-0">
       <motion.path d="M8 36 V18 A12 12 0 0 1 32 18 V36 Z" fill={fill} stroke={line} strokeWidth="1.6" initial={draw ? { pathLength: 0 } : false} whileInView={draw ? { pathLength: 1 } : undefined} viewport={{ once: true }} transition={{ duration: 1.4, ease: 'easeInOut' }} />

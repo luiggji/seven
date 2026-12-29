@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { useDark } from '@/lib/mode'
 import { AnimatePresence, LayoutGroup, motion, useInView, useMotionValueEvent, useScroll } from 'motion/react'
-import { ArrowRight, ArrowUpRight, Bell, CalendarDays, Check, FileSpreadsheet, FileText, Globe, Mail, MessageCircle, MousePointerClick, Plus, Smartphone, Stamp, UserRound, Workflow } from 'lucide-react'
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, CalendarDays, Check, CheckCheck, FileSpreadsheet, FileText, Globe, Mail, MessageCircle, Plus, Smartphone, Stamp, UserRound, Workflow } from 'lucide-react'
+import { BR, Mono } from '@/components/presenca'
 import { EASE, Section, SH, reveal } from '@/components/ui/kit'
 import { Spot } from '@/components/ui/fx'
 import { AnimatedBeam } from '@/components/ui/beams'
 import { Chip, type Pin, type Side } from '@/components/ui/chip'
-import { AnimatedList, Iphone } from '@/components/ui/magic'
+import { Iphone } from '@/components/ui/magic'
 import { OrcChamada, openOrc } from '@/components/Orcamento'
 import { Logo } from '@/components/Logo'
 import { Faq } from '@/components/Faq'
@@ -307,175 +308,210 @@ function Montar() {
 }
 
 /* ───────── Sob medida: a automação acontecendo e um aplicativo de verdade na tela ───────── */
-/* a automação como experiência: escolha o que chega e veja o resto acontecer sozinho */
-type Ev = { I: typeof Mail; c: string; t: string; d: string }
-const GATILHOS: { I: typeof Mail; c: string; t: string; ev: Ev[] }[] = [
-  { I: MessageCircle, c: '#34C77B', t: 'WhatsApp', ev: [
-    { I: MessageCircle, c: '#34C77B', t: 'Mensagem no WhatsApp', d: 'Maria quer saber sobre pensão' },
-    { I: FileSpreadsheet, c: '#9C84FF', t: 'Contato salvo na planilha', d: 'Área: Família. Origem: WhatsApp' },
-    { I: CalendarDays, c: '#F2B705', t: 'Consulta marcada na agenda', d: 'Quinta, 14h, confirmação enviada' },
-    { I: Stamp, c: '#E05D8C', t: 'Contrato enviado para assinar', d: 'Honorários, assinatura digital' },
-  ] },
-  { I: Globe, c: '#9C8CFF', t: 'Site', ev: [
-    { I: Globe, c: '#9C8CFF', t: 'Formulário preenchido no site', d: 'João, inventário do pai' },
-    { I: FileSpreadsheet, c: '#9C84FF', t: 'Contato salvo na planilha', d: 'Área: Sucessões. Origem: Google' },
-    { I: CalendarDays, c: '#F2B705', t: 'Horário oferecido ao cliente', d: 'Terça, 10h ou quarta, 16h' },
-    { I: Bell, c: '#4C9BFF', t: 'Lista de documentos enviada', d: 'Certidão de óbito, RG, matrícula' },
-  ] },
-  { I: Mail, c: '#4C9BFF', t: 'E-mail', ev: [
-    { I: Mail, c: '#4C9BFF', t: 'Intimação chegou por e-mail', d: 'Processo 0001234, Vara de Família' },
-    { I: FileSpreadsheet, c: '#9C84FF', t: 'Prazo calculado e salvo', d: '15 dias úteis, vence dia 12' },
-    { I: CalendarDays, c: '#F2B705', t: 'Lembrete na agenda da equipe', d: 'Três dias antes do vencimento' },
-    { I: FileText, c: '#E05D8C', t: 'Minuta pedida ao estagiário', d: 'Contestação, pronta para revisar' },
-  ] },
+/* automações: as quatro telas da tarefa, na ordem em que ela acontece (chegou, salvou, marcou, respondeu).
+   Escolha por onde o contato chega e veja o resto acontecer sozinho. Nomes fictícios. */
+type Rota = { k: string; I: typeof Mail; c: string; inApp: string; who: string; txt: string; row: [string, string, string]; dia: number; hora: number; outApp: string; outI: typeof Mail; outC: string; out: string }
+const ROTAS: Rota[] = [
+  { k: 'WhatsApp', I: MessageCircle, c: '#34C77B', inApp: 'WhatsApp', who: 'Maria Souza', txt: 'Oi! Queria saber sobre a pensão do meu filho.', row: ['Maria Souza', 'Família', 'WhatsApp'], dia: 3, hora: 1, outApp: 'WhatsApp', outI: MessageCircle, outC: '#34C77B', out: 'Maria, sua consulta ficou para quinta, 14h. Traga o RG e a certidão do seu filho.' },
+  { k: 'Site', I: Globe, c: '#9C8CFF', inApp: 'Formulário do site', who: 'João Lima', txt: 'Inventário do meu pai. Por onde eu começo?', row: ['João Lima', 'Sucessões', 'Site'], dia: 1, hora: 0, outApp: 'E-mail', outI: Mail, outC: '#4C9BFF', out: 'João, separei terça às 10h. Traga a certidão de óbito, o RG e a matrícula do imóvel.' },
+  { k: 'E-mail', I: Mail, c: '#4C9BFF', inApp: 'E-mail', who: 'Ana Reis', txt: 'Divórcio consensual. Gostaria de agendar uma conversa.', row: ['Ana Reis', 'Família', 'E-mail'], dia: 2, hora: 2, outApp: 'WhatsApp', outI: MessageCircle, outC: '#34C77B', out: 'Ana, sua consulta ficou para quarta, 16h. O link da chamada chega 1 hora antes.' },
 ]
-const SAIDAS: [typeof Mail, string, string][] = [[FileSpreadsheet, '#B9A3FF', 'Planilha'], [CalendarDays, '#F2B705', 'Agenda'], [Stamp, '#E05D8C', 'Documento']]
-function Toast({ I, c, t, d }: Ev) {
+const SEMANA = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex'], HORAS = ['10h', '14h', '16h']
+const OCUP: [number, number][] = [[0, 1], [2, 0], [4, 2], [1, 2]]
+function Passo({ n, on, I, c, app, verbo, children }: { n: number; on: boolean; I: typeof Mail; c: string; app: string; verbo: string; children: React.ReactNode }) {
   return (
-    <div className="flex items-center gap-3 rounded-2xl border border-line bg-card/95 p-2.5 shadow-[0_10px_30px_-14px_rgba(21,18,43,.35)] backdrop-blur">
-      <span className="grid size-8 shrink-0 place-items-center rounded-xl" style={{ background: `${c}26`, color: c }}><I className="size-4" /></span>
-      <span className="min-w-0 flex-1"><span className="block truncate text-[12.5px] font-medium text-ink">{t}</span><span className="block truncate text-[11.5px] text-ink2">{d}</span></span>
-      <span className="text-[10.5px] text-mut">agora</span>
+    <div className={`relative flex min-h-0 flex-col overflow-hidden rounded-2xl border bg-card p-3 transition-[border-color,box-shadow,opacity] duration-500 ${on ? 'border-[color-mix(in_srgb,var(--acc)_60%,transparent)] shadow-[0_0_0_4px_color-mix(in_srgb,var(--acc)_13%,transparent)]' : 'border-line opacity-80'}`}>
+      <div className="flex items-center gap-2">
+        <span className="grid size-6 shrink-0 place-items-center rounded-lg" style={{ background: `${c}24`, color: c }}><I className="size-3.5" /></span>
+        <span className="hidden min-w-0 flex-1 truncate text-[11.5px] font-medium text-ink sm:block">{app}</span><span className="flex-1 sm:hidden" />
+        <span className={`shrink-0 text-[10.5px] transition-colors ${on ? 'text-acc' : 'text-mut'}`}>{n}. {verbo}</span>
+      </div>
+      <div className="mt-2.5 min-h-0 flex-1">{children}</div>
     </div>
   )
 }
 function Fluxo() {
-  const box = useRef<HTMLDivElement>(null), hub = useRef<HTMLDivElement>(null)
-  const ins = [useRef<HTMLButtonElement>(null), useRef<HTMLButtonElement>(null), useRef<HTMLButtonElement>(null)]
-  const outs = [useRef<HTMLSpanElement>(null), useRef<HTMLSpanElement>(null), useRef<HTMLSpanElement>(null)]
-  const [run, setRun] = useState({ k: 0, n: 0 }), [step, setStep] = useState(0), [touched, setTouched] = useState(false)
+  const [k, setK] = useState(0), [n, setN] = useState(0), [step, setStep] = useState(0), [touched, setTouched] = useState(false)
   const view = useRef<HTMLDivElement>(null)
   const inView = useInView(view, { margin: '-10%' })
-  // a sequência: chega (1), o núcleo processa (2), sai para planilha (3), agenda (4) e documento (5)
   useEffect(() => {
     if (!inView) return
     setStep(0)
-    const T = [0, 950, 1500, 2100, 2700].map((ms, j) => setTimeout(() => setStep(j + 1), 200 + ms))
-    const next = touched ? 0 : setTimeout(() => setRun(r => ({ k: (r.k + 1) % 3, n: r.n + 1 })), 6200)
+    const T = [200, 1100, 2000, 2900].map((ms, j) => setTimeout(() => setStep(j + 1), ms))
+    const next = touched ? 0 : setTimeout(() => { setK(x => (x + 1) % ROTAS.length); setN(x => x + 1) }, 7200)
     return () => { T.forEach(clearTimeout); if (next) clearTimeout(next) }
-  }, [run, inView, touched])
-  const g = GATILHOS[run.k]
-  const pick = (k: number) => { setTouched(true); setRun(r => ({ k, n: r.n + 1 })) }
+  }, [k, n, inView, touched])
+  const r = ROTAS[k]
+  const pop = { initial: { opacity: 0, y: 8, scale: 0.97 }, animate: { opacity: 1, y: 0, scale: 1 }, transition: { type: 'spring' as const, stiffness: 380, damping: 30 } }
+  const seta = (on: boolean, I: typeof Mail, pos: string) => (
+    <span aria-hidden="true" className={`absolute z-10 grid size-6 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border transition-all duration-500 ${on ? 'scale-100 border-transparent bg-acc text-white' : 'scale-90 border-line bg-bg text-mut'}`} style={{ left: pos.split(' ')[0], top: pos.split(' ')[1] }}><I className="size-3" /></span>
+  )
   return (
-    <div ref={view} className="relative flex h-full flex-col">
-      <div ref={box} className="relative flex items-center justify-between px-1 py-1">
-        <div className="grid gap-2.5">
-          {GATILHOS.map((x, j) => {
-            const on = run.k === j
-            return (
-              <button key={x.t} ref={ins[j]} type="button" onClick={() => pick(j)} aria-pressed={on}
-                className={`relative z-10 flex items-center gap-2 rounded-full border py-1 pl-1 pr-3 text-[12px] font-medium transition-all duration-300 ${on ? 'border-transparent bg-card text-ink shadow-[0_0_0_4px_color-mix(in_srgb,var(--acc)_14%,transparent)]' : 'border-line bg-card/60 text-ink2 hover:text-ink'}`}>
-                <span className="grid size-7 place-items-center rounded-full transition-colors" style={{ background: on ? x.c : `${x.c}22`, color: on ? '#fff' : x.c }}><x.I className="size-3.5" /></span>{x.t}
-              </button>
-            )
-          })}
-        </div>
-        <div ref={hub} className={`relative z-10 grid size-16 place-items-center rounded-full border border-[#B9A3FF]/50 bg-[#1A1440] transition-all duration-500 ${step === 2 ? 'scale-110 shadow-[0_0_0_10px_rgba(124,92,255,.18),0_0_70px_rgba(124,92,255,.9)]' : 'shadow-[0_0_0_8px_rgba(124,92,255,.10),0_0_40px_rgba(124,92,255,.45)]'}`}>
-          <span aria-hidden="true" className={`absolute inset-[5px] rounded-full border border-dashed border-[#B9A3FF]/50 transition-transform duration-[900ms] ${step >= 2 ? 'rotate-180' : ''}`} />
-          <img src="assets/seven-symbol.png" alt="" className="w-[44%]" />
-        </div>
-        <div className="grid gap-2.5">
-          {SAIDAS.map(([I, c, t], j) => {
-            const on = step >= j + 3
-            return (
-              <span key={t} className="flex flex-col items-center gap-1">
-                <span ref={outs[j]} className={`relative z-10 grid size-10 place-items-center rounded-full border bg-card transition-all duration-500 ${on ? 'scale-110 border-transparent' : 'border-line'}`} style={{ color: c, boxShadow: on ? `0 0 0 5px ${c}26, 0 0 24px ${c}66` : '0 0 0 5px color-mix(in srgb, var(--ink) 4%, transparent)' }}><I className="size-[17px]" />
-                  {on && <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} className="absolute -right-1 -top-1 grid size-4 place-items-center rounded-full bg-[#34C77B] text-white"><Check className="size-2.5" strokeWidth={3} /></motion.span>}
-                </span>
-                <span className="text-[10.5px] text-ink2">{t}</span>
-              </span>
-            )
-          })}
-        </div>
-        {ins.map((r, j) => <AnimatedBeam key={`i${j}${run.n}`} container={box} from={r} to={hub} fromSide="right" toSide="left" duration={0.9} repeatDelay={9} dots={false} c1={GATILHOS[j].c} c2="#B9A3FF" active={run.k === j && step >= 1 && step < 3} hot={run.k === j} rail={0.1} />)}
-        {outs.map((r, j) => <AnimatedBeam key={`o${j}${run.n}`} container={box} from={hub} to={r} fromSide="right" toSide="left" duration={0.75} repeatDelay={9} dots={false} c1="#B9A3FF" c2={SAIDAS[j][1]} active={step >= j + 2 && step < j + 4} hot={step >= j + 3} rail={0.1} />)}
-      </div>
-      <div className="relative mt-3 grid flex-1 content-start gap-2 overflow-hidden" style={{ maskImage: 'linear-gradient(180deg, #000 70%, transparent)' }}>
-        <AnimatePresence initial={false}>
-          {g.ev.map((e, j) => (j === 0 ? step >= 1 : step >= j + 2) && (
-            <motion.div key={`${run.n}${j}`} layout initial={{ opacity: 0, y: 14, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0 }} transition={{ type: 'spring', stiffness: 360, damping: 30 }}><Toast {...e} /></motion.div>
+    <div ref={view} className="flex h-full flex-col">
+      <div className="flex items-center gap-2">
+        <span className="hidden text-[11.5px] text-mut sm:inline">Chega por</span>
+        <div role="group" aria-label="Por onde o contato chega" className="inline-flex gap-1 rounded-full border border-line bg-card p-1">
+          {ROTAS.map((x, j) => (
+            <button key={x.k} type="button" aria-pressed={k === j} onClick={() => { setTouched(true); setK(j); setN(v => v + 1) }} className={`flex h-7 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 text-[11.5px] font-medium transition ${k === j ? 'bg-ink text-[var(--btn-ink)]' : 'text-ink2 hover:text-ink'}`}><x.I className="size-3.5" />{x.k}</button>
           ))}
-        </AnimatePresence>
+        </div>
+      </div>
+      <div className="relative mt-3 grid min-h-0 flex-1 grid-cols-2 grid-rows-2 gap-x-5 gap-y-4">
+        <Passo n={1} on={step >= 1} I={r.I} c={r.c} app={r.inApp} verbo="chegou">
+          <AnimatePresence mode="wait">{step >= 1 && (
+            <motion.div key={`a${n}`} {...pop}>
+              <p className="text-[10.5px] text-mut">{r.who}</p>
+              <p className={`mt-1 rounded-xl rounded-tl-[4px] px-2.5 py-1.5 text-[11.5px] leading-snug text-ink ${r.inApp === 'WhatsApp' ? 'bg-[#34C77B]/15' : 'bg-bg'}`}>{r.txt}</p>
+            </motion.div>
+          )}</AnimatePresence>
+        </Passo>
+        <Passo n={2} on={step >= 2} I={FileSpreadsheet} c="#9C84FF" app="Planilha de contatos" verbo="salvou">
+          <div className="grid text-[10px] leading-tight">
+            <div className="grid grid-cols-[1.25fr_1fr_1fr] gap-1 border-b border-line pb-1 text-mut"><span>Nome</span><span>Área</span><span>Origem</span></div>
+            {[['Carlos Dias', 'Trabalho', 'Google'], ['Lúcia Melo', 'Família', 'Indicação']].map(x => <div key={x[0]} className="grid grid-cols-[1.25fr_1fr_1fr] gap-1 border-b border-line py-1 text-ink2 opacity-60">{x.map(t => <span key={t} className="truncate">{t}</span>)}</div>)}
+            <AnimatePresence>{step >= 2 && (
+              <motion.div key={`b${n}`} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.45, ease: EASE }} className="-mx-1 grid grid-cols-[1.25fr_1fr_1fr] gap-1 rounded-md bg-acc/12 px-1 py-1 font-medium text-ink">{r.row.map(t => <span key={t} className="truncate">{t}</span>)}</motion.div>
+            )}</AnimatePresence>
+          </div>
+        </Passo>
+        <Passo n={4} on={step >= 4} I={r.outI} c={r.outC} app={r.outApp} verbo="respondeu">
+          <AnimatePresence mode="wait">{step >= 4 && (
+            <motion.div key={`d${n}`} {...pop} className="flex justify-end">
+              <p className={`max-w-[95%] rounded-xl rounded-tr-[4px] px-2.5 py-1.5 text-[11.5px] leading-snug text-ink ${r.outApp === 'WhatsApp' ? 'bg-[#34C77B]/15' : 'bg-bg'}`}>{r.out}<span className="mt-0.5 flex justify-end"><CheckCheck className="size-3.5 text-[#53BDEB]" /></span></p>
+            </motion.div>
+          )}</AnimatePresence>
+        </Passo>
+        <Passo n={3} on={step >= 3} I={CalendarDays} c="#F2B705" app="Agenda do escritório" verbo="marcou">
+          <div className="grid grid-cols-[22px_repeat(5,1fr)] gap-[3px] text-[9.5px]">
+            <span />{SEMANA.map(d => <span key={d} className="text-center text-mut">{d}</span>)}
+            {HORAS.map((h, hi) => [
+              <span key={h} className="self-center text-mut">{h}</span>,
+              ...SEMANA.map((d, di) => {
+                const novo = step >= 3 && di === r.dia && hi === r.hora
+                const occ = OCUP.some(([a, b]) => a === di && b === hi)
+                return (
+                  <span key={d + h} className={`relative h-[19px] rounded-[5px] ${occ ? 'bg-line2' : 'bg-bg'}`}>
+                    {novo && <motion.span key={`c${n}`} initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} transition={{ type: 'spring', stiffness: 420, damping: 24 }} className="absolute inset-0 grid place-items-center truncate rounded-[5px] bg-[#F2B705] px-0.5 text-[9px] font-medium text-[#2A2000]">{r.who.split(' ')[0]}</motion.span>}
+                  </span>
+                )
+              }),
+            ])}
+          </div>
+        </Passo>
+        {seta(step >= 2, ArrowRight, '50% 25%')}
+        {seta(step >= 3, ArrowDown, '75% 50%')}
+        {seta(step >= 4, ArrowLeft, '50% 75%')}
       </div>
     </div>
   )
 }
 
-/* o aplicativo: abas de verdade, e o aviso do estagiário caindo na tela de tempos em tempos */
-const APP_TABS: { t: string; items: { c: string; t: string; d: string; I: typeof Mail }[] }[] = [
-  { t: 'Hoje', items: [
-    { I: FileText, c: '#B9A3FF', t: 'Peça pronta para revisar', d: 'Ação de alimentos, minuta' },
-    { I: UserRound, c: '#34C77B', t: 'Cliente enviou documentos', d: 'RG e comprovante de renda' },
-    { I: CalendarDays, c: '#4C9BFF', t: 'Audiência sexta, 9h', d: 'Lembrete enviado à cliente' },
-  ] },
-  { t: 'Prazos', items: [
-    { I: Bell, c: '#F2B705', t: 'Contestação vence amanhã', d: 'Vara de Família, 2 dias úteis' },
-    { I: Bell, c: '#F2B705', t: 'Réplica em 5 dias', d: 'Ação de cobrança' },
-    { I: Check, c: '#34C77B', t: 'Recurso protocolado', d: 'Ontem, 17h' },
-  ] },
-  { t: 'Clientes', items: [
-    { I: UserRound, c: '#E05D8C', t: 'Maria Souza', d: 'Alimentos, aguardando audiência' },
-    { I: UserRound, c: '#9C84FF', t: 'João Lima', d: 'Inventário, documentos ok' },
-    { I: UserRound, c: '#4C9BFF', t: 'Ana Prado', d: 'Divórcio, minuta em revisão' },
-  ] },
-]
+/* o aplicativo do cliente do escritório, com a marca do escritório (Prado Advocacia, fictício):
+   o aviso de novidade, a fase do processo e o envio de documento pela câmera. */
+const CENAS = ['Aviso de novidade', 'Fase do processo', 'Envio de documento']
+const FASES: [string, string][] = [['Documentos reunidos', '02/01'], ['Petição protocolada', '09/01'], ['Audiência marcada', '12/02, 14h'], ['Acordo homologado', ''], ['Processo encerrado', '']]
 function AppMock() {
-  const [tab, setTab] = useState(0), [ping, setPing] = useState(false), [touched, setTouched] = useState(false)
+  const [c, setC] = useState(0), [sub, setSub] = useState(0), [touched, setTouched] = useState(false)
   const view = useRef<HTMLDivElement>(null)
   const inView = useInView(view, { margin: '-10%' })
   useEffect(() => {
     if (!inView) return
-    const a = setInterval(() => { setPing(true); setTimeout(() => setPing(false), 2600) }, 6000)
-    const b = touched ? 0 : setInterval(() => setTab(t => (t + 1) % 3), 3400)
-    return () => { clearInterval(a); if (b) clearInterval(b) }
-  }, [inView, touched])
-  const T = APP_TABS[tab]
+    setSub(0)
+    const T = [700, 1600].map((ms, j) => setTimeout(() => setSub(j + 1), ms))
+    const next = touched ? 0 : setTimeout(() => setC(x => (x + 1) % CENAS.length), 4200)
+    return () => { T.forEach(clearTimeout); if (next) clearTimeout(next) }
+  }, [c, inView, touched])
+  const ink = BR.ink, paper = BR.paper, brass = BR.brass
   return (
-    <div ref={view} className="relative h-[322px] overflow-hidden" style={{ maskImage: 'linear-gradient(180deg, #000 74%, transparent)' }}>
-      <motion.div initial={{ y: 40 }} whileInView={{ y: 0 }} viewport={{ once: true }} transition={{ duration: 1.2, ease: EASE }} className="mx-auto w-[236px]">
-        <Iphone>
-          <div className="relative flex size-full flex-col bg-[linear-gradient(180deg,#191433,#0D0B1A)] px-3.5 pt-11 text-white">
-            <AnimatePresence>
-              {ping && (
-                <motion.div initial={{ y: -70, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -70, opacity: 0 }} transition={{ type: 'spring', stiffness: 380, damping: 28 }}
-                  className="absolute inset-x-2 top-8 z-20 flex items-center gap-2 rounded-2xl border border-white/10 bg-[#2A2350]/95 p-2 shadow-xl backdrop-blur">
-                  <span className="grid size-6 shrink-0 place-items-center rounded-lg bg-[#7C5CFF]"><img src="assets/seven-symbol.png" alt="" className="w-[55%]" /></span>
-                  <span className="min-w-0"><span className="block text-[9px] font-medium">Estagiário de IA</span><span className="block truncate text-[8.5px] text-white/60">A contestação está pronta para revisar</span></span>
-                </motion.div>
-              )}
-            </AnimatePresence>
-            <div className="flex items-center justify-between">
-              <span><span className="block text-[10px] text-white/45">Segunda, 21</span><span className="block text-[15px] font-medium tracking-[-0.01em]">Seu escritório</span></span>
-              <span className="grid size-7 place-items-center rounded-full bg-[#7C5CFF] text-[10px] font-medium">EC</span>
-            </div>
-            <div className="mt-3 grid grid-cols-3 gap-1 rounded-xl bg-white/[.06] p-1">
-              {APP_TABS.map((x, j) => (
-                <button key={x.t} type="button" onClick={() => { setTouched(true); setTab(j) }} className="relative rounded-lg py-1 text-[9.5px] font-medium">
-                  {tab === j && <motion.span layoutId="app-tab" className="absolute inset-0 rounded-lg bg-[#7C5CFF]" transition={{ type: 'spring', stiffness: 420, damping: 32 }} />}
-                  <span className={`relative ${tab === j ? 'text-white' : 'text-white/55'}`}>{x.t}</span>
-                </button>
-              ))}
-            </div>
-            <div className="mt-2.5 grid gap-1.5">
-              <AnimatePresence mode="popLayout" initial={false}>
-                {T.items.map((x, j) => (
-                  <motion.div key={`${tab}${x.t}`} initial={{ opacity: 0, x: 18 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -18 }} transition={{ duration: 0.35, ease: EASE, delay: j * 0.05 }} className="flex items-center gap-2 rounded-xl bg-white/[.07] p-2">
-                    <span className="grid size-6 shrink-0 place-items-center rounded-lg" style={{ background: `${x.c}2E`, color: x.c }}><x.I className="size-3" /></span>
-                    <span className="min-w-0"><span className="block text-[9.5px] font-medium leading-tight">{x.t}</span><span className="block truncate text-[8.5px] text-white/50">{x.d}</span></span>
+    <div ref={view} className="relative flex h-full items-start justify-center gap-7">
+      <ol className="hidden w-[176px] shrink-0 gap-1.5 self-center sm:grid" aria-label="O que o aplicativo faz">
+        {CENAS.map((t, j) => (
+          <li key={t}><button type="button" aria-pressed={c === j} onClick={() => { setTouched(true); setC(j) }} className={`flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-[12.5px] transition ${c === j ? 'bg-card text-ink shadow-[0_0_0_1px_var(--line)]' : 'text-ink2 hover:text-ink'}`}>
+            <span className={`grid size-6 shrink-0 place-items-center rounded-full text-[11px] font-medium ${c === j ? 'bg-ink text-[var(--btn-ink)]' : 'border border-line2'}`}>{j + 1}</span>{t}</button></li>
+        ))}
+      </ol>
+      <div className="relative h-[322px] w-[228px] shrink-0 overflow-hidden" style={{ maskImage: 'linear-gradient(180deg, #000 80%, transparent)' }}>
+        <motion.div initial={{ y: 40 }} whileInView={{ y: 0 }} viewport={{ once: true }} transition={{ duration: 1.2, ease: EASE }}>
+          <Iphone>
+            <div className="relative size-full overflow-hidden" style={{ background: paper, color: ink }}>
+              <div className="flex items-center gap-2 px-4 pb-3 pt-10" style={{ background: ink, color: paper }}>
+                <Mono s={22} line={brass} /><span className="text-[11px] font-medium tracking-[0.16em]">PRADO</span>
+                <span className="ml-auto grid size-6 place-items-center rounded-full text-[9px] font-medium" style={{ background: brass, color: ink }}>MS</span>
+              </div>
+              <AnimatePresence mode="wait">
+                {c === 0 && (
+                  <motion.div key="home" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }} className="px-4 pt-4">
+                    <p className="text-[10px] opacity-60">Olá, Maria</p>
+                    <p className="text-[15px] font-medium leading-tight" style={{ fontFamily: 'var(--font-serif)' }}>Seu processo</p>
+                    <div className="mt-3 rounded-2xl p-3" style={{ background: '#fff', boxShadow: '0 1px 0 rgba(15,42,37,.08)' }}>
+                      <p className="text-[11px] font-medium">Divórcio consensual</p>
+                      <p className="mt-0.5 text-[9.5px] opacity-60">Fase 3 de 5, audiência marcada</p>
+                      <div className="mt-2 flex gap-1">{FASES.map((_, j) => <span key={j} className="h-1 flex-1 rounded-full" style={{ background: j < 3 ? brass : 'rgba(15,42,37,.12)' }} />)}</div>
+                    </div>
+                    <div className="mt-2 grid grid-cols-2 gap-2 text-[9.5px]">
+                      <div className="rounded-xl p-2.5" style={{ background: '#fff' }}><FileText className="size-3.5" style={{ color: brass }} /><p className="mt-1.5 font-medium">Documentos</p><p className="opacity-60">1 pendente</p></div>
+                      <div className="rounded-xl p-2.5" style={{ background: '#fff' }}><MessageCircle className="size-3.5" style={{ color: brass }} /><p className="mt-1.5 font-medium">Conversa</p><p className="opacity-60">com a equipe</p></div>
+                    </div>
+                    <AnimatePresence>{sub >= 1 && (
+                      <motion.div initial={{ y: -90, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -90, opacity: 0 }} transition={{ type: 'spring', stiffness: 360, damping: 28 }}
+                        className="absolute inset-x-2 top-8 z-20 flex items-start gap-2 rounded-2xl p-2.5 text-white shadow-xl" style={{ background: 'rgba(23,32,30,.94)' }}>
+                        <span className="grid size-6 shrink-0 place-items-center rounded-lg" style={{ background: ink, boxShadow: `inset 0 0 0 1px ${brass}` }}><Mono s={16} line={brass} /></span>
+                        <span className="min-w-0"><span className="flex justify-between text-[9px] opacity-70"><span>Prado Advocacia</span><span>agora</span></span><span className="block text-[10px] font-medium leading-snug">Seu processo teve uma novidade</span><span className="block text-[9px] leading-snug opacity-70">A audiência foi marcada para 12/02, às 14h.</span></span>
+                      </motion.div>
+                    )}</AnimatePresence>
                   </motion.div>
-                ))}
+                )}
+                {c === 1 && (
+                  <motion.div key="fase" initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -16 }} transition={{ duration: 0.35, ease: EASE }} className="px-4 pt-4">
+                    <p className="text-[15px] font-medium leading-tight" style={{ fontFamily: 'var(--font-serif)' }}>Divórcio consensual</p>
+                    <p className="text-[9.5px] opacity-60">Vara de Família, atualizado hoje</p>
+                    <ol className="mt-3 grid">{FASES.map(([t, d], j) => {
+                      const done = j < 2 || (j === 2 && sub >= 1), cur = j === 2
+                      return (
+                        <li key={t} className="relative grid grid-cols-[18px_1fr] gap-2 pb-2.5">
+                          {j < FASES.length - 1 && <span className="absolute bottom-0 left-[8.5px] top-[18px] w-px" style={{ background: j < 2 ? brass : 'rgba(15,42,37,.15)' }} />}
+                          <span className="relative grid size-[18px] place-items-center rounded-full" style={{ background: done ? brass : 'transparent', boxShadow: done ? undefined : 'inset 0 0 0 1.5px rgba(15,42,37,.25)' }}>
+                            {done && <Check className="size-2.5" style={{ color: ink }} strokeWidth={3} />}
+                            {cur && sub >= 1 && <motion.span initial={{ scale: 1, opacity: 0.6 }} animate={{ scale: 2.1, opacity: 0 }} transition={{ duration: 1.4, repeat: Infinity }} className="absolute inset-0 rounded-full" style={{ background: brass }} />}
+                          </span>
+                          <span className="text-[10.5px] leading-tight"><span className={`block ${cur ? 'font-medium' : ''}`} style={{ opacity: j > 2 ? 0.45 : 1 }}>{t}</span>{d && <span className="block text-[9px] opacity-60">{d}</span>}</span>
+                        </li>
+                      )
+                    })}</ol>
+                  </motion.div>
+                )}
+                {c === 2 && (
+                  <motion.div key="doc" initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -16 }} transition={{ duration: 0.35, ease: EASE }} className="px-4 pt-4">
+                    <p className="text-[15px] font-medium leading-tight" style={{ fontFamily: 'var(--font-serif)' }}>Enviar documento</p>
+                    <p className="text-[9.5px] opacity-60">Comprovante de renda</p>
+                    <div className="relative mt-2.5 grid h-[104px] place-items-center overflow-hidden rounded-2xl" style={{ background: '#1B2422' }}>
+                      <div className="h-[76px] w-[58px] rounded-[4px] bg-[#EDE9DF] p-2">{[1, 0.8, 0.9, 0.6, 0.85, 0.5].map((w, j) => <span key={j} className="mb-1.5 block h-[3px] rounded-full bg-[#0F2A25]/25" style={{ width: `${w * 100}%` }} />)}</div>
+                      {['left-5 top-3 border-l-2 border-t-2', 'right-5 top-3 border-r-2 border-t-2', 'bottom-3 left-5 border-b-2 border-l-2', 'bottom-3 right-5 border-b-2 border-r-2'].map(p => <span key={p} className={`absolute size-4 rounded-[3px] ${p}`} style={{ borderColor: brass }} />)}
+                      <AnimatePresence>{sub === 1 && <motion.span initial={{ opacity: 0.9 }} animate={{ opacity: 0 }} transition={{ duration: 0.5 }} className="absolute inset-0 bg-white" />}</AnimatePresence>
+                    </div>
+                    <AnimatePresence mode="wait">{sub < 2 ? (
+                      <motion.div key="cam" exit={{ opacity: 0 }} className="mt-2.5 flex justify-center"><span className="grid size-10 place-items-center rounded-full" style={{ boxShadow: `inset 0 0 0 2px ${ink}` }}><span className="size-7 rounded-full" style={{ background: ink }} /></span></motion.div>
+                    ) : (
+                      <motion.div key="ok" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="mt-2.5 flex items-center gap-2 rounded-xl p-2.5 text-[10px]" style={{ background: '#fff' }}>
+                        <span className="grid size-6 place-items-center rounded-full" style={{ background: brass }}><Check className="size-3" style={{ color: ink }} strokeWidth={3} /></span>
+                        <span><span className="block font-medium">Enviado para a equipe</span><span className="block opacity-60">Falta: certidão de casamento</span></span>
+                      </motion.div>
+                    )}</AnimatePresence>
+                  </motion.div>
+                )}
               </AnimatePresence>
             </div>
-          </div>
-        </Iphone>
-      </motion.div>
+          </Iphone>
+        </motion.div>
+      </div>
     </div>
   )
 }
+
 function SobMedida() {
   const cards = [
-    { id: 'diag', I: Workflow, t: 'Automações sob medida', price: brl(PK.diag.p), sub: `diagnóstico, projetos a partir de ${brl(PK.diag.proj || 0)}`, vis: <Fluxo />, cap: 'Clique no que chegou e veja o resto acontecer sozinho. Nomes fictícios.' },
-    { id: 'proto', I: Smartphone, t: 'Aplicativo sob medida', price: brl(PK.proto.p), sub: `protótipo, projetos a partir de ${brl(PK.proto.proj || 0)}`, vis: <AppMock />, cap: 'Toque nas abas. O seu aplicativo nasce do problema que só o seu escritório tem.' },
+    { id: 'diag', I: Workflow, t: 'Automações sob medida', price: brl(PK.diag.p), sub: `diagnóstico, projetos a partir de ${brl(PK.diag.proj || 0)}`, vis: <Fluxo />, cap: 'Escolha por onde o contato chega e veja o resto acontecer sozinho. Nomes fictícios.' },
+    { id: 'proto', I: Smartphone, t: 'Aplicativo sob medida', price: brl(PK.proto.p), sub: `protótipo, projetos a partir de ${brl(PK.proto.proj || 0)}`, vis: <AppMock />, cap: 'O aplicativo do seu cliente, com a marca do seu escritório. Exemplo fictício.' },
   ]
   return (
     <Section id="sob-medida" label="Sob medida">
@@ -487,7 +523,7 @@ function SobMedida() {
               <article className="flex h-full flex-col overflow-hidden rounded-[28px] border border-line bg-card">
                 <div className="stage relative overflow-hidden border-b border-line p-5 pb-4">
                   <span aria-hidden="true" className="stage-dots absolute inset-0 opacity-60" style={{ maskImage: 'radial-gradient(ellipse at 50% 30%, #000, transparent 70%)' }} />
-                  <div className="relative h-[338px]">{vis}</div><p className="relative mt-1 text-center text-[11.5px] text-mut">{cap}</p>
+                  <div className="relative h-[410px] sm:h-[338px]">{vis}</div><p className="relative mt-1 text-center text-[11.5px] text-mut">{cap}</p>
                 </div>
                 <div className="flex flex-1 flex-col p-7 md:p-8">
                   <I className="size-6 text-acc" />
