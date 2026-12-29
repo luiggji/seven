@@ -53,12 +53,33 @@ export const GLYPH: Record<string, (p: Paint) => ReactNode> = {
   pr: ({ ink, acc }) => <G><path d="M12 21s-6.5-5.4-6.5-10.4a6.5 6.5 0 0 1 13 0C18.5 15.6 12 21 12 21z" stroke={ink} /><circle cx="12" cy="10.4" r="2.4" fill={acc} stroke="none" /></G>,
 }
 
+// as marcas das frentes, para cada uma ser reconhecida de longe: o rosto da Ellen na Educação, o 7 do 7Box,
+// um chip com o símbolo da Seven na Tecnologia e o alfinete do mapa na Presença
+const FRONT_MARK: Record<string, (big: boolean) => ReactNode> = {
+  box7: big => <BoxMark className={big ? 'size-[26px]' : 'size-[21px]'} />,
+  tc: big => (
+    <span className={`relative grid place-items-center ${big ? 'size-[26px]' : 'size-[21px]'}`}>
+      <svg viewBox="0 0 24 24" className="absolute inset-0 size-full" fill="none" aria-hidden="true">
+        {[8, 12, 16].map(v => <g key={v} stroke="#B9A3FF" strokeWidth="1.4" strokeLinecap="round"><path d={`M${v} 1.5v3M${v} 19.5v3M1.5 ${v}h3M19.5 ${v}h3`} /></g>)}
+        <rect x="4.5" y="4.5" width="15" height="15" rx="3" fill="#1A1440" stroke="#B9A3FF" strokeWidth="1.2" />
+      </svg>
+      <img src="assets/seven-symbol.png" alt="" className="relative w-[46%]" />
+    </span>
+  ),
+  pr: big => (
+    <svg viewBox="0 0 24 24" className={big ? 'size-[26px]' : 'size-[21px]'} aria-hidden="true">
+      <defs><linearGradient id="prmk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#C9BEFF" /><stop offset="1" stopColor="#7C5CFF" /></linearGradient></defs>
+      <path d="M12 22s-7-5.8-7-11.2a7 7 0 0 1 14 0C19 16.2 12 22 12 22z" fill="url(#prmk)" />
+      <circle cx="12" cy="10.6" r="2.7" fill="#15102F" />
+    </svg>
+  ),
+}
 export function MenuIcon({ id, k, size = 'md' }: { id: string; k: Door; size?: 'sm' | 'md' }) {
-  const t = TILE[k], draw = GLYPH[id] ?? GLYPH[k]
+  const t = TILE[k], mark = FRONT_MARK[id], draw = GLYPH[id] ?? GLYPH[k]
   return (
     <span className={`relative grid shrink-0 place-items-center overflow-hidden border border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,.08)] ${size === 'sm' ? 'size-8 rounded-[9px]' : 'size-10 rounded-[11px]'}`} style={{ background: t.bg }}>
       <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1/2" style={{ background: 'linear-gradient(180deg, rgba(255,255,255,.07), transparent)' }} />
-      <span className="relative">{draw ? draw(t) : null}</span>
+      {id === 'ed' ? <img src="assets/ellen-avatar.webp" alt="" className="absolute inset-0 size-full object-cover" /> : <span className="relative grid place-items-center">{mark ? mark(size === 'md') : draw ? draw(t) : null}</span>}
     </span>
   )
 }
