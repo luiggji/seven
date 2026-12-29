@@ -65,13 +65,13 @@ Paleta, fontes e tokens: `src/index.css` (@theme). Modo claro lavanda e modo esc
 - Os valores ficam em `src/data/orcamento.ts`. São um rascunho até a Ellen e o Luiggi aprovarem.
 
 ## V13 (29/12/2026, revisão do Luiggi)
-- Pagamento: a sacola da Seven usa a **Stripe** (decisão da Ellen, confirmada pelo Luiggi em 28/12/2026). Substitui a InfinitePay. O 7Box continua com a Stripe dele, e a Educação vende no site da Ellen.
-- A sacola só tem serviços de preço fixo. Sob medida (aplicativo, automações) não entra: vai pelo Raio-X de orçamento, e o link de pagamento segue depois da proposta.
-- Stripe no Brasil: sem parcelamento no cartão; Pix só por convite e só em pagamento único. Enquanto `SEVEN.pix` for `false`, o site fala só em cartão.
-- Com implantação e mensalidade no mesmo pedido, a implantação é cobrada na hora e a mensalidade começa no 2º mês. Só mensalidade (ex.: gestão do Google): cobrada na hora e depois todo mês.
+- Pagamento (corrigido em 29/12/2026): a Seven recebe pela **InfinitePay**, como a Ellen preferiu: Pix ou cartão em até 12x. A Stripe saiu (não parcela no Brasil e o Pix lá é por convite). O 7Box continua com a Stripe dele.
+- A sacola não processa pagamento: monta o pedido (número, itens, valores, dados da pessoa) e manda pronto para o WhatsApp da Seven (`SEVEN.wa`). A equipe responde com o link da InfinitePay. Sem número configurado, a sacola roda em modo de prévia.
+- A sacola só tem serviços de preço fixo. Sob medida (aplicativo, automações) vai pelo Raio-X de orçamento, e o link segue depois da proposta.
+- Hospedagem na Vercel. A fase 1 é estática, sem função de servidor. A fase 2 (link gerado pela API da InfinitePay, webhook e admin) precisa de camadas de segurança, porque o webhook da InfinitePay não tem assinatura: confirmar cada pagamento pela consulta de status, comparar o valor com o pedido salvo, aceitar só pedido real e pendente, ignorar repetições e usar um token secreto por pedido no endereço do webhook.
 - Gestão mensal do Perfil no Google: **R$ 197/mês** (era R$ 297). No combo Google + landing, os R$ 97/mês são só da landing; a gestão do Google aparece à parte, como opcional.
 - O combo Google + landing entra na sacola no lugar do Google e da landing separados.
-- Orçamento sob medida: **faixa média por porte**. Uma pergunta de porte escolhe a faixa; nenhuma outra resposta mexe no preço. As outras perguntas são, em geral, escritas (dá para escrever à vontade ou colar um texto pronto).
+- Orçamento sob medida: **valor de entrada por porte, "a partir de", sem teto** (para ninguém se fixar num máximo). Aplicativo: a partir de R$ 10.000, R$ 20.000 e R$ 40.000. Automações: a partir de R$ 1.497, R$ 2.997 e R$ 5.997. Os pacotes de site mantêm o preço exato. Nenhuma outra resposta mexe no preço; as outras perguntas são, em geral, escritas.
 - Raio-X do escritório: as 7 perguntas e a pontuação continuam as mesmas; o resultado ganhou um campo opcional "nas suas palavras", que vai no PDF e no contato.
 - Card do Luiggi: só "Luiggi", "Desenvolvedor de softwares e aplicativos", em formato de README. O nome completo não aparece no site.
 - Feixes animados: cometas por offset-path, todos no mesmo relógio da página, sem filtro de desfoque. Nada para no meio: sequência em ciclo curto ou fluxo contínuo.

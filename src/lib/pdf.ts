@@ -100,7 +100,7 @@ export async function orcPdf(s: Svc, a: Ans, e: Est, who: string) {
   const pages = doc.getNumberOfPages()
   for (let k = 1; k <= pages; k++) {
     doc.setPage(k); doc.setFontSize(8.5); doc.setTextColor(...mut)
-    doc.text(s.kind === 'fixo' ? 'Preço da tabela da Seven. A equipe confirma os detalhes antes de começar.' : 'Faixa média para projetos deste porte. O valor fechado vem na proposta, depois de uma conversa com a Seven.', M, 289, { maxWidth: W - 2 * M - 12 })
+    doc.text(s.kind === 'fixo' ? 'Preço da tabela da Seven. A equipe confirma os detalhes antes de começar.' : e.aPartir ? 'Valor de entrada para projetos deste porte. O valor fechado vem na proposta, depois de uma conversa com a Seven.' : 'Preço da tabela para este porte. A equipe confirma os detalhes antes de começar.', M, 289, { maxWidth: W - 2 * M - 12 })
     if (pages > 1) doc.text(`${k}/${pages}`, W - M, 289, { align: 'right' })
   }
   const name = `Orçamento Seven - ${s.n}${who ? ' - ' + who.replace(/[^\p{L}\p{N} ._-]/gu, '').trim().slice(0, 40) : ''}.pdf`

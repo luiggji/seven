@@ -1,9 +1,0 @@
-# Deploy na Netlify: site estático em dist/ e a função do checkout da Stripe em netlify/functions/.
-# No painel: STRIPE_SECRET_KEY, VITE_CHECKOUT_URL=/api/checkout e, quando a Stripe liberar, STRIPE_PIX=1.
-[build]
-  command = "npm run build"
-  publish = "dist"
-
-[functions]
-  directory = "netlify/functions"
-  node_bundler = "esbuild"

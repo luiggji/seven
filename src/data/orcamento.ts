@@ -1,14 +1,15 @@
 import { AREAS, LANC, PK, brl, iaFull, iaMo, lancOn, lp } from '@/data/catalog'
 
 // Raio-X de orçamento da Tecnologia e da Presença.
-// Sob medida (aplicativo, automações, site): uma pergunta de porte escolhe a FAIXA MÉDIA de projetos daquele tamanho.
-// Nenhuma outra resposta mexe no preço. As outras perguntas são para entender o projeto, quase todas escritas,
+// Sob medida (aplicativo, automações, site): uma pergunta de porte escolhe o VALOR DE ENTRADA ("a partir de") de
+// projetos daquele tamanho, sem teto, para ninguém se fixar num máximo. Nenhuma outra resposta mexe no preço. As outras perguntas são para entender o projeto, quase todas escritas,
 // para a primeira conversa já começar sabendo o que a pessoa quer.
 // Preço fixo (Estagiário de IA, landing page, Perfil no Google): o preço da tabela e um briefing curto.
 //
-// TABELA-RASCUNHO: as faixas por porte são uma proposta para a Ellen e o Luiggi aprovarem. Ajuste aqui, num lugar só.
+// TABELA: valores de entrada por porte combinados com o Luiggi em 29/12/2026. Ajuste aqui, num lugar só.
+// hi ausente = "a partir de"; hi igual a lo = preço exato (os pacotes de site).
 
-export type Porte = { t: string; d: string; lo: number; hi: number; mo: number; wk: [number, number]; lanc?: boolean }
+export type Porte = { t: string; d: string; lo: number; hi?: number; mo: number; wk: [number, number]; lanc?: boolean }
 export type Opt = { t: string; d?: string; mo?: number; addon?: string }
 export type Q = {
   k: string; s: string; t: string; d?: string
@@ -25,23 +26,23 @@ export type Svc = {
 export type Ans = Record<string, number | number[] | string | undefined>
 
 const PORTE_APP: Porte[] = [
-  { t: 'Essencial', d: 'Uma função principal, até 6 telas. Ex.: um portal onde o cliente acompanha o próprio processo.', lo: 15000, hi: 25000, mo: 397, wk: [6, 10] },
-  { t: 'Profissional', d: 'Algumas áreas, de 7 a 15 telas, com acesso para a equipe e para os clientes. Ex.: cadastro de casos com agenda e avisos.', lo: 25000, hi: 45000, mo: 597, wk: [10, 16] },
-  { t: 'Completo', d: 'Várias áreas, mais de 15 telas, aplicativo nas lojas ou ligação com outros sistemas. Ex.: o sistema do escritório com um app para os clientes.', lo: 45000, hi: 80000, mo: 897, wk: [16, 24] },
-  { t: 'Ainda não sei', d: 'A gente descobre junto no protótipo. A faixa abaixo vai do Essencial ao Profissional.', lo: 15000, hi: 45000, mo: 397, wk: [6, 16] },
+  { t: 'Essencial', d: 'Uma função principal, até 6 telas. Ex.: um portal onde o cliente acompanha o próprio processo.', lo: 10000, mo: 397, wk: [6, 10] },
+  { t: 'Profissional', d: 'Algumas áreas, de 7 a 15 telas, com acesso para a equipe e para os clientes. Ex.: cadastro de casos com agenda e avisos.', lo: 20000, mo: 597, wk: [10, 16] },
+  { t: 'Completo', d: 'Várias áreas, mais de 15 telas, aplicativo nas lojas ou ligação com outros sistemas. Ex.: o sistema do escritório com um app para os clientes.', lo: 40000, mo: 897, wk: [16, 24] },
+  { t: 'Ainda não sei', d: 'A gente descobre junto no protótipo, e o valor fecha antes de começar.', lo: 10000, mo: 397, wk: [6, 16] },
 ]
 const PORTE_AUTO: Porte[] = [
-  { t: 'Uma tarefa', d: 'Ex.: o contato que chega pelo WhatsApp vai sozinho para a planilha e para a agenda.', lo: 1497, hi: 2997, mo: 147, wk: [2, 3] },
-  { t: 'Algumas tarefas', d: 'De 2 a 4 tarefas ligadas. Ex.: do primeiro contato ao contrato enviado para assinar.', lo: 3000, hi: 6000, mo: 247, wk: [3, 6] },
-  { t: 'A rotina inteira', d: '5 tarefas ou mais, ou com IA lendo e resumindo mensagens e documentos no meio do caminho.', lo: 6000, hi: 12000, mo: 397, wk: [6, 10] },
-  { t: 'Ainda não sei', d: 'O diagnóstico mapeia com você. A faixa abaixo vai de uma tarefa a algumas.', lo: 1497, hi: 6000, mo: 147, wk: [2, 6] },
+  { t: 'Uma tarefa', d: 'Ex.: o contato que chega pelo WhatsApp vai sozinho para a planilha e para a agenda.', lo: 1497, mo: 147, wk: [2, 3] },
+  { t: 'Algumas tarefas', d: 'De 2 a 4 tarefas ligadas. Ex.: do primeiro contato ao contrato enviado para assinar.', lo: 2997, mo: 247, wk: [3, 6] },
+  { t: 'A rotina inteira', d: '5 tarefas ou mais, ou com IA lendo e resumindo mensagens e documentos no meio do caminho.', lo: 5997, mo: 397, wk: [6, 10] },
+  { t: 'Ainda não sei', d: 'O diagnóstico mapeia com você, e a proposta sai com preço fechado por tarefa.', lo: 1497, mo: 147, wk: [2, 6] },
 ]
 const PORTE_SITE: Porte[] = [
   { t: 'Essencial', d: 'Até 4 páginas: início, sobre, áreas e contato.', lo: PK.site1.p, hi: PK.site1.p, mo: PK.site1.m || 197, wk: [2, 3], lanc: true },
   { t: 'Profissional', d: 'Até 8 páginas, com uma página para cada área de atuação e a equipe.', lo: PK.site2.p, hi: PK.site2.p, mo: PK.site2.m || 197, wk: [3, 5], lanc: true },
   { t: 'Avançado', d: 'Até 15 páginas, com artigos por área e integrações.', lo: PK.site3.p, hi: PK.site3.p, mo: PK.site3.m || 297, wk: [5, 8], lanc: true },
-  { t: 'Sob medida', d: 'Mais de 15 páginas, área do cliente com login ou versão em outro idioma.', lo: 7997, hi: 11997, mo: 397, wk: [8, 12] },
-  { t: 'Ainda não sei', d: 'A gente define junto. A faixa abaixo vai do Essencial ao Avançado.', lo: PK.site1.p, hi: PK.site3.p, mo: 197, wk: [3, 8], lanc: true },
+  { t: 'Sob medida', d: 'Mais de 15 páginas, área do cliente com login ou versão em outro idioma.', lo: 7997, mo: 397, wk: [8, 12] },
+  { t: 'Ainda não sei', d: 'A gente define junto. Os pacotes vão do Essencial ao Avançado.', lo: PK.site1.p, mo: 197, wk: [3, 8], lanc: true },
 ]
 const PRAZO: Q = { k: 'prazo', s: 'Prazo', t: 'Para quando você precisa?', kind: 'one', o: [{ t: 'Sem pressa' }, { t: 'Nos próximos 3 meses' }, { t: 'Com urgência', d: 'A proposta diz se dá para fazer no prazo que você precisa' }] }
 
@@ -51,7 +52,7 @@ export const SVCS: Svc[] = [
     mo: { v: 397, t: 'Hospedagem, suporte e ajustes', obrig: true },
     start: { n: 'Protótipo navegável', p: PK.proto.p, d: 'Começa pelo protótipo das telas, abatido do valor do projeto.' },
     q: [
-      { k: 'porte', s: 'Porte', t: 'Qual destes se parece mais com o que você imagina?', d: 'É só para a faixa de preço. O que você escrever nas próximas perguntas é o que define a proposta.', kind: 'porte', portes: PORTE_APP },
+      { k: 'porte', s: 'Porte', t: 'Qual destes se parece mais com o que você imagina?', d: 'É só para o valor de entrada. O que você escrever nas próximas perguntas é o que define a proposta.', kind: 'porte', portes: PORTE_APP },
       { k: 'ideia', s: 'A ideia', t: 'Conte a ideia com as suas palavras.', d: 'Escreva à vontade, ou cole um texto que você já tenha preparado. Quanto mais detalhe, mais certeira fica a proposta.', kind: 'text', long: true, ph: 'Ex.: quero um aplicativo em que o cliente veja em que fase está o processo, mande documentos pelo celular e receba um aviso quando houver novidade, sem precisar me chamar no WhatsApp.' },
       { k: 'quem', s: 'Quem usa', t: 'Quem vai usar, e o que cada pessoa faz nele?', kind: 'text', ph: 'Ex.: eu e duas assistentes cadastramos os casos; os clientes só consultam e enviam documentos.' },
       { k: 'hoje', s: 'Como é hoje', t: 'Como isso é feito hoje?', d: 'Planilha, WhatsApp, papel, outro sistema: o que estiver no caminho.', kind: 'text', ph: 'Ex.: uma planilha por cliente e muita mensagem no WhatsApp perguntando como está o processo.' },
@@ -69,7 +70,7 @@ export const SVCS: Svc[] = [
     mo: { v: 147, t: 'Monitoramento e ajustes', obrig: true },
     start: { n: 'Diagnóstico de automação', p: PK.diag.p, d: 'Começa por um diagnóstico das tarefas, abatido do valor do projeto.' },
     q: [
-      { k: 'porte', s: 'Porte', t: 'Quanto você quer automatizar?', d: 'É só para a faixa de preço. O que você escrever a seguir é o que define a proposta.', kind: 'porte', portes: PORTE_AUTO },
+      { k: 'porte', s: 'Porte', t: 'Quanto você quer automatizar?', d: 'É só para o valor de entrada. O que você escrever a seguir é o que define a proposta.', kind: 'porte', portes: PORTE_AUTO },
       { k: 'tarefa', s: 'A tarefa hoje', t: 'Descreva a tarefa como ela acontece hoje, passo a passo.', d: 'Escreva à vontade, ou cole um texto pronto.', kind: 'text', long: true, ph: 'Ex.: o cliente manda mensagem no WhatsApp, eu copio nome e telefone para a planilha, marco a consulta na agenda e mando o contrato por e-mail para ele assinar.' },
       { k: 'ferr', s: 'Ferramentas', t: 'Quais ferramentas entram nisso?', d: 'Marque tudo o que fizer sentido.', kind: 'many', o: [
         { t: 'WhatsApp' }, { t: 'Formulário do site' }, { t: 'E-mail' }, { t: 'Planilha' }, { t: 'Agenda' }, { t: 'Sistema jurídico (7Box ou outro)' }, { t: 'Assinatura digital' },
@@ -135,7 +136,8 @@ export type Est = {
   mo: number; moT: string; moObrig: boolean
   wk: [number, number] | null
   porte: string | null          // o porte escolhido, quando o serviço é sob medida
-  from: boolean                 // ainda sem porte: mostra o "a partir de"
+  from: boolean                 // ainda sem porte: mostra o menor valor de entrada
+  aPartir: boolean              // valor de entrada, sem teto
   addons: { n: string; p: number; now: number }[]
   answered: number
 }
@@ -153,15 +155,15 @@ export function estimate(s: Svc, a: Ans): Est {
     if (s.id === 'ia') { const n = Math.max(1, (a.areas as number[] | undefined)?.length || 1); p = iaFull(n); m = iaMo(n) }
     if (s.id === 'landing') p = PK.landing.p
     if (s.id === 'google') { p = PK.google.p; m = picked(s.q.find(q => q.k === 'gestao')!, a)[0]?.mo || 0 }
-    return { lo: lp(p), hi: lp(p), fullLo: p, fullHi: p, lanc: lancOn(), mo: m, moT: s.mo.t, moObrig: s.mo.obrig || m > 0, wk: null, porte: null, from: false, addons, answered }
+    return { lo: lp(p), hi: lp(p), fullLo: p, fullHi: p, lanc: lancOn(), mo: m, moT: s.mo.t, moObrig: s.mo.obrig || m > 0, wk: null, porte: null, from: false, aPartir: false, addons, answered }
   }
   const pq = s.q.find(q => q.kind === 'porte')!, ps = pq.portes!, i = a[pq.k]
   const P = typeof i === 'number' ? ps[i] : null
-  const base = P || ps[0]
-  const on = lancOn() && !!base.lanc
+  const base = P || ps.reduce((m, x) => (x.lo < m.lo ? x : m), ps[0])
+  const on = lancOn() && !!base.lanc, hi = base.hi ?? base.lo
   return {
-    lo: on ? lp(base.lo) : base.lo, hi: on ? lp(base.hi) : base.hi, fullLo: base.lo, fullHi: base.hi, lanc: on,
-    mo: base.mo, moT: s.mo.t, moObrig: s.mo.obrig, wk: P ? P.wk : null, porte: P ? P.t : null, from: !P, addons, answered,
+    lo: on ? lp(base.lo) : base.lo, hi: on ? lp(hi) : hi, fullLo: base.lo, fullHi: hi, lanc: on,
+    mo: base.mo, moT: s.mo.t, moObrig: s.mo.obrig, wk: P ? P.wk : null, porte: P ? P.t : null, from: !P, aPartir: !P || base.hi === undefined, addons, answered,
   }
 }
 
@@ -172,15 +174,16 @@ export const answerText = (q: Q, a: Ans) => {
   if (q.kind === 'porte') return typeof v === 'number' ? q.portes?.[v]?.t || '' : ''
   return (Array.isArray(v) ? v : [v]).map(i => q.o?.[i]?.t).filter(Boolean).join(', ')
 }
-export const priceText = (_s: Svc, e: Est) => (e.from ? `a partir de ${brl(e.lo)}` : e.lo === e.hi ? brl(e.lo) : `${brl(e.lo)} a ${brl(e.hi)}`)
+export const priceText = (_s: Svc, e: Est) => (e.aPartir ? `a partir de ${brl(e.lo)}` : e.lo === e.hi ? brl(e.lo) : `${brl(e.lo)} a ${brl(e.hi)}`)
 export const moText = (e: Est) => (e.mo > 0 ? `${brl(e.mo)}/mês${e.moObrig ? '' : ' (opcional)'}` : '')
-export const priceLabel = (s: Svc, e: Est) => (s.kind === 'fixo' ? 'Preço' : e.porte ? `Faixa média, porte ${e.porte.toLowerCase()}` : 'Faixa média')
+export const priceLabel = (s: Svc, e: Est) => (s.kind === 'fixo' ? 'Preço' : e.porte ? `Porte ${e.porte.toLowerCase()}` : 'Projetos a partir de')
+export const porteText = (o: Porte) => { const now = o.lanc && lancOn() ? lp(o.lo) : o.lo; return o.hi === undefined ? `a partir de ${brl(now)}` : brl(now) }
 
 // o texto que vai para o WhatsApp, para o contato e para o PDF
 export function summary(s: Svc, a: Ans, e: Est, who?: { nome?: string; whats?: string; email?: string }) {
   const L = [`Olá! Fiz o Raio-X de orçamento no site da Seven.`, ``, `Serviço: ${s.n}`]
   if (e.porte) L.push(`Porte: ${e.porte}`)
-  L.push(`${s.kind === 'fixo' ? 'Preço' : 'Faixa média'}: ${priceText(s, e)}${e.lanc ? ` (com o lançamento de ${LANC.pct}%)` : ''}`)
+  L.push(`${s.kind === 'fixo' ? 'Preço' : 'Valor'}: ${priceText(s, e)}${e.lanc ? ` (com o lançamento de ${LANC.pct}%)` : ''}`)
   if (e.mo > 0) L.push(`Mensalidade: ${s.kind === 'faixa' ? 'a partir de ' : ''}${moText(e)}, ${e.moT.toLowerCase()}`)
   if (e.wk) L.push(`Prazo médio: ${e.wk[0]} a ${e.wk[1]} semanas`)
   L.push(``, `O que eu contei:`)
