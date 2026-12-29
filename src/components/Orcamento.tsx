@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion, useMotionValueEvent, useSpring } from 'motion/react'
-import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Download, FileText, Globe, MapPin, MessageCircle, PanelsTopLeft, RotateCcw, Smartphone, Workflow, X, type LucideIcon } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Download, FileText, Globe, MapPin, Percent, MessageCircle, PanelsTopLeft, RotateCcw, Smartphone, Workflow, X, type LucideIcon } from 'lucide-react'
 import { EASE } from '@/components/ui/kit'
 import { Logo } from '@/components/Logo'
 import { LANC, PK, SEVEN, brl, dEnd, lancOn, lp } from '@/data/catalog'
-import { SVC, SVCS, answerText, estimate, moText, porteText, priceLabel, priceText, summary, type Ans, type Svc } from '@/data/orcamento'
+import { SVC, SVCS, answerText, estimate, moText, porteNow, priceLabel, priceText, summary, type Ans, type Svc } from '@/data/orcamento'
 import { track } from '@/data/cart'
 import { orcPdf } from '@/lib/pdf'
 
@@ -13,7 +13,7 @@ export const openOrc = (id?: string) => dispatchEvent(new CustomEvent('seven:orc
 export const ICON: Record<string, LucideIcon> = { app: Smartphone, auto: Workflow, ia: FileText, site: Globe, landing: PanelsTopLeft, google: MapPin }
 const FRONT = { tc: 'Tecnologia', pr: 'Presença digital' }
 const fmtTel = (v: string) => { const d = v.replace(/\D/g, '').slice(0, 11); if (d.length <= 2) return d ? `(${d}` : ''; if (d.length <= 6) return `(${d.slice(0, 2)}) ${d.slice(2)}`; if (d.length <= 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`; return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}` }
-const tagline = (s: Svc) => (s.kind === 'fixo' ? (s.id === 'ia' ? `A partir de ${brl(lp(PK.ia.p))}` : `Preço fixo: ${brl(lp(s.id === 'landing' ? PK.landing.p : PK.google.p))}`) : `A partir de ${brl(estimate(s, {}).lo)}`)
+const tagline = (s: Svc) => { if (s.kind === 'fixo') return s.id === 'ia' ? `A partir de ${brl(lp(PK.ia.p))}` : `Preço fixo: ${brl(lp(s.id === 'landing' ? PK.landing.p : PK.google.p))}`; const e = estimate(s, {}); return `A partir de ${brl(e.lo)}${e.lanc ? ' no lançamento' : ''}` }
 
 /* número que desliza até o novo valor, sempre no formato brasileiro */
 function Num({ v }: { v: number }) {
@@ -33,10 +33,10 @@ function Live({ s, a }: { s: Svc; a: Ans }) {
         R$&nbsp;<Num v={e.lo} />
         {e.hi !== e.lo && !e.aPartir && <span className="text-white/60"> a R$&nbsp;<Num v={e.hi} /></span>}
       </p>
+      {e.lanc && e.fullLo > e.lo && <p className="mt-2 text-[13px] text-white/50">Valor cheio <s>{brl(e.fullLo)}</s><span className="ml-1.5 text-[#C4B2FF]">{LANC.pct}% de desconto até {dEnd()}</span></p>}
       {e.mo > 0 && <p className="mt-2 text-[13.5px] text-white/70">+ {s.kind === 'faixa' ? 'a partir de ' : ''}{moText(e)}</p>}
       {e.wk && <p className="mt-1 text-[13.5px] text-white/50">Prazo médio: {e.wk[0]} a {e.wk[1]} semanas</p>}
       {s.kind === 'faixa' && !e.from && <p className="mt-3 text-[12px] leading-snug text-white/45">As outras respostas não mudam o valor. Elas mostram para a equipe o que você quer.</p>}
-      {e.lanc && <p className="mt-3 border-t border-white/10 pt-3 text-[12px] text-[#C4B2FF]">Com o lançamento de {LANC.pct}%, até {dEnd()}</p>}
     </div>
   )
 }
@@ -97,8 +97,14 @@ function Pergunta({ s, i, a, set, next }: { s: Svc; i: number; a: Ans; set: (k: 
       <p className="text-[13.5px] text-mut">Pergunta {i + 1} de {s.q.length}</p>
       <h2 className="mt-2 text-[clamp(24px,2.6vw,34px)] font-medium leading-[1.12] tracking-[-0.03em] text-ink">{q.t}</h2>
       {q.d && <p className="mt-2 text-[15.5px] leading-relaxed text-ink2">{q.d}</p>}
-      {q.kind === 'porte' ? (
-        <div role="radiogroup" aria-label={q.t} className="mt-7 grid gap-2">
+      {q.kind === 'porte' ? (<>
+        {q.portes!.some(o => o.lanc) && lancOn() && (
+          <div className="mt-6 flex items-start gap-3 rounded-2xl border border-acc/35 bg-acc/[.07] px-4 py-3.5">
+            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-acc text-white"><Percent className="size-4" /></span>
+            <p className="text-[14px] leading-snug text-ink2"><b className="font-medium text-ink">Lançamento: {LANC.pct}% de desconto nos sites até {dEnd()}.</b> O valor com desconto aparece em destaque e o valor cheio, riscado ao lado. O Sob medida fica fora do lançamento.</p>
+          </div>
+        )}
+        <div role="radiogroup" aria-label={q.t} className="mt-5 grid gap-2">
           {q.portes!.map((o, j) => {
             const on = v === j
             return (
@@ -106,13 +112,16 @@ function Pergunta({ s, i, a, set, next }: { s: Svc; i: number; a: Ans; set: (k: 
                 initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, ease: EASE, delay: 0.05 + j * 0.04 }}
                 className={`group grid gap-x-4 gap-y-1 rounded-2xl border px-4 py-4 text-left transition-[border-color,background-color,box-shadow] duration-300 sm:grid-cols-[1fr_auto] sm:items-center ${on ? 'border-acc bg-card shadow-[0_0_0_4px_color-mix(in_srgb,var(--acc)_14%,transparent)]' : 'border-line bg-card/60 hover:border-line2 hover:bg-card'}`}>
                 <span className="min-w-0"><span className="block text-[16px] font-medium text-ink">{o.t}</span><span className="mt-0.5 block text-[13.5px] leading-snug text-ink2">{o.d}</span></span>
-                <span className="sm:text-right"><span className="block text-[15px] font-medium tabular-nums text-ink">{porteText(o)}</span><span className="block text-[12.5px] text-mut">{o.wk[0]} a {o.wk[1]} semanas, + {brl(o.mo)}/mês</span></span>
+                <span className="sm:text-right">
+                  <span className="block text-[12px] text-mut">{o.hi === undefined ? 'a partir de' : 'preço'}</span>
+                  <span className="flex items-baseline gap-2 sm:justify-end"><span className="text-[17px] font-medium tabular-nums tracking-[-0.01em] text-ink">{brl(porteNow(o))}</span>{porteNow(o) < o.lo && <s className="text-[13px] tabular-nums text-mut">{brl(o.lo)}</s>}</span>
+                  <span className="block text-[12.5px] text-mut">{o.wk[0]} a {o.wk[1]} semanas, + {brl(o.mo)}/mês</span>
+                </span>
               </motion.button>
             )
           })}
-          {q.portes!.some(o => o.lanc) && lancOn() && <p className="mt-1 text-[13px] text-mut">Os valores dos sites já estão com o lançamento de {LANC.pct}%, até {dEnd()}.</p>}
         </div>
-      ) : q.kind === 'text' ? (
+      </>) : q.kind === 'text' ? (
         <form className="mt-7" onSubmit={e => { e.preventDefault(); set(q.k, txt.trim()); next() }}>
           <label htmlFor="orc-txt" className="sr-only">{q.t}</label>
           <textarea id="orc-txt" ref={ta} rows={q.long ? 9 : 4} value={txt} onChange={e => setTxt(e.target.value)} placeholder={q.ph} maxLength={q.long ? 6000 : 1500}
@@ -173,9 +182,15 @@ function Resultado({ s, a, redo, close }: { s: Svc; a: Ans; redo: () => void; cl
       <div className="mt-6 overflow-hidden rounded-[26px] border border-line2 bg-card" style={{ boxShadow: 'var(--shadow)' }}>
         <div className="relative p-6 md:p-8">
           <span aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(60% 90% at 100% 0%, color-mix(in srgb, var(--acc) 16%, transparent), transparent 70%)' }} />
-          <p className="relative text-[13.5px] text-mut">{priceLabel(s, e)}{e.lanc ? `, com o lançamento de ${LANC.pct}%` : ''}</p>
+          <p className="relative text-[13.5px] text-mut">{priceLabel(s, e)}</p>
           <p className="relative mt-1 text-[clamp(32px,4.6vw,56px)] font-medium leading-none tracking-[-0.045em] text-ink">{e.aPartir ? <><span className="mr-2 align-baseline text-[0.42em] font-normal tracking-[-0.01em] text-ink2">a partir de</span>{brl(e.lo)}</> : priceText(s, e)}</p>
-          {e.lanc && <p className="relative mt-2 text-[13.5px] text-mut">Valor cheio: {e.fullLo === e.fullHi ? brl(e.fullLo) : `${brl(e.fullLo)} a ${brl(e.fullHi)}`}. O desconto vale até {dEnd()}.</p>}
+          {e.lanc && e.fullLo > e.lo && (
+            <div className="relative mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 rounded-2xl border border-acc/30 bg-acc/[.07] px-4 py-3 text-[14px]">
+              <span className="text-mut">Valor cheio <s className="tabular-nums">{brl(e.fullLo)}</s></span>
+              <span className="font-medium text-ink">{LANC.pct}% de desconto de lançamento</span>
+              <span className="text-ink2">até {dEnd()}. Depois, volta ao valor cheio.</span>
+            </div>
+          )}
           <div className="relative mt-5 grid gap-2 sm:grid-cols-2">
             {e.mo > 0 && <div className="rounded-2xl bg-bg px-4 py-3"><p className="text-[12.5px] text-mut">Mensalidade{e.moObrig ? '' : ', opcional'}</p><p className="mt-0.5 text-[16px] font-medium text-ink">{s.kind === 'faixa' ? 'a partir de ' : ''}{brl(e.mo)}/mês</p><p className="text-[12.5px] text-ink2">{e.moT}</p></div>}
             {e.wk && <div className="rounded-2xl bg-bg px-4 py-3"><p className="text-[12.5px] text-mut">Prazo médio</p><p className="mt-0.5 text-[16px] font-medium text-ink">{e.wk[0]} a {e.wk[1]} semanas</p><p className="text-[12.5px] text-ink2">Depois de aprovar a proposta</p></div>}
@@ -187,11 +202,13 @@ function Resultado({ s, a, redo, close }: { s: Svc; a: Ans; redo: () => void; cl
             {s.kind === 'faixa' && (
               <div className={`bg-card p-6 ${s.start ? '' : 'md:col-span-2'}`}>
                 <p className="text-[13.5px] font-medium text-ink">{e.aPartir ? 'Por que “a partir de”' : 'O preço do pacote'}</p>
-                <p className="mt-2 text-[14px] leading-relaxed text-ink2">{e.aPartir ? <>É o valor de entrada dos projetos {e.porte && e.porte !== 'Ainda não sei' ? `de porte ${e.porte.toLowerCase()}` : 'deste tipo'}. O valor fechado sai da proposta, depois que a equipe lê o que você escreveu, e você aprova antes de começar. Nada começa sem você saber o preço.</> : 'É o preço da tabela para este porte. Os detalhes a equipe confirma com você antes de começar.'}</p>
+                <p className="mt-2 text-[14px] leading-relaxed text-ink2">{e.aPartir ? (s.id === 'site'
+                  ? <>É o valor de entrada {e.porte && e.porte !== 'Ainda não sei' && e.porte !== 'Sob medida' ? `do Site ${e.porte}` : e.porte === 'Sob medida' ? 'de um site sob medida' : 'dos sites, o do Essencial'}. Textos escritos pela Seven, páginas a mais ou ligações com outras ferramentas entram na proposta, e você aprova o valor antes de começar.</>
+                  : <>É o valor de entrada dos projetos {e.porte && e.porte !== 'Ainda não sei' ? `de porte ${e.porte.toLowerCase()}` : 'deste tipo'}. O valor fechado sai da proposta, depois que a equipe lê o que você escreveu, e você aprova antes de começar. Nada começa sem você saber o preço.</>) : 'É o preço da tabela para este porte. Os detalhes a equipe confirma com você antes de começar.'}</p>
               </div>
             )}
             {s.start && <div className="bg-card p-6"><p className="text-[13.5px] font-medium text-ink">Como começa</p><p className="mt-2 text-[14px] leading-relaxed text-ink2">{s.start.d}</p><p className="mt-2 text-[14px] text-ink">{s.start.n}: <b className="font-medium">{brl(s.start.p)}</b></p></div>}
-            {e.addons.map(x => <div key={x.n} className="bg-card p-6 md:col-span-2"><p className="text-[13.5px] font-medium text-ink">Se quiser junto: {x.n}</p><p className="mt-1.5 text-[14px] text-ink2">{brl(x.now)}{x.now < x.p ? ` no lançamento (valor cheio ${brl(x.p)})` : ''}, contratada à parte. Não entra na faixa acima.</p></div>)}
+            {e.addons.map(x => <div key={x.n} className="bg-card p-6 md:col-span-2"><p className="text-[13.5px] font-medium text-ink">Se quiser junto: {x.n}</p><p className="mt-1.5 text-[14px] text-ink2">{brl(x.now)}{x.now < x.p ? ` no lançamento (valor cheio ${brl(x.p)})` : ''}, contratada à parte. Não entra no valor acima.</p></div>)}
             {inc && <div className="bg-card p-6 md:col-span-2"><p className="text-[13.5px] font-medium text-ink">O que está incluído</p><ul className="mt-3 grid gap-1.5 sm:grid-cols-2">{inc.map(t => <li key={t} className="flex gap-2 text-[14px] text-ink2"><Check className="mt-0.5 size-4 shrink-0 text-acc" />{t}</li>)}</ul></div>}
           </div>
         )}

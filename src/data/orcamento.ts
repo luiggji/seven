@@ -1,4 +1,4 @@
-import { AREAS, LANC, PK, brl, iaFull, iaMo, lancOn, lp } from '@/data/catalog'
+import { AREAS, LANC, PK, brl, dEnd, iaFull, iaMo, lancOn, lp } from '@/data/catalog'
 
 // Raio-X de orçamento da Tecnologia e da Presença.
 // Sob medida (aplicativo, automações, site): uma pergunta de porte escolhe o VALOR DE ENTRADA ("a partir de") de
@@ -26,10 +26,10 @@ export type Svc = {
 export type Ans = Record<string, number | number[] | string | undefined>
 
 const PORTE_APP: Porte[] = [
-  { t: 'Essencial', d: 'Uma função principal, até 6 telas. Ex.: um portal onde o cliente acompanha o próprio processo.', lo: 10000, mo: 397, wk: [6, 10] },
-  { t: 'Profissional', d: 'Algumas áreas, de 7 a 15 telas, com acesso para a equipe e para os clientes. Ex.: cadastro de casos com agenda e avisos.', lo: 20000, mo: 597, wk: [10, 16] },
-  { t: 'Completo', d: 'Várias áreas, mais de 15 telas, aplicativo nas lojas ou ligação com outros sistemas. Ex.: o sistema do escritório com um app para os clientes.', lo: 40000, mo: 897, wk: [16, 24] },
-  { t: 'Ainda não sei', d: 'A gente descobre junto no protótipo, e o valor fecha antes de começar.', lo: 10000, mo: 397, wk: [6, 16] },
+  { t: 'Essencial', d: 'Uma função principal, até 6 telas. Ex.: um portal onde o cliente acompanha o próprio processo.', lo: 9997, mo: 397, wk: [6, 10] },
+  { t: 'Profissional', d: 'Algumas áreas, de 7 a 15 telas, com acesso para a equipe e para os clientes. Ex.: cadastro de casos com agenda e avisos.', lo: 19997, mo: 597, wk: [10, 16] },
+  { t: 'Completo', d: 'Várias áreas, mais de 15 telas, aplicativo nas lojas ou ligação com outros sistemas. Ex.: o sistema do escritório com um app para os clientes.', lo: 39997, mo: 897, wk: [16, 24] },
+  { t: 'Ainda não sei', d: 'A gente descobre junto no protótipo, e o valor fecha antes de começar.', lo: 9997, mo: 397, wk: [6, 16] },
 ]
 const PORTE_AUTO: Porte[] = [
   { t: 'Uma tarefa', d: 'Ex.: o contato que chega pelo WhatsApp vai sozinho para a planilha e para a agenda.', lo: 1497, mo: 147, wk: [2, 3] },
@@ -38,11 +38,11 @@ const PORTE_AUTO: Porte[] = [
   { t: 'Ainda não sei', d: 'O diagnóstico mapeia com você, e a proposta sai com preço fechado por tarefa.', lo: 1497, mo: 147, wk: [2, 6] },
 ]
 const PORTE_SITE: Porte[] = [
-  { t: 'Essencial', d: 'Até 4 páginas: início, sobre, áreas e contato.', lo: PK.site1.p, hi: PK.site1.p, mo: PK.site1.m || 197, wk: [2, 3], lanc: true },
-  { t: 'Profissional', d: 'Até 8 páginas, com uma página para cada área de atuação e a equipe.', lo: PK.site2.p, hi: PK.site2.p, mo: PK.site2.m || 197, wk: [3, 5], lanc: true },
-  { t: 'Avançado', d: 'Até 15 páginas, com artigos por área e integrações.', lo: PK.site3.p, hi: PK.site3.p, mo: PK.site3.m || 297, wk: [5, 8], lanc: true },
-  { t: 'Sob medida', d: 'Mais de 15 páginas, área do cliente com login ou versão em outro idioma.', lo: 7997, mo: 397, wk: [8, 12] },
-  { t: 'Ainda não sei', d: 'A gente define junto. Os pacotes vão do Essencial ao Avançado.', lo: PK.site1.p, mo: 197, wk: [3, 8], lanc: true },
+  { t: 'Essencial', d: 'O site mais simples: até 4 páginas (início, sobre, áreas e contato), com WhatsApp e mapa.', lo: PK.site1.p, mo: PK.site1.m || 197, wk: [2, 3], lanc: true },
+  { t: 'Profissional', d: 'Até 8 páginas: uma página para cada área de atuação e a apresentação da equipe.', lo: PK.site2.p, mo: PK.site2.m || 197, wk: [3, 5], lanc: true },
+  { t: 'Avançado', d: 'Até 15 páginas, com artigos por área e ligação com agenda, formulário ou outras ferramentas.', lo: PK.site3.p, mo: PK.site3.m || 297, wk: [5, 8], lanc: true },
+  { t: 'Sob medida', d: 'Para o que não cabe nos pacotes: mais de 15 páginas, área do cliente com login ou versão em outro idioma. Fica fora do lançamento.', lo: 7997, mo: 397, wk: [8, 12] },
+  { t: 'Ainda não sei', d: 'A gente indica o pacote certo na conversa. O valor ao lado é o do Essencial, o ponto de partida.', lo: PK.site1.p, mo: 197, wk: [3, 8], lanc: true },
 ]
 const PRAZO: Q = { k: 'prazo', s: 'Prazo', t: 'Para quando você precisa?', kind: 'one', o: [{ t: 'Sem pressa' }, { t: 'Nos próximos 3 meses' }, { t: 'Com urgência', d: 'A proposta diz se dá para fazer no prazo que você precisa' }] }
 
@@ -176,14 +176,15 @@ export const answerText = (q: Q, a: Ans) => {
 }
 export const priceText = (_s: Svc, e: Est) => (e.aPartir ? `a partir de ${brl(e.lo)}` : e.lo === e.hi ? brl(e.lo) : `${brl(e.lo)} a ${brl(e.hi)}`)
 export const moText = (e: Est) => (e.mo > 0 ? `${brl(e.mo)}/mês${e.moObrig ? '' : ' (opcional)'}` : '')
-export const priceLabel = (s: Svc, e: Est) => (s.kind === 'fixo' ? 'Preço' : e.porte ? `Porte ${e.porte.toLowerCase()}` : 'Projetos a partir de')
-export const porteText = (o: Porte) => { const now = o.lanc && lancOn() ? lp(o.lo) : o.lo; return o.hi === undefined ? `a partir de ${brl(now)}` : brl(now) }
+export const priceLabel = (s: Svc, e: Est) => (s.kind === 'fixo' ? 'Preço' : !e.porte ? 'Projetos a partir de' : s.id === 'site' ? (e.porte === 'Ainda não sei' ? 'Sites' : e.porte === 'Sob medida' ? 'Site sob medida' : `Site ${e.porte}`) : `Porte ${e.porte.toLowerCase()}`)
+export const porteNow = (o: Porte) => (o.lanc && lancOn() ? lp(o.lo) : o.lo)
+export const porteText = (o: Porte) => (o.hi === undefined ? `a partir de ${brl(porteNow(o))}` : brl(porteNow(o)))
 
 // o texto que vai para o WhatsApp, para o contato e para o PDF
 export function summary(s: Svc, a: Ans, e: Est, who?: { nome?: string; whats?: string; email?: string }) {
   const L = [`Olá! Fiz o Raio-X de orçamento no site da Seven.`, ``, `Serviço: ${s.n}`]
   if (e.porte) L.push(`Porte: ${e.porte}`)
-  L.push(`${s.kind === 'fixo' ? 'Preço' : 'Valor'}: ${priceText(s, e)}${e.lanc ? ` (com o lançamento de ${LANC.pct}%)` : ''}`)
+  L.push(`${s.kind === 'fixo' ? 'Preço' : 'Valor'}: ${priceText(s, e)}${e.lanc ? ` (valor cheio ${brl(e.fullLo)}, com ${LANC.pct}% de lançamento até ${dEnd()})` : ''}`)
   if (e.mo > 0) L.push(`Mensalidade: ${s.kind === 'faixa' ? 'a partir de ' : ''}${moText(e)}, ${e.moT.toLowerCase()}`)
   if (e.wk) L.push(`Prazo médio: ${e.wk[0]} a ${e.wk[1]} semanas`)
   L.push(``, `O que eu contei:`)

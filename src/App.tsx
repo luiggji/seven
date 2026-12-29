@@ -27,7 +27,7 @@ export default function App({ initialRoute = '' as Route }: { initialRoute?: Rou
   const [answers, setAnswers] = useState<number[][]>([])
   const [done, setDone] = useState<number[][] | null>(null)
   const [phase, setPhase] = useState<Phase>(initialRoute ? 'site' : 'quiz')
-  const [mode, setMode] = useState<'light' | 'dark'>('light')
+  const [mode, setMode] = useState<'light' | 'dark'>('dark')
   const lenis = useRef<Lenis | null>(null)
 
   useIso(() => {
@@ -106,7 +106,7 @@ export default function App({ initialRoute = '' as Route }: { initialRoute?: Rou
 
   const toggle = useCallback((e: React.MouseEvent) => {
     const next = mode === 'dark' ? 'light' : 'dark'
-    const apply = () => { document.documentElement.setAttribute('data-mode', next); try { localStorage.setItem('seven-mode', next) } catch { /* sem armazenamento */ } setMode(next) }
+    const apply = () => { document.documentElement.setAttribute('data-mode', next); try { localStorage.setItem('seven-tema', next) } catch { /* sem armazenamento */ } setMode(next) }
     const d = document as Document & { startViewTransition?: (f: () => void) => { ready: Promise<void> } }
     if (!d.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return apply()
     const x = e.clientX || innerWidth - 60, y = e.clientY || 36, r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))

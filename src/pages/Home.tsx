@@ -133,13 +133,13 @@ function Momentos({ onRaioX }: { onRaioX: () => void }) {
 }
 
 /* ───────── O card do Luiggi como um README de portfólio ───────── */
-type Ln = { k: 'h1' | 'sub' | 'h2' | 'p' | 'li' | 'ol' | 'code' | 'gap'; t?: string; n?: number }
+type Ln = { k: 'h1' | 'sub' | 'h2' | 'p' | 'li' | 'ol' | 'cta' | 'gap'; t?: string; n?: number }
 const README: Ln[] = [
   { k: 'h1', t: 'Luiggi' }, { k: 'sub', t: 'Desenvolvedor de softwares e aplicativos' }, { k: 'gap' },
   { k: 'h2', t: 'Sobre' }, { k: 'p', t: 'Você conta o que toma o seu tempo no escritório e eu transformo isso em ferramenta.' }, { k: 'gap' },
   { k: 'h2', t: 'O que já construí' }, { k: 'li', t: '7Box, o software de gestão jurídica da Seven' }, { k: 'li', t: 'Estagiário de IA, minutas no padrão de cada escritório' }, { k: 'li', t: 'Automações, aplicativos e sites sob medida' }, { k: 'gap' },
-  { k: 'h2', t: 'Como eu trabalho' }, { k: 'ol', n: 1, t: 'Ouço o problema com você' }, { k: 'ol', n: 2, t: 'Desenho um protótipo das telas' }, { k: 'ol', n: 3, t: 'Fecho o preço antes de começar' }, { k: 'gap' },
-  { k: 'h2', t: 'Ferramentas' }, { k: 'code', t: 'React, TypeScript, Tailwind, Three.js, Claude' },
+  { k: 'h2', t: 'Como eu trabalho' }, { k: 'ol', n: 1, t: 'Ouço o problema com você' }, { k: 'ol', n: 2, t: 'Desenho as telas para você ver antes' }, { k: 'ol', n: 3, t: 'Entrego e ajusto com o uso do dia a dia' }, { k: 'gap' },
+  { k: 'h2', t: 'Próximo passo' }, { k: 'cta', t: 'me conta o que toma o seu tempo' },
 ]
 function Readme() {
   const ref = useRef<HTMLDivElement>(null)
@@ -164,17 +164,23 @@ function Readme() {
                 {l.k === 'p' && <span className="opacity-85" style={{ fontFamily: 'var(--font-sans, inherit)' }}>{l.t}</span>}
                 {l.k === 'li' && <span style={{ fontFamily: 'var(--font-sans, inherit)' }}><span className="font-mono opacity-40">- </span><span className="opacity-90">{l.t}</span></span>}
                 {l.k === 'ol' && <span style={{ fontFamily: 'var(--font-sans, inherit)' }}><span className="font-mono opacity-40">{l.n}. </span><span className="opacity-90">{l.t}</span></span>}
-                {l.k === 'code' && <span className="rounded-md px-1.5 py-0.5" style={{ background: 'var(--pc-hl)', color: 'var(--pc-acc)' }}>{l.t}</span>}
+                {l.k === 'cta' && <a href="#/contato" className="group/cta inline-flex items-center gap-2 rounded-md py-0.5 font-medium" style={{ color: 'var(--pc-acc)' }}><span className="opacity-60">$</span><span className="underline decoration-current/30 underline-offset-4 transition group-hover/cta:decoration-current">{l.t}</span><span className="inline-block h-[1.05em] w-[0.55em] animate-pulse rounded-[1px]" style={{ background: 'var(--pc-acc)' }} /></a>}
                 {l.k === 'gap' && <span>&nbsp;</span>}
               </span>
             </motion.div>
           ))}
         </div>
       </div>
-      <div className="mt-6 flex flex-wrap gap-2">
-        <a href="#/contato" className="inline-flex h-11 items-center gap-2 rounded-full px-5 text-[14.5px] font-medium transition hover:opacity-90" style={{ background: 'var(--pc-btn)', color: 'var(--pc-btn-ink)' }}>Contar o que toma o meu tempo<ArrowRight className="size-4" /></a>
-        <a href="#/tecnologia" className="inline-flex h-11 items-center gap-2 rounded-full border border-[color:var(--pc-line)] px-5 text-[14.5px] font-medium transition hover:opacity-90">Ver a tecnologia<ArrowRight className="size-4" /></a>
-      </div>
+      {/* o convite: uma tarefa que se repete vira ferramenta */}
+      <a href="#/contato" className="group relative mt-5 flex items-center justify-between gap-4 overflow-hidden rounded-[22px] p-5 transition-transform duration-500 ease-out-expo hover:-translate-y-0.5" style={{ background: 'var(--pc-btn)', color: 'var(--pc-btn-ink)', boxShadow: '0 22px 50px -24px var(--pc-glow, rgba(124,92,255,.5))' }}>
+        <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 -left-1/3 w-1/3 -skew-x-12 opacity-0 transition-all duration-700 group-hover:left-[110%] group-hover:opacity-100" style={{ background: 'linear-gradient(90deg, transparent, color-mix(in srgb, var(--pc-acc) 30%, transparent), transparent)' }} />
+        <span className="relative min-w-0">
+          <span className="block text-[17px] font-medium leading-tight tracking-[-0.015em]">Tem uma tarefa que se repete toda semana?</span>
+          <span className="mt-1 block text-[13.5px] opacity-65">Me conta qual é. Eu respondo como ela pode virar ferramenta no seu escritório.</span>
+        </span>
+        <span className="relative grid size-11 shrink-0 place-items-center rounded-full transition-transform duration-500 ease-out-expo group-hover:translate-x-1" style={{ background: 'var(--pc-acc)', color: 'var(--pc-btn-ink)' }}><ArrowRight className="size-5" /></span>
+      </a>
+      <a href="#/tecnologia" className="mt-3 inline-flex items-center gap-1.5 px-1 text-[14px] font-medium opacity-75 transition hover:opacity-100">Ver a tecnologia<ArrowRight className="size-3.5" /></a>
     </div>
   )
 }

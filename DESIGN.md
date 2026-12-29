@@ -87,3 +87,16 @@ Valem no lugar das regras de hero das revisões anteriores para estas três pág
 - Presença: a busca digita sozinha ao chegar, a cidade se levanta, o alfinete cai e o cartão aparece. Clicar em outro prédio muda a busca. Um botão só no cartão. A malha que acende sob o mouse existe só aqui.
 - Fundo das três: preto em cima, uma cor viva embaixo. Sem cenário, sem selos, sem balões.
 - Cada animação só começa quando a seção está na tela e recomeça para quem sai e volta. Com "reduzir movimento" ligado, mostra o estado final.
+
+## V15 (29/12/2026, revisão do Luiggi)
+- O site abre no **modo escuro**. A escolha de quem trocar o tema fica guardada em `seven-tema` (chave nova, para todo mundo começar no escuro).
+- Preços sempre terminando em 97. Aplicativo: a partir de **R$ 9.997, R$ 19.997 e R$ 39.997**; o protótipo diz "projetos a partir de R$ 9.997". Automações seguem em R$ 1.497, R$ 2.997 e R$ 5.997.
+- No orçamento, **todos os sites são "a partir de"**. Cada porte mostra o nome do pacote, o que entra, o valor com desconto em destaque e o **valor cheio riscado ao lado**. O aviso do lançamento (40% até 28/02/2027) fica em cima das opções. O resultado mostra o valor cheio, o desconto e a data em que ele acaba. O Sob medida (a partir de R$ 7.997) fica fora do lançamento.
+- Sacola: o pedido vai no formato do WhatsApp (negrito, itálico e itens numerados): número do pedido, itens, resumo e dados. Antes de enviar, a pessoa vê a prévia da conversa: o pedido chegando e um exemplo da resposta da equipe com o link da InfinitePay. A resposta (`resposta()` em Shop.tsx) é a que a equipe salva como resposta rápida no WhatsApp Business.
+- Tecnologia: o anel em volta da bolinha saiu. No meio dos diagramas fica um **chip** (`Chip` em `ui/chip.tsx`): corpo escuro com o símbolo da Seven, pinos nos quatro lados e trilhas por dentro. Cada feixe chega num pino, e o pino pisca no instante em que o sinal chega. No Monte o seu, cada área liga no pino do lado que fica de frente para ela.
+- Soluções (menu e home): cada frente tem a sua marca: o rosto da Ellen na Educação, o 7 do 7Box, um chip com o símbolo da Seven na Tecnologia e o alfinete do mapa na Presença. As marcas finais da Tecnologia e da Presença virão do Luiggi.
+- "Tudo o que a Seven entrega": desenhos novos, em resolução maior (30 por 28 casas), um por produto. A tela fica embutida no cartão como um visor; embaixo, o produto em fundo liso (sem a sombra) e uma barra de oito partes, uma por produto.
+- Presença: "O que a gente arruma" mostra a mesma ficha do Google antes e depois, arrumada item por item. "Site por área" virou painéis que abrem um de cada vez, com o caminho da busca até a mensagem no WhatsApp. A identidade visual compara com um escritório fictício com marca de verdade (monograma, paleta, tipografia, site, cartão, WhatsApp, Google e papel timbrado). O bloco da OAB tem o selo do Provimento 205/2021 e o que a Seven faz e nunca faz.
+- Mensalidade: "Ajustes" é descrito de forma geral (o site acompanha o escritório), não como lista de trocas. A explicação do que a mensalidade cobre fica só na Presença; a home não repete.
+- Card do Luiggi: sem "Ferramentas" e sem "fecha o preço antes de começar". Termina num convite de destaque: "Tem uma tarefa que se repete toda semana?".
+- Sem números de ordem (01, 02) em itens que não são uma sequência.

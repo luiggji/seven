@@ -122,7 +122,7 @@ export function Header({ R, mode, onToggle, onRaioX, route, tone, lock }: { R: R
                   return (
                     <button key={f.k} type="button" onMouseEnter={() => setHi(j)} onFocus={() => setHi(j)} onClick={() => setHi(j)} className={`relative flex w-full items-center gap-3 rounded-[13px] p-2 pr-3 text-left text-[14.5px] font-medium transition-colors ${on ? 'text-white' : 'text-white/55 hover:text-white'}`}>
                       {on && <motion.span layoutId="mega-col1" className="absolute inset-0 rounded-[13px] bg-white/[.07]" transition={{ type: 'spring', stiffness: 520, damping: 42 }} />}
-                      <span className={`relative transition-opacity ${on ? 'opacity-100' : 'opacity-60'}`}><MenuIcon id={f.k === 'bx' ? 'box7' : f.k} k={f.k} size="sm" /></span>
+                      <span className={`relative transition-opacity ${on ? 'opacity-100' : 'opacity-80'}`}><MenuIcon id={f.k === 'bx' ? 'box7' : f.k} k={f.k} size="sm" /></span>
                       <span className="relative flex-1">{f.n}</span><ChevronRight className={`relative size-4 transition-opacity ${on ? 'opacity-80' : 'opacity-0'}`} />
                     </button>
                   )

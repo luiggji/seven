@@ -5,6 +5,7 @@ import { ArrowRight, ArrowUpRight, Bell, CalendarDays, Check, FileSpreadsheet, F
 import { EASE, Section, SH, reveal } from '@/components/ui/kit'
 import { Spot } from '@/components/ui/fx'
 import { AnimatedBeam } from '@/components/ui/beams'
+import { Chip, type Pin, type Side } from '@/components/ui/chip'
 import { AnimatedList, Iphone } from '@/components/ui/magic'
 import { OrcChamada, openOrc } from '@/components/Orcamento'
 import { Logo } from '@/components/Logo'
@@ -113,36 +114,6 @@ function Semana() {
   )
 }
 
-/* ───────── O núcleo: o estagiário, no meio de cada diagrama ───────── */
-// Disco de vidro com o símbolo, um anel de marcações que gira devagar e, quando há áreas, um arco aceso apontando para
-// cada área ligada. live: o núcleo está processando (pulsa no ritmo do ciclo dos feixes).
-export function Nucleo({ lit, total = 0, live = false, label, className = '', small = false }: { lit?: boolean[]; total?: number; live?: boolean; label?: React.ReactNode; className?: string; small?: boolean }) {
-  const segs = total > 0 ? Array.from({ length: total }, (_, k) => k) : []
-  const gap = 7, step = total ? 360 / total : 0
-  const arc = (k: number) => {
-    const a0 = ((-90 + k * step - step / 2 + gap / 2) * Math.PI) / 180, a1 = ((-90 + k * step + step / 2 - gap / 2) * Math.PI) / 180, r = 94
-    return `M ${Math.cos(a0) * r} ${Math.sin(a0) * r} A ${r} ${r} 0 0 1 ${Math.cos(a1) * r} ${Math.sin(a1) * r}`
-  }
-  return (
-    <div className={`nucleo relative grid aspect-square place-items-center ${live ? 'is-live' : ''} ${className}`}>
-      <span aria-hidden="true" className="nucleo-halo absolute -inset-[22%] rounded-full" />
-      <svg aria-hidden="true" viewBox="-100 -100 200 200" className="absolute inset-0 size-full overflow-visible">
-        {segs.map(k => <path key={k} d={arc(k)} fill="none" strokeLinecap="round" strokeWidth={lit?.[k] ? 3.2 : 2} className={`transition-[stroke,stroke-width,opacity] duration-500 ${lit?.[k] ? 'nucleo-seg-on' : 'nucleo-seg'}`} />)}
-        <g className="nucleo-ticks">
-          {Array.from({ length: 48 }, (_, k) => { const a = (k / 48) * Math.PI * 2, r0 = k % 4 ? 80 : 77, r1 = 84; return <line key={k} x1={Math.cos(a) * r0} y1={Math.sin(a) * r0} x2={Math.cos(a) * r1} y2={Math.sin(a) * r1} strokeWidth={k % 4 ? 0.8 : 1.4} /> })}
-        </g>
-      </svg>
-      <div className="nucleo-disc relative grid place-items-center rounded-full" style={{ width: '68%', height: '68%' }}>
-        <span aria-hidden="true" className="nucleo-sheen absolute inset-0 rounded-full" />
-        <span className="relative grid place-items-center text-center">
-          <img src="assets/seven-symbol.png" alt="" className={`mx-auto ${small ? 'w-[40%]' : 'w-[36%]'} drop-shadow-[0_4px_10px_rgba(10,6,30,.5)]`} style={{ filter: 'saturate(1.15) brightness(1.08)' }} />
-          {label && <span className="mt-1.5 block text-[12px] font-medium tracking-[-0.01em] text-white/85">{label}</span>}
-        </span>
-      </div>
-    </div>
-  )
-}
-
 /* ───────── Do modelo à minuta: as fontes entram, a peça sai ───────── */
 const CORPO: [string, string][] = [
   ['b', 'MARIANA ALVES'], ['', ', brasileira, solteira, professora, residente nesta comarca, vem, respeitosamente, por sua advogada que esta subscreve, propor a presente '], ['b', 'AÇÃO DE ALIMENTOS'],
@@ -200,12 +171,20 @@ const CYC = 3.4
 function ModeloMinuta() {
   const ref = useRef<HTMLDivElement>(null), box = useRef<HTMLDivElement>(null), hub = useRef<HTMLDivElement>(null), paper = useRef<HTMLDivElement>(null)
   const src = [useRef<HTMLSpanElement>(null), useRef<HTMLSpanElement>(null), useRef<HTMLSpanElement>(null)]
+  const pinIn = [useRef<HTMLSpanElement | null>(null), useRef<HTMLSpanElement | null>(null), useRef<HTMLSpanElement | null>(null)], pinOut = useRef<HTMLSpanElement | null>(null)
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start 75%', 'end 85%'] })
   const [p, setP] = useState(0)
   useMotionValueEvent(scrollYProgress, 'change', v => setP(Math.round(v * 300) / 300))
   const on = (j: number) => p > 0.04 + j * 0.07
   const live = p > 0.03 && p < 0.995
-  useEffect(() => { if (!live) return; const t = requestAnimationFrame(() => hub.current?.querySelectorAll('.mm-sync, .mm-sync *').forEach(el => el.getAnimations().forEach(a => { a.startTime = 0 }))); return () => cancelAnimationFrame(t) }, [live])
+  // o brilho do chip segue o mesmo relógio dos feixes (só as animações de CSS; os pinos já nascem sincronizados)
+  useEffect(() => { if (!live) return; const t = requestAnimationFrame(() => hub.current?.querySelectorAll('.mm-sync, .mm-sync *').forEach(el => el.getAnimations().forEach(a => { if (a instanceof CSSAnimation) a.startTime = 0 }))); return () => cancelAnimationFrame(t) }, [live])
+  const pins: Pin[] = [
+    ...[-0.5, 0, 0.5].map((t, j) => ({ side: 'l' as const, t, on: live && on(j), sync: { at: j * 0.12 + 1.05, cycle: CYC } })),
+    { side: 'r', t: -0.5 }, { side: 'r', t: 0, on: live && p > 0.25, sync: { at: 1.8, cycle: CYC } }, { side: 'r', t: 0.5 },
+    { side: 't', t: -0.4 }, { side: 't', t: 0.4 }, { side: 'b', t: -0.4 }, { side: 'b', t: 0.4 },
+  ]
+  const anchors = [...pinIn.map(r => (el: HTMLSpanElement | null) => { r.current = el }), () => {}, (el: HTMLSpanElement | null) => { pinOut.current = el }]
   return (
     <section id="como" aria-labelledby="h-como" ref={ref} className="relative overflow-x-clip lg:h-[230vh]">
       <div className="mx-auto max-w-[1240px] px-5 py-24 md:px-10 lg:sticky lg:top-0 lg:flex lg:h-[100svh] lg:flex-col lg:justify-center lg:pb-6 lg:pt-[84px]">
@@ -223,9 +202,9 @@ function ModeloMinuta() {
                 ))}
               </div>
               <div className="flex justify-center lg:translate-x-[22%]">
-                <div ref={hub} className="relative z-10 size-[112px] shrink-0">
-                  <Nucleo live={live} small className="mm-sync size-full" />
-                  <span className="tag absolute -bottom-7 left-1/2 -translate-x-1/2 whitespace-nowrap text-mut">Estagiário de IA</span>
+                <div ref={hub} className="relative z-10 size-[156px] shrink-0">
+                  <Chip pins={pins} anchors={anchors} live={live} className="mm-sync size-full" />
+                  <span className="tag absolute -bottom-5 left-1/2 -translate-x-1/2 whitespace-nowrap text-mut">Estagiário de IA</span>
                 </div>
               </div>
             </div>
@@ -233,8 +212,8 @@ function ModeloMinuta() {
           <div ref={paper} className="relative z-10"><Papel p={p} /></div>
           <div className="hidden lg:block">
             {/* o sinal vai de cada fonte até o estagiário, para um instante no meio e segue para a peça */}
-            {src.map((r, j) => <AnimatedBeam key={j} container={box} from={r} to={hub} fromSide="right" toSide="left" duration={1.05} delay={j * 0.12} repeatDelay={CYC - 1.05} active={live} hot={on(j)} dots={false} />)}
-            <AnimatedBeam container={box} from={hub} to={paper} fromSide="right" toSide="left" duration={1.15} delay={1.8} repeatDelay={CYC - 1.15} c1="#B9A3FF" c2="#F1ECFF" width={2} active={live} hot={p > 0.25} dots={false} tail={44} />
+            {src.map((r, j) => <AnimatedBeam key={j} container={box} from={r} to={pinIn[j]} fromSide="right" toSide="center" duration={1.05} delay={j * 0.12} repeatDelay={CYC - 1.05} active={live} hot={on(j)} dots={false} />)}
+            <AnimatedBeam container={box} from={pinOut} to={paper} fromSide="center" toSide="left" duration={1.15} delay={1.8} repeatDelay={CYC - 1.15} c1="#B9A3FF" c2="#F1ECFF" width={2} active={live} hot={p > 0.25} dots={false} tail={44} />
           </div>
         </div>
         <p className="mt-8 text-center text-[12.5px] text-mut lg:text-left">Exemplo com nomes fictícios. O papel timbrado da imagem é o da Seven, só para ilustrar: o seu leva o logo do seu escritório.</p>
@@ -260,6 +239,20 @@ function Montar() {
   const box = useRef<HTMLDivElement>(null), hub = useRef<HTMLDivElement>(null)
   const dark = useDark()
   const refs = useRef(AREAS.map(() => ({ current: null as HTMLButtonElement | null })))
+  // cada área liga num pino do chip, no lado que fica de frente para ela
+  const pinRefs = useRef(AREAS.map(() => ({ current: null as HTMLSpanElement | null })))
+  const RX = 41, RY = 39, ASP = 16 / 11
+  const ang = (i: number) => (-90 + i * (360 / AREAS.length)) * (Math.PI / 180)
+  const CYCM = 2.6
+  const pins: Pin[] = [
+    ...AREAS.map((a, i) => {
+      const dx = Math.cos(ang(i)) * ASP, dy = Math.sin(ang(i)), cl = (v: number) => Math.max(-0.7, Math.min(0.7, v))
+      const on = areas.includes(a), sync = { at: i * 0.26 + 1.5, cycle: CYCM }
+      return Math.abs(dx) >= Math.abs(dy) ? { side: (dx > 0 ? 'r' : 'l') as Side, t: cl(dy / Math.abs(dx)), on, sync } : { side: (dy > 0 ? 'b' : 't') as Side, t: cl(dx / Math.abs(dy)), on, sync }
+    }),
+    { side: 't', t: -0.5 }, { side: 't', t: 0.5 }, { side: 'b', t: -0.5 }, { side: 'b', t: 0.5 },
+  ]
+  const anchors = pinRefs.current.map(r => (el: HTMLSpanElement | null) => { r.current = el })
   return (
     <Section id="montar" label="Monte o seu Estagiário de IA">
       <SH k="Monte o seu" title={<>Escolha as áreas. <span className="serif text-acc">Ele liga na hora.</span></>} lead={`Cada área a mais soma ${brl(IA.extra)} na implantação e ${brl(IA.mExtra)} na manutenção.`} />
@@ -279,23 +272,20 @@ function Montar() {
           </svg>
           <div ref={box} className="relative hidden aspect-[16/11] md:block">
             {AREAS.map((a, i) => {
-              const ang = (-90 + i * (360 / AREAS.length)) * (Math.PI / 180)
               const on = areas.includes(a)
               return (
                 <motion.button key={a} ref={el => { refs.current[i].current = el }} type="button" onClick={() => tog(a)} aria-pressed={on} whileHover={{ scale: 1.06 }} whileTap={{ scale: 0.94 }}
                   className={`absolute z-10 flex -translate-x-1/2 -translate-y-1/2 items-center gap-2 rounded-full border py-1.5 pl-1.5 pr-2.5 text-[13px] font-medium backdrop-blur transition-colors duration-300 ${on ? 'border-acc/60 bg-card text-ink shadow-[0_0_0_4px_rgba(124,92,255,.12),0_10px_34px_-8px_rgba(124,92,255,.55)] dark:bg-[#1A1440]' : 'border-line bg-card/80 text-ink2 hover:border-line2 hover:text-ink dark:bg-[#0E0C1C]/80'}`}
-                  style={{ left: `${50 + 40 * Math.cos(ang)}%`, top: `${50 + 40 * Math.sin(ang)}%` }}>
+                  style={{ left: `${50 + RX * Math.cos(ang(i))}%`, top: `${50 + RY * Math.sin(ang(i))}%` }}>
                   <span className={`grid size-7 place-items-center rounded-full transition-colors duration-300 ${on ? 'bg-[#7C5CFF] text-white' : 'bg-ink/[.06] text-mut'}`}>{(() => { const Ic = AREA_I[a] || Scale; return <Ic className="size-3.5" /> })()}</span>{a}
                   <span className={`ml-0.5 grid size-4 place-items-center rounded-full transition-all duration-300 ${on ? 'bg-acc/20 text-acc' : 'text-mut/70'}`}>{on ? <Check className="size-3" strokeWidth={3} /> : <Plus className="size-3" />}</span>
                 </motion.button>
               )
             })}
-            <div ref={hub} className="absolute left-1/2 top-1/2 z-10 w-[22%] -translate-x-1/2 -translate-y-1/2">
-              <motion.div key={n} initial={{ scale: 0.95 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 360, damping: 16 }}>
-                <Nucleo total={AREAS.length} lit={AREAS.map(a => areas.includes(a))} live={areas.length > 0} label={<Rolling v={`${areas.length} ${areas.length === 1 ? 'área' : 'áreas'}`} />} />
-              </motion.div>
+            <div ref={hub} className="absolute left-1/2 top-1/2 z-10 w-[25%] -translate-x-1/2 -translate-y-1/2">
+              <Chip pins={pins} anchors={anchors} live={areas.length > 0} pulseKey={areas.join('|')} label={<Rolling v={`${areas.length} ${areas.length === 1 ? 'área' : 'áreas'}`} />} />
             </div>
-            {AREAS.map((a, i) => <AnimatedBeam key={a} container={box} from={refs.current[i]} to={hub} toSide="center" duration={1.5} delay={i * 0.31} repeatDelay={1.6} active={areas.includes(a)} hot={areas.includes(a)} dots={false} rail={dark ? 0.1 : 0.16} c1="#7C5CFF" c2={dark ? '#F1ECFF' : '#8B6CFF'} width={1.5} />)}
+            {AREAS.map((a, i) => <AnimatedBeam key={a} container={box} from={refs.current[i]} to={pinRefs.current[i]} toSide="center" duration={1.5} delay={i * 0.26} repeatDelay={CYCM - 1.5} active={areas.includes(a)} hot={areas.includes(a)} dots={false} rail={dark ? 0.1 : 0.16} c1="#7C5CFF" c2={dark ? '#F1ECFF' : '#8B6CFF'} width={1.5} />)}
           </div>
           <div className="relative grid grid-cols-2 gap-2 p-5 md:hidden">
             {AREAS.map(a => { const on = areas.includes(a); return <button key={a} type="button" onClick={() => tog(a)} aria-pressed={on} className={`flex h-11 items-center gap-2 rounded-full border px-3 text-left text-[13px] font-medium ${on ? 'border-acc bg-acc/15 text-ink' : 'border-line text-ink2'}`}>{on ? <Check className="size-3.5 shrink-0 text-acc" /> : <Plus className="size-3.5 shrink-0 text-mut" />}<span className="truncate">{a}</span></button> })}
