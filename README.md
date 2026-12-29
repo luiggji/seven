@@ -16,7 +16,7 @@ Sete perguntas, um minuto, e o advogado descobre onde o escritório trava e por 
 
 [Destaques](#destaques) · [Como funciona o Raio-X](#como-funciona-o-raio-x) · [Rodar localmente](#rodando-localmente) · [Estrutura](#estrutura)
 
-<img src="docs/readme/hero.webp" alt="Início do site da Seven, com um 7 de vidro em 3D sendo montado peça por peça" width="100%">
+<img src="docs/readme/hero.webp" alt="Início do site da Seven, com uma petição de papel dobrada até virar o 7" width="100%">
 
 </div>
 
@@ -36,8 +36,8 @@ um menu cheio de serviços, a pessoa responde a sete perguntas e recebe uma reco
 
 ## Destaques
 
-- **O 7 que se monta na mão.** O herói é uma cena em Three.js com vidro, reflexo e brilho. Cada clique encaixa uma
-  lâmina, e cada lâmina é uma frente da empresa. A biblioteca 3D é carregada à parte, sem pesar no primeiro HTML.
+- **Uma cena para cada frente.** No início, uma petição se dobra até virar o 7. Na Tecnologia, o estagiário de IA escreve
+  a peça no papel timbrado. Na Presença, uma busca levanta a cidade e encontra o escritório.
 - **Diagnóstico com resultado em PDF.** O relatório é gerado no próprio navegador, sem enviar as respostas a nenhum
   servidor.
 - **Páginas prontas antes do JavaScript.** O build gera o HTML completo das sete páginas, com título, descrição e
@@ -128,6 +128,8 @@ DESIGN.md             as regras visuais do projeto, revisão por revisão
 | Preço, SEO e dados estruturados na mesma fonte | evita o clássico preço diferente entre a tela e o Google |
 
 ## Status
+
+As telas acima são da branch `development`, a próxima versão a entrar no ar.
 
 Em evolução ativa. O carrinho está em **modo de teste**: percorre o fluxo inteiro, mas não cobra nem envia o pedido.
 
