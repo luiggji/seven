@@ -86,7 +86,7 @@ export function Header({ R, mode, onToggle, onRaioX, route, tone, lock }: { R: R
           <button type="button" onClick={onToggle} aria-label={mode === 'dark' ? 'Mudar para o modo claro' : 'Mudar para o modo escuro'} className="grid size-10 place-items-center rounded-full text-ink transition hover:bg-card">
             <AnimatePresence mode="wait" initial={false}><motion.span key={mode} initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 90, opacity: 0 }} transition={{ duration: 0.25 }}>{mode === 'dark' ? <Sun className="size-[18px]" /> : <Moon className="size-[18px]" />}</motion.span></AnimatePresence>
           </button>
-          <motion.button key={bump} type="button" onClick={() => cart.open(true)} aria-label={`Carrinho, ${items.length} ${items.length === 1 ? 'item' : 'itens'}`}
+          <motion.button key={bump} type="button" onClick={() => cart.open(true)} aria-label={`Sacola, ${items.length} ${items.length === 1 ? 'item' : 'itens'}`}
             animate={bump ? { scale: [1, 1.22, 1], rotate: [0, -8, 0] } : undefined} transition={{ duration: 0.5 }}
             className="relative grid size-10 place-items-center rounded-full text-ink transition hover:bg-card">
             <ShoppingBag className="size-[18px]" />
@@ -199,7 +199,7 @@ export function Header({ R, mode, onToggle, onRaioX, route, tone, lock }: { R: R
   )
 }
 
-// Aviso discreto quando algo entra no carrinho (no lugar de abrir a gaveta)
+// Aviso discreto quando algo entra na sacola (no lugar de abrir a gaveta)
 export function CartToast() {
   const [id, setId] = useState<string | null>(null)
   const { items } = useCart()
@@ -215,8 +215,8 @@ export function CartToast() {
         <motion.div role="status" initial={{ opacity: 0, y: 24, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 16 }} transition={{ duration: 0.4, ease: EASE }}
           className="fixed bottom-5 left-1/2 z-[60] flex w-[min(440px,calc(100vw-24px))] -translate-x-1/2 items-center gap-3 rounded-2xl border border-line bg-card p-3 pl-4 shadow-[0_30px_80px_-30px_rgba(21,18,43,.45)]">
           <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[var(--lv-hi)] text-white"><Check className="size-4" /></span>
-          <span className="min-w-0 flex-1"><span className="block truncate text-[14.5px] font-medium text-ink">{nm(p)}</span><span className="text-[13px] text-ink2">No carrinho: {items.length} {items.length === 1 ? 'item' : 'itens'}</span></span>
-          <button type="button" onClick={() => { setId(null); cart.open(true) }} className="btn-ink h-10 shrink-0 rounded-full px-4 text-[13.5px] font-medium">Ver carrinho</button>
+          <span className="min-w-0 flex-1"><span className="block truncate text-[14.5px] font-medium text-ink">{nm(p)}</span><span className="text-[13px] text-ink2">Na sacola: {items.length} {items.length === 1 ? 'item' : 'itens'}</span></span>
+          <button type="button" onClick={() => { setId(null); cart.open(true) }} className="btn-ink h-10 shrink-0 rounded-full px-4 text-[13.5px] font-medium">Ver a sacola</button>
         </motion.div>
       )}
     </AnimatePresence>

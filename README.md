@@ -43,3 +43,15 @@ React 19, Vite, Tailwind CSS v4, Motion, Three.js (herói em 3D) e Lenis (rolage
 ## Deploy
 
 O resultado do `npm run build` é um site estático: basta publicar a pasta `dist/`. As rotas usam `#/` (por exemplo, `#/tecnologia`), então não precisa de regra de redirecionamento no servidor.
+
+### Pagamento (Stripe)
+
+A sacola paga pela Stripe. A sessão de checkout é criada por uma função de servidor, em `netlify/functions/checkout.mts`, que recalcula os preços a partir de `src/data/catalog.ts` (o valor que vem do navegador nunca é usado). O `netlify.toml` já aponta o build e a pasta das funções.
+
+No painel da hospedagem:
+
+- `STRIPE_SECRET_KEY`: a chave secreta da Stripe (comece pela de teste, `sk_test_...`).
+- `VITE_CHECKOUT_URL=/api/checkout`: liga o botão de pagar à função. Sem essa variável, a sacola roda em modo de teste e nada é cobrado.
+- `STRIPE_PIX=1`: só quando a Stripe liberar o Pix na conta. Junto, mude `SEVEN.pix` para `true` em `src/data/catalog.ts`.
+
+Antes de ir ao ar, faça um pedido no modo de teste da Stripe com implantação e mensalidade juntas e confira que a implantação é cobrada na hora e a mensalidade só no 2º mês. A volta do pagamento cai em `/?pedido=ok` (ou `/?pedido=cancelado`), e a sacola mostra o que foi contratado e o botão do WhatsApp.

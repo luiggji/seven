@@ -43,7 +43,7 @@ function Typing() {
 export function ContatoPage({ done }: { done: number[][] | null }) {
   const R = done ? rx(done) : null, rec = done ? recommend(done).door : null
   const pre = (() => { if (typeof window === 'undefined') return null; try { return JSON.parse(sessionStorage.getItem('seven-orc') || 'null') as { foco: string; detalhe: string } | null } catch { return null } })()
-  const [a, setA] = useState<A>({ nome: '', momento: done ? MOMENTOS[done[0][0]] : '', foco: pre ? [pre.foco] : rec ? [rec] : [], detalhe: pre?.detalhe || '', whats: '' })
+  const [a, setA] = useState<A>({ nome: '', momento: done ? MOMENTOS[done[0][0]] : '', foco: pre ? [pre.foco] : rec ? [rec] : [], detalhe: pre?.detalhe || (() => { try { return localStorage.getItem('seven-rx-txt') || '' } catch { return '' } })(), whats: '' })
   const [step, setStep] = useState(0)
   const [typing, setTyping] = useState(false)
   const [txt, setTxt] = useState('')

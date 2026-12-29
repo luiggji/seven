@@ -185,19 +185,26 @@ const PAL: Record<Door, { dark: Pal; light: Pal }> = {
 // a tela de pedrinhas
 export function Pixels({ a, dark, rows, entry, items = ITENS, className = '' }: { a: number; dark: boolean; rows: number; entry: [number, number]; items?: { id: string; f: Door }[]; className?: string }) {
   const cv = useRef<HTMLCanvasElement>(null)
-  const st = useRef({ a, prev: a, t0: -9, entry, mx: -99, my: -99, hov: 0 })
+  const st = useRef({ a, prev: a, t0: -9, entry, mx: -99, my: -99, hov: 0, vx: 0, vy: 0, lt: 0 })
   const inView = useInView(cv, { margin: '10%' })
   useEffect(() => { const s = st.current; if (s.a !== a) { s.prev = s.a; s.a = a; s.t0 = performance.now() / 1000; s.entry = entry } }, [a, entry])
   useEffect(() => {
     const c = cv.current; if (!c || !inView) return
     const g = c.getContext('2d')!, s = st.current, rm = matchMedia('(prefers-reduced-motion: reduce)').matches
     const N = C * rows, cur = new Float32Array(N * 3), glow = new Float32Array(N), noise = new Float32Array(N).map(() => Math.random())
+    // o veludo: cada pedrinha guarda para que lado foi "penteada" (nap, de -1 a 1) e a inclinação (lx, ly).
+    // Passar o mouse num sentido clareia, no outro escurece; depois de um tempo ela volta sozinha.
+    const nap = new Float32Array(N), lx = new Float32Array(N), ly = new Float32Array(N)
     const pa = new Pen(rows), pb = new Pen(rows)
     let first = true, raf = 0, w = 0, h = 0
     const fit = () => { const r = c.getBoundingClientRect(), d = Math.min(devicePixelRatio, 2); w = Math.round(r.width * d); h = Math.round(r.height * d); c.width = w; c.height = h }
     fit(); const ro = new ResizeObserver(fit); ro.observe(c)
-    const move = (e: PointerEvent) => { const r = c.getBoundingClientRect(); s.mx = ((e.clientX - r.left) / r.width) * C; s.my = ((e.clientY - r.top) / r.height) * rows; s.hov = 1 }
-    const leave = () => { s.hov = 0 }
+    const move = (e: PointerEvent) => {
+      const r = c.getBoundingClientRect(), x = ((e.clientX - r.left) / r.width) * C, y = ((e.clientY - r.top) / r.height) * rows, now = performance.now()
+      if (s.hov && now - s.lt < 120) { s.vx = s.vx * 0.5 + (x - s.mx) * 0.5; s.vy = s.vy * 0.5 + (y - s.my) * 0.5 } else { s.vx = 0; s.vy = 0 }
+      s.mx = x; s.my = y; s.hov = 1; s.lt = now
+    }
+    const leave = () => { s.hov = 0; s.vx = 0; s.vy = 0 }
     c.addEventListener('pointermove', move); c.addEventListener('pointerleave', leave)
     const draw = () => {
       const now = performance.now() / 1000, t = rm ? 2.2 : now
@@ -205,12 +212,18 @@ export function Pixels({ a, dark, rows, entry, items = ITENS, className = '' }: 
       pa.b.fill(0); pb.b.fill(0); SCENES[itA.id](t, pa); if (s.prev !== s.a) SCENES[itP.id](t, pb)
       const cw = w / C, ch = h / rows, gap = Math.max(1.5, cw * 0.11), since = now - s.t0
       g.clearRect(0, 0, w, h)
-      if (!rm && Math.random() < 0.6) glow[(Math.random() * N) | 0] = Math.max(glow[0], 0.7)
+      if (!rm && Math.random() < 0.22) glow[(Math.random() * N) | 0] = 0.5
+      // o pente: só age com o mouse em movimento, mais forte quanto mais rápido
+      const sp = Math.hypot(s.vx, s.vy), brush = s.hov && sp > 0.02 && !rm ? Math.min(1, sp * 1.6) : 0
+      const nx = sp ? s.vx / sp : 0, ny = sp ? s.vy / sp : 0, dir = Math.sign(nx * 0.8 + ny * 0.6) || 1
+      if (s.hov && performance.now() - s.lt > 90) { s.vx *= 0.8; s.vy *= 0.8 }
       for (let y = 0; y < rows; y++) for (let x = 0; x < C; x++) {
         const i = y * C + x, dly = Math.hypot(x - s.entry[0], (y - s.entry[1]) * 0.9) * 0.028
         const useNew = rm || since > dly || s.prev === s.a, v = useNew ? pa.b[i] : pb.b[i], pal = useNew ? P : PP
         // ao passar a onda, a pedrinha acende um instante
-        if (!rm && since > dly && since < dly + 0.05) glow[i] = 1
+        if (!rm && since > dly && since < dly + 0.05) glow[i] = 0.6
+        if (brush) { const d = Math.hypot(x + 0.5 - s.mx, y + 0.5 - s.my); if (d < 2.6) { const w = (1 - d / 2.6) ** 1.5 * brush; nap[i] += (dir * Math.min(1, w * 1.4) - nap[i]) * Math.min(1, w); lx[i] += (nx - lx[i]) * w; ly[i] += (ny - ly[i]) * w } }
+        nap[i] *= 0.988; lx[i] *= 0.988; ly[i] *= 0.988
         const fade = clamp((rows - 1.5 - y) / (rows * 0.42)), diag = (x / C) * 0.6 + (y / rows) * 0.4
         let tr: number, tg: number, tb: number
         if (v === BG) {
@@ -222,17 +235,21 @@ export function Pixels({ a, dark, rows, entry, items = ITENS, className = '' }: 
           const col = v === INK ? pal.ink : v === ACC ? pal.acc : v === HOLE ? pal.hole : [0, 1, 2].map(k => pal.hole[k] + (pal.ink[k] - pal.hole[k]) * 0.32) as RGB
           ;[tr, tg, tb] = col
         }
-        const sp = first ? 1 : rm ? 1 : 0.2
-        cur[i * 3] += (tr - cur[i * 3]) * sp; cur[i * 3 + 1] += (tg - cur[i * 3 + 1]) * sp; cur[i * 3 + 2] += (tb - cur[i * 3 + 2]) * sp
-        // o cursor levanta as pedrinhas por perto
-        const near = s.hov ? Math.max(0, 1 - Math.hypot(x + 0.5 - s.mx, y + 0.5 - s.my) / 3.4) : 0
-        glow[i] *= 0.9
-        const lift = near * near, bright = (glow[i] * 0.55 + lift * 0.4) * (v === BG ? 1 : 0.5)
+        const ease = first ? 1 : rm ? 1 : 0.2
+        cur[i * 3] += (tr - cur[i * 3]) * ease; cur[i * 3 + 1] += (tg - cur[i * 3 + 1]) * ease; cur[i * 3 + 2] += (tb - cur[i * 3 + 2]) * ease
+        // um halo bem leve em volta do cursor, para mostrar onde ele está mesmo parado
+        const near = s.hov ? Math.max(0, 1 - Math.hypot(x + 0.5 - s.mx, y + 0.5 - s.my) / 2.2) : 0
+        glow[i] *= 0.92
+        const bright = (glow[i] * 0.42 + near * near * 0.12) * (v === BG ? 1 : 0.45)
         const tgt = dark ? 255 : (v === BG ? 255 : 0)
-        const r = cur[i * 3] + (tgt - cur[i * 3]) * bright * (dark ? 1 : 0.5), gg = cur[i * 3 + 1] + (tgt - cur[i * 3 + 1]) * bright * (dark ? 1 : 0.5), b = cur[i * 3 + 2] + (tgt - cur[i * 3 + 2]) * bright * (dark ? 1 : 0.5)
+        let r = cur[i * 3] + (tgt - cur[i * 3]) * bright * (dark ? 1 : 0.5), gg = cur[i * 3 + 1] + (tgt - cur[i * 3 + 1]) * bright * (dark ? 1 : 0.5), b = cur[i * 3 + 2] + (tgt - cur[i * 3 + 2]) * bright * (dark ? 1 : 0.5)
+        // veludo: penteado a favor clareia, contra escurece
+        const n = nap[i], an = Math.abs(n)
+        if (an > 0.01) { const to = n > 0 ? 255 : 0, k = n > 0 ? an * (dark ? 0.3 : 0.18) : an * (dark ? 0.42 : 0.16); r += (to - r) * k; gg += (to - gg) * k; b += (to - b) * k }
         g.fillStyle = `rgb(${r | 0},${gg | 0},${b | 0})`
-        const gp = gap * (1 - lift * 0.6), sh = lift * cw * 0.12
-        g.beginPath(); g.roundRect(x * cw + gp / 2, y * ch + gp / 2 - sh, cw - gp, ch - gp, Math.min(4, cw * 0.18)); g.fill()
+        const shrink = an * 0.16, ox = lx[i] * cw * 0.1, oy = ly[i] * ch * 0.1
+        const pw = (cw - gap) * (1 - shrink), ph = (ch - gap) * (1 - shrink)
+        g.beginPath(); g.roundRect(x * cw + (cw - pw) / 2 + ox, y * ch + (ch - ph) / 2 + oy, pw, ph, Math.min(4, cw * 0.18)); g.fill()
       }
       first = false
       raf = requestAnimationFrame(draw)
@@ -250,13 +267,13 @@ function Screen({ it, a, dark, hold, setHold, entry, r }: { it: Item; a: number;
     <div style={{ perspective: 1100 }} className="relative z-10">
       <motion.a ref={r} href={it.href} target={it.ext ? '_blank' : undefined} rel={it.ext ? 'noopener' : undefined}
         onPointerEnter={() => setHold(true)} onPointerLeave={() => { setHold(false); setTl(t => ({ ...t, rx: 0, ry: 0, on: false })) }}
-        onPointerMove={e => { const b = e.currentTarget.getBoundingClientRect(), px = (e.clientX - b.left) / b.width, py = (e.clientY - b.top) / b.height; setTl({ rx: (0.5 - py) * 12, ry: (px - 0.5) * 14, gx: px * 100, gy: py * 100, on: true }) }}
+        onPointerMove={e => { const b = e.currentTarget.getBoundingClientRect(), px = (e.clientX - b.left) / b.width, py = (e.clientY - b.top) / b.height; setTl({ rx: (0.5 - py) * 5, ry: (px - 0.5) * 6, gx: px * 100, gy: py * 100, on: true }) }}
         whileTap={{ scale: 0.985 }}
-        animate={{ rotateX: tl.rx, rotateY: tl.ry, y: tl.on ? -8 : 0 }} transition={{ type: 'spring', stiffness: 200, damping: 20, mass: 0.8 }}
+        animate={{ rotateX: tl.rx, rotateY: tl.ry, y: tl.on ? -3 : 0 }} transition={{ type: 'spring', stiffness: 140, damping: 22, mass: 0.9 }}
         className="group relative block h-[480px] overflow-hidden rounded-[26px] border border-line2 bg-card [transform-style:preserve-3d]"
         style={{ boxShadow: dark ? '0 50px 120px -40px rgba(124,92,255,.55), 0 0 0 1px rgba(255,255,255,.04)' : '0 40px 90px -40px rgba(74,50,200,.45)' }}>
         <Pixels a={a} dark={dark} rows={31} entry={entry} />
-        <span aria-hidden="true" className="pointer-events-none absolute inset-0 transition-opacity duration-300" style={{ opacity: tl.on ? 1 : 0, background: `radial-gradient(300px circle at ${tl.gx}% ${tl.gy}%, ${dark ? 'rgba(235,228,255,.14)' : 'rgba(255,255,255,.5)'}, transparent 62%)` }} />
+        <span aria-hidden="true" className="pointer-events-none absolute inset-0 transition-opacity duration-300" style={{ opacity: tl.on ? 1 : 0, background: `radial-gradient(260px circle at ${tl.gx}% ${tl.gy}%, ${dark ? 'rgba(235,228,255,.08)' : 'rgba(255,255,255,.32)'}, transparent 62%)` }} />
         <span className="pointer-events-none absolute inset-x-0 bottom-0 h-[38%]" style={{ background: 'linear-gradient(180deg, transparent, var(--card) 58%)' }} />
         <span className="absolute inset-x-0 bottom-0 p-5" style={{ transform: 'translateZ(30px)' }}>
           <motion.span key={it.id} initial={{ opacity: 0, y: 10, filter: 'blur(4px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} transition={{ duration: 0.45, ease: EASE, delay: 0.12 }} className="block">
@@ -272,29 +289,30 @@ function Screen({ it, a, dark, hold, setHold, entry, r }: { it: Item; a: number;
   )
 }
 
-// o fundo: um horizonte curvo aceso, poeira de estrelas e feixes de luz saindo de trás da tela
+// o fundo: a seção começa pela curva do horizonte. Acima dela, o fundo da página, sem emenda;
+// abaixo, o céu com estrelas e os feixes de luz saindo de trás da tela. A curva e o recorte usam a mesma elipse.
 function Fundo({ dark }: { dark: boolean }) {
   const ray = dark ? '#8B6CFF' : '#7C5CFF'
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-      <span className="absolute inset-0" style={{ background: dark ? 'radial-gradient(70% 55% at 50% 58%, #1A1240 0%, #0D0B1C 55%, var(--bg2) 100%)' : 'radial-gradient(70% 55% at 50% 58%, #F3F0FF 0%, #E9E5FB 55%, var(--bg2) 100%)' }} />
-      <span className="eco-stars absolute inset-0" style={{ opacity: dark ? 0.9 : 0.5 }} />
-      <span className="eco-stars eco-stars2 absolute inset-0" style={{ opacity: dark ? 0.7 : 0.35 }} />
-      {/* horizonte */}
-      <span className="absolute left-1/2 top-[64px] h-[1400px] w-[220%] -translate-x-1/2 rounded-[50%]" style={{ boxShadow: dark ? '0 -1px 0 0 rgba(196,178,255,.55), 0 -30px 80px -20px rgba(124,92,255,.35)' : '0 -1px 0 0 rgba(74,50,200,.35), 0 -30px 80px -24px rgba(124,92,255,.25)', background: dark ? 'linear-gradient(180deg, rgba(124,92,255,.10), transparent 22%)' : 'linear-gradient(180deg, rgba(124,92,255,.08), transparent 22%)' }} />
-      {/* feixes */}
-      <svg viewBox="-600 -520 1200 620" className="eco-rays absolute left-1/2 top-[58%] h-[880px] w-[1700px] -translate-x-1/2 -translate-y-[78%]" style={{ opacity: dark ? 0.85 : 0.5 }}>
-        <defs>
-          <linearGradient id="ecoray" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stopColor={ray} stopOpacity=".55" /><stop offset=".55" stopColor={ray} stopOpacity=".14" /><stop offset="1" stopColor={ray} stopOpacity="0" /></linearGradient>
-          <radialGradient id="ecoglow"><stop offset="0" stopColor={ray} stopOpacity={dark ? 0.55 : 0.3} /><stop offset="1" stopColor={ray} stopOpacity="0" /></radialGradient>
-        </defs>
-        {[-58, -40, -24, -9, 6, 21, 37, 55].map((a, j) => {
-          const w = [5, 7, 4, 9, 6, 8, 4, 6][j], r = 640, q1 = ((a - w / 2) * Math.PI) / 180, q2 = ((a + w / 2) * Math.PI) / 180
-          return <path key={j} className="eco-ray" style={{ animationDelay: `${-j * 1.3}s` }} d={`M0,60 L${Math.sin(q1) * r},${60 - Math.cos(q1) * r} L${Math.sin(q2) * r},${60 - Math.cos(q2) * r} Z`} fill="url(#ecoray)" />
-        })}
-        <ellipse cx="0" cy="40" rx="420" ry="230" fill="url(#ecoglow)" />
-      </svg>
-      <span className="absolute inset-x-0 bottom-0 h-40" style={{ background: 'linear-gradient(180deg, transparent, var(--bg2))' }} />
+      <div className="eco-arc absolute inset-0">
+        <span className="absolute inset-0" style={{ background: dark ? 'radial-gradient(75% 60% at 50% 40%, #1C1446 0%, #0E0C1F 58%, var(--bg) 100%)' : 'radial-gradient(75% 60% at 50% 40%, #F1EEFF 0%, #E9E5FB 58%, var(--bg) 100%)' }} />
+        <span className="eco-stars absolute inset-0" style={{ opacity: dark ? 0.85 : 0.45 }} />
+        <span className="eco-stars eco-stars2 absolute inset-0" style={{ opacity: dark ? 0.6 : 0.3 }} />
+        <svg viewBox="-600 -520 1200 620" className="eco-rays absolute left-1/2 top-[60%] h-[880px] w-[1700px] -translate-x-1/2 -translate-y-[78%]" style={{ opacity: dark ? 0.7 : 0.42 }}>
+          <defs>
+            <linearGradient id="ecoray" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stopColor={ray} stopOpacity=".5" /><stop offset=".55" stopColor={ray} stopOpacity=".12" /><stop offset="1" stopColor={ray} stopOpacity="0" /></linearGradient>
+            <radialGradient id="ecoglow"><stop offset="0" stopColor={ray} stopOpacity={dark ? 0.5 : 0.26} /><stop offset="1" stopColor={ray} stopOpacity="0" /></radialGradient>
+          </defs>
+          {[-58, -40, -24, -9, 6, 21, 37, 55].map((a, j) => {
+            const w = [5, 7, 4, 9, 6, 8, 4, 6][j], r = 640, q1 = ((a - w / 2) * Math.PI) / 180, q2 = ((a + w / 2) * Math.PI) / 180
+            return <path key={j} className="eco-ray" style={{ animationDelay: `${-j * 1.3}s` }} d={`M0,60 L${Math.sin(q1) * r},${60 - Math.cos(q1) * r} L${Math.sin(q2) * r},${60 - Math.cos(q2) * r} Z`} fill="url(#ecoray)" />
+          })}
+          <ellipse cx="0" cy="40" rx="420" ry="230" fill="url(#ecoglow)" />
+        </svg>
+      </div>
+      <span className="eco-rim absolute inset-0" />
+      <span className="absolute inset-x-0 bottom-0 h-40" style={{ background: 'linear-gradient(180deg, transparent, var(--bg))' }} />
     </div>
   )
 }
@@ -323,7 +341,7 @@ export function Ecossistema() {
     </a>
   )
   return (
-    <section id="ecossistema" aria-labelledby="h-eco" className="relative isolate overflow-hidden bg-bg2 px-5 pb-24 pt-28 text-ink md:px-10 md:pb-32 md:pt-36">
+    <section id="ecossistema" aria-labelledby="h-eco" className="relative isolate overflow-hidden px-5 pb-24 pt-32 text-ink md:px-10 md:pb-32 md:pt-44">
       <Fundo dark={dark} />
       <div className="mx-auto max-w-[1240px]">
         <div className="mx-auto max-w-[760px] text-center">
@@ -347,7 +365,7 @@ export function Ecossistema() {
           <div className="grid justify-items-start">{ITENS.slice(4).map((x, j) => row(x, j + 4, true))}</div>
           {ITENS.map((_, j) => (
             <AnimatedBeam key={j} container={box} from={names.current[j]} to={card} fromSide={j < 4 ? 'right' : 'left'} toSide={j < 4 ? 'left' : 'right'} toDy={DY[j % 4]}
-              active={a === j} hot={a === j} duration={1.6} repeatDelay={0.4} reverse={j >= 4} c1={dark ? '#7C5CFF' : '#4A32C8'} c2={dark ? '#EDE6FF' : '#9C84FF'} width={1.6} dots={false} rail={dark ? 0.16 : 0.2} />
+              active={a === j} hot={a === j} duration={2.6} repeatDelay={0} count={2} ease="linear" tail={26} reverse={j >= 4} c1={dark ? '#7C5CFF' : '#4A32C8'} c2={dark ? '#EDE6FF' : '#9C84FF'} width={1.2} dots={false} rail={dark ? 0.12 : 0.16} />
           ))}
         </div>
 

@@ -67,7 +67,7 @@ export function PrecosPage() {
       <Precos only={['pres', 'sites', 'marca']} id="p-presenca" k="Presença digital" title={<>Google, sites, marca <span className="serif text-acc">e campanhas.</span></>} />
       <div className="px-5 pb-10 md:px-10">
         <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-4 rounded-[26px] border border-line bg-card p-6 md:p-8" style={{ boxShadow: 'var(--shadow)' }}>
-          <div><p className="text-[20px] font-medium tracking-[-0.02em] text-ink md:text-[24px]">Projeto sob medida? <span className="serif text-acc">Veja a faixa de preço.</span></p><p className="mt-1 text-[15px] text-ink2">Aplicativo, automação ou site: algumas perguntas e você vê o preço, o prazo e o que pesa no valor.</p></div>
+          <div><p className="text-[20px] font-medium tracking-[-0.02em] text-ink md:text-[24px]">Projeto sob medida? <span className="serif text-acc">Veja a faixa de preço.</span></p><p className="mt-1 text-[15px] text-ink2">Aplicativo, automação ou site: escolha o porte, conte a ideia e veja a faixa média de preço e o prazo.</p></div>
           <button type="button" onClick={() => openOrc()} className="btn-ink inline-flex h-12 items-center gap-2 rounded-full px-6 text-[15px] font-medium">Fazer o Raio-X de orçamento<ArrowRight className="size-4" /></button>
         </div>
       </div>

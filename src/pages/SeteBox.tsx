@@ -49,9 +49,9 @@ function Tela() {
       <div className="mx-auto mt-5 grid max-w-[520px] grid-cols-3 gap-1.5 sm:grid-cols-6">
         {MODS.map((x, j) => (
           <button key={x.id} type="button" onMouseEnter={() => { setA(j); setHold(true) }} onMouseLeave={() => setHold(false)} onClick={() => { setA(j); setHold(true) }} aria-pressed={a === j} aria-label={x.n}
-            className={`group relative grid h-12 place-items-center rounded-2xl border transition-all duration-300 ${a === j ? 'border-[#F9DB5B]/60 bg-[#F9DB5B]/12 text-[#F9DB5B]' : 'border-white/10 bg-white/[.03] text-white/55 hover:border-white/25 hover:text-white'}`}>
+            className={`group relative grid h-12 place-items-center rounded-2xl border transition-all duration-300 ${a === j ? 'border-[color:var(--bx-on-bd)] bg-[color:var(--bx-on-bg)] text-[color:var(--bx-on-tx)]' : 'border-[color:var(--bx-line)] bg-[color:var(--bx-chip)] text-[color:var(--bx-mut)] hover:border-[color:var(--bx-line2)] hover:text-[color:var(--bx-ink)]'}`}>
             <x.I className="size-[18px]" />
-            <span className="pointer-events-none absolute -bottom-7 whitespace-nowrap text-[11.5px] text-white/60 opacity-0 transition-opacity group-hover:opacity-100">{x.n}</span>
+            <span className="pointer-events-none absolute -bottom-7 whitespace-nowrap text-[11.5px] text-[color:var(--bx-mut)] opacity-0 transition-opacity group-hover:opacity-100">{x.n}</span>
           </button>
         ))}
       </div>
@@ -61,55 +61,55 @@ function Tela() {
 
 export function SeteBoxPage() {
   return (
-    <div style={{ background: '#0A1022' }}>
-      <section aria-labelledby="h-bx" className="relative isolate overflow-hidden pt-[72px] text-white">
+    <div className="bx" style={{ background: 'var(--bx-bg)', color: 'var(--bx-ink)' }}>
+      <section aria-labelledby="h-bx" className="relative isolate overflow-hidden pt-[72px]">
         {/* fundo: grade de pedrinhas, luz lilás atrás da tela e um amarelo discreto no chão */}
-        <span aria-hidden="true" className="absolute inset-0 -z-10" style={{ background: 'radial-gradient(60% 70% at 72% 42%, #2A2370 0%, #121A45 45%, #0A1022 78%)' }} />
-        <span aria-hidden="true" className="absolute inset-0 -z-10 opacity-60" style={{ backgroundImage: 'linear-gradient(rgba(198,161,248,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(198,161,248,.07) 1px, transparent 1px)', backgroundSize: '28px 28px', maskImage: 'radial-gradient(ellipse 60% 70% at 70% 45%, #000 20%, transparent 75%)' }} />
+        <span aria-hidden="true" className="absolute inset-0 -z-10" style={{ background: 'var(--bx-hero)' }} />
+        <span aria-hidden="true" className="absolute inset-0 -z-10 opacity-60" style={{ backgroundImage: 'linear-gradient(var(--bx-grid) 1px, transparent 1px), linear-gradient(90deg, var(--bx-grid) 1px, transparent 1px)', backgroundSize: '28px 28px', maskImage: 'radial-gradient(ellipse 60% 70% at 70% 45%, #000 20%, transparent 75%)' }} />
         <span aria-hidden="true" className="eco-stars absolute inset-0 -z-10 opacity-60" />
         <span aria-hidden="true" className="absolute bottom-[-30%] left-[55%] -z-10 h-[60%] w-[70%] -translate-x-1/2 rounded-[50%] bg-[#F9DB5B]/10 blur-[120px]" />
         <div className="mx-auto grid max-w-[1320px] items-center gap-14 px-5 pb-20 pt-14 md:px-10 lg:min-h-[calc(100svh-72px)] lg:grid-cols-[1.02fr_.98fr] lg:pb-16 lg:pt-6">
           <div>
-            <motion.img src="assets/7box-logo.svg" alt="7Box" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, ease: EASE }} className="h-8 w-auto md:h-9" />
+            <motion.span initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, ease: EASE }} className="block"><img src="assets/7box-logo.svg" alt="7Box" className="bx-logo-d h-8 w-auto md:h-9" /><img src="assets/7box-logo-light.svg" alt="7Box" className="bx-logo-l h-8 w-auto md:h-9" /></motion.span>
             <h1 id="h-bx" className="mt-9 text-[clamp(38px,4.5vw,70px)] font-semibold leading-[1] tracking-[-0.045em]">
               <Words text="Software jurídico para" className="block" delay={0.15} />
-              <motion.span className="block text-[#F9DB5B]" initial={{ opacity: 0, y: 18, filter: 'blur(8px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} transition={{ duration: 0.9, ease: EASE, delay: 0.45 }}>escritórios de advocacia.</motion.span>
+              <motion.span className="block text-[color:var(--bx-acc)]" initial={{ opacity: 0, y: 18, filter: 'blur(8px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} transition={{ duration: 0.9, ease: EASE, delay: 0.45 }}>escritórios de advocacia.</motion.span>
             </h1>
-            <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.8, delay: 0.65 }} className="mt-7 max-w-[50ch] text-[18px] leading-relaxed text-white/75">
-              <b className="font-medium text-white">Pare de operar no escuro.</b> O 7Box reúne processos, prazos, intimações, clientes e financeiro num só painel e mostra onde o escritório ganha e perde dinheiro. Nasceu para quem advoga por famílias.
+            <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.8, delay: 0.65 }} className="mt-7 max-w-[50ch] text-[18px] leading-relaxed text-[color:var(--bx-ink2)]">
+              <b className="font-medium text-[color:var(--bx-ink)]">Pare de operar no escuro.</b> O 7Box reúne processos, prazos, intimações, clientes e financeiro num só painel e mostra onde o escritório ganha e perde dinheiro. Nasceu para quem advoga por famílias.
             </motion.p>
             <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease: EASE, delay: 0.8 }} className="mt-10 flex flex-wrap gap-3">
               <a href={SITE} target="_blank" rel="noopener" className="group inline-flex h-[56px] items-center gap-2 rounded-full bg-[#F9DB5B] pl-7 pr-2 text-[16px] font-semibold text-[#0A1022] transition hover:brightness-105 active:scale-[.98]">Conhecer o 7Box<span className="grid size-10 place-items-center rounded-full bg-[#0A1022] text-[#F9DB5B] transition-transform duration-500 group-hover:translate-x-0.5"><ArrowUpRight className="size-4" /></span></a>
-              <a href="https://app.7bx.com.br" target="_blank" rel="noopener" className="inline-flex h-[56px] items-center rounded-full border border-white/25 px-7 text-[16px] font-medium transition hover:bg-white/10">Já sou cliente, entrar</a>
+              <a href="https://app.7bx.com.br" target="_blank" rel="noopener" className="inline-flex h-[56px] items-center rounded-full border border-[color:var(--bx-line2)] px-7 text-[16px] font-medium transition hover:bg-[color:var(--bx-chip)]">Já sou cliente, entrar</a>
             </motion.div>
-            <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1 }} className="mt-5 text-[14px] text-white/55">Teste grátis por 15 dias, sem cartão. Planos e cadastro no site oficial do 7Box.</motion.p>
+            <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1 }} className="mt-5 text-[14px] text-[color:var(--bx-mut)]">Teste grátis por 15 dias, sem cartão. Planos e cadastro no site oficial do 7Box.</motion.p>
           </div>
           <motion.div initial={{ opacity: 0, scale: 0.95, filter: 'blur(10px)' }} animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }} transition={{ duration: 1.2, ease: EASE, delay: 0.2 }}><Tela /></motion.div>
         </div>
       </section>
       {/* o que ele organiza: texto para quem pesquisa e para quem decide */}
-      <section aria-labelledby="h-bx2" className="relative border-t border-white/[.06] px-5 py-20 text-white md:px-10 md:py-28">
+      <section aria-labelledby="h-bx2" className="relative border-t border-[color:var(--bx-line)] px-5 py-20 md:px-10 md:py-28">
         <div className="mx-auto max-w-[1240px]">
           <div className="grid gap-6 md:grid-cols-[1fr_1fr] md:items-end">
-            <h2 id="h-bx2" className="text-[clamp(30px,3.6vw,52px)] font-semibold leading-[1.04] tracking-[-0.04em]">Tudo o que o escritório precisa enxergar, <span className="text-[#F9DB5B]">num lugar só.</span></h2>
-            <p className="max-w-[48ch] text-[16.5px] leading-relaxed text-white/65">Do primeiro contato ao honorário recebido. Os tipos de ação de Família e Sucessões já vêm mapeados por fase, prazo e documento.</p>
+            <h2 id="h-bx2" className="text-[clamp(30px,3.6vw,52px)] font-semibold leading-[1.04] tracking-[-0.04em]">Tudo o que o escritório precisa enxergar, <span className="text-[color:var(--bx-acc)]">num lugar só.</span></h2>
+            <p className="max-w-[48ch] text-[16.5px] leading-relaxed text-[color:var(--bx-ink2)]">Do primeiro contato ao honorário recebido. Os tipos de ação de Família e Sucessões já vêm mapeados por fase, prazo e documento.</p>
           </div>
-          <ul className="mt-12 grid gap-px overflow-hidden rounded-[26px] border border-white/10 bg-white/10 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="mt-12 grid gap-px overflow-hidden rounded-[26px] border border-[color:var(--bx-line)] bg-[color:var(--bx-line)] sm:grid-cols-2 lg:grid-cols-3">
             {MODS.map(({ I, n, d }, j) => (
-              <motion.li key={n} initial={{ opacity: 0, y: 14 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-8%' }} transition={{ duration: 0.6, ease: EASE, delay: (j % 3) * 0.06 }} className="group bg-[#0C1430] p-7 transition-colors duration-500 hover:bg-[#121B40]">
-                <span className="grid size-10 place-items-center rounded-xl bg-white/[.06] text-[#F9DB5B] transition-transform duration-500 group-hover:-translate-y-0.5"><I className="size-5" /></span>
+              <motion.li key={n} initial={{ opacity: 0, y: 14 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-8%' }} transition={{ duration: 0.6, ease: EASE, delay: (j % 3) * 0.06 }} className="group bg-[color:var(--bx-card)] p-7 transition-colors duration-500 hover:bg-[color:var(--bx-card-h)]">
+                <span className="grid size-10 place-items-center rounded-xl bg-[color:var(--bx-chip)] text-[color:var(--bx-ic)] transition-transform duration-500 group-hover:-translate-y-0.5"><I className="size-5" /></span>
                 <h3 className="mt-5 text-[19px] font-semibold tracking-[-0.02em]">{n}</h3>
-                <p className="mt-1.5 text-[15px] leading-relaxed text-white/60">{d}</p>
+                <p className="mt-1.5 text-[15px] leading-relaxed text-[color:var(--bx-ink2)]">{d}</p>
               </motion.li>
             ))}
           </ul>
-          <div className="mt-10 flex flex-wrap items-center justify-between gap-4 rounded-[26px] border border-white/10 bg-[linear-gradient(110deg,#141C45,#1E1560)] p-7 md:p-9">
-            <p className="text-[20px] font-semibold tracking-[-0.02em] md:text-[24px]">Teste o 7Box por 15 dias, <span className="text-[#F9DB5B]">sem cartão.</span></p>
+          <div className="mt-10 flex flex-wrap items-center justify-between gap-4 rounded-[26px] border border-[color:var(--bx-line)] p-7 md:p-9" style={{ background: 'var(--bx-cta)' }}>
+            <p className="text-[20px] font-semibold tracking-[-0.02em] md:text-[24px]">Teste o 7Box por 15 dias, <span className="text-[color:var(--bx-acc)]">sem cartão.</span></p>
             <a href={SITE} target="_blank" rel="noopener" className="group inline-flex h-[52px] items-center gap-2 rounded-full bg-[#F9DB5B] px-6 text-[15.5px] font-semibold text-[#0A1022] transition hover:brightness-105">Conhecer o 7Box<ArrowUpRight className="size-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" /></a>
           </div>
         </div>
       </section>
-      <div data-mode="dark" className="bg-[#0A1022] text-ink"><OtherFronts current="bx" /></div>
+      <div className="text-ink"><OtherFronts current="bx" /></div>
     </div>
   )
 }

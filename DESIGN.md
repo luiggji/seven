@@ -63,3 +63,18 @@ Paleta, fontes e tokens: `src/index.css` (@theme). Modo claro lavanda e modo esc
 - A mensalidade aparece sempre; no Perfil no Google a gestão mensal vem recomendada.
 - O resumo vai para o formulário (contato), para o WhatsApp da Seven (quando `SEVEN.wa` estiver preenchido em `src/data/catalog.ts`) e para um PDF.
 - Os valores ficam em `src/data/orcamento.ts`. São um rascunho até a Ellen e o Luiggi aprovarem.
+
+## V13 (29/12/2026, revisão do Luiggi)
+- Pagamento: a sacola da Seven usa a **Stripe** (decisão da Ellen, confirmada pelo Luiggi em 28/12/2026). Substitui a InfinitePay. O 7Box continua com a Stripe dele, e a Educação vende no site da Ellen.
+- A sacola só tem serviços de preço fixo. Sob medida (aplicativo, automações) não entra: vai pelo Raio-X de orçamento, e o link de pagamento segue depois da proposta.
+- Stripe no Brasil: sem parcelamento no cartão; Pix só por convite e só em pagamento único. Enquanto `SEVEN.pix` for `false`, o site fala só em cartão.
+- Com implantação e mensalidade no mesmo pedido, a implantação é cobrada na hora e a mensalidade começa no 2º mês. Só mensalidade (ex.: gestão do Google): cobrada na hora e depois todo mês.
+- Gestão mensal do Perfil no Google: **R$ 197/mês** (era R$ 297). No combo Google + landing, os R$ 97/mês são só da landing; a gestão do Google aparece à parte, como opcional.
+- O combo Google + landing entra na sacola no lugar do Google e da landing separados.
+- Orçamento sob medida: **faixa média por porte**. Uma pergunta de porte escolhe a faixa; nenhuma outra resposta mexe no preço. As outras perguntas são, em geral, escritas (dá para escrever à vontade ou colar um texto pronto).
+- Raio-X do escritório: as 7 perguntas e a pontuação continuam as mesmas; o resultado ganhou um campo opcional "nas suas palavras", que vai no PDF e no contato.
+- Card do Luiggi: só "Luiggi", "Desenvolvedor de softwares e aplicativos", em formato de README. O nome completo não aparece no site.
+- Feixes animados: cometas por offset-path, todos no mesmo relógio da página, sem filtro de desfoque. Nada para no meio: sequência em ciclo curto ou fluxo contínuo.
+- Núcleo do estagiário (`Nucleo` em Tecnologia): disco de vidro com o símbolo, anel de marcações e, no Monte o seu, um arco aceso por área ligada. O centro fica exatamente no meio do fundo animado.
+- "Tudo o que a Seven entrega" começa pela curva do horizonte, sem emenda com a seção de cima. Os quadradinhos reagem como veludo: penteados num sentido clareiam, no outro escurecem, e voltam sozinhos em uns 3 segundos.
+- Modo claro e escuro: o 7Box agora tem versão clara (azul-marinho e dourado escuro; a tela de pixels continua escura). Presença continua sempre escura.

@@ -117,7 +117,7 @@ export default function App({ initialRoute = '' as Route }: { initialRoute?: Rou
 
   const R = useMemo(() => (done ? rx(done) : null), [done])
   const chip = phase === 'site' ? R : null
-  const tone = route === '' || route === '7box' || route === 'presenca' || route === 'tecnologia' ? 'dark' : undefined
+  const tone = route === '' || route === 'presenca' || route === 'tecnologia' ? 'dark' : undefined
   const lock = route === '7box' || route === 'presenca'
 
   return (
