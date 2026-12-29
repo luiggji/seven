@@ -337,10 +337,11 @@ export function Pixels({ a, dark, rows, entry, items = ITENS, className = '', hd
         if (!rm && since > dly && since < dly + 0.05) glow[i] = 0.6
         if (brush) { const d = Math.hypot(x + 0.5 - s.mx, y + 0.5 - s.my); if (d < 2.6) { const w = (1 - d / 2.6) ** 1.5 * brush; nap[i] += (dir * Math.min(1, w * 1.4) - nap[i]) * Math.min(1, w); lx[i] += (nx - lx[i]) * w; ly[i] += (ny - ly[i]) * w } }
         nap[i] *= 0.988; lx[i] *= 0.988; ly[i] *= 0.988
-        const fade = hd ? 1 : clamp((rows - 1.5 - y) / (rows * 0.42)), diag = (x / W) * 0.6 + (y / rows) * 0.4
+        const fade = hd ? clamp((rows - 0.5 - y) / (rows * 0.22)) : clamp((rows - 1.5 - y) / (rows * 0.42)), diag = (x / W) * 0.6 + (y / rows) * 0.4
         let tr: number, tg: number, tb: number
         if (v === BG) {
-          const k = (dark ? 0.5 + noise[i] * 0.5 : 0.82 + noise[i] * 0.18) * (0.35 + 0.65 * fade)
+          // na tela grande (hd) o fundo de pedrinhas fica bem apagado, para o desenho aparecer limpo
+          const k = (dark ? 0.5 + noise[i] * 0.5 : 0.82 + noise[i] * 0.18) * (0.35 + 0.65 * fade) * (hd ? (dark ? 0.34 : 0.42) : 1)
           const base = dark ? 0 : 255
           tr = base + ((pal.a[0] + (pal.b[0] - pal.a[0]) * diag) - base) * k; tg = base + ((pal.a[1] + (pal.b[1] - pal.a[1]) * diag) - base) * k; tb = base + ((pal.a[2] + (pal.b[2] - pal.a[2]) * diag) - base) * k
           if (!dark && fade < 1) { const m = 1 - fade; tr += (255 - tr) * m; tg += (255 - tg) * m; tb += (255 - tb) * m }
@@ -384,29 +385,23 @@ function Screen({ it, a, dark, hold, setHold, entry, r }: { it: Item; a: number;
         onPointerMove={e => { const b = e.currentTarget.getBoundingClientRect(), px = (e.clientX - b.left) / b.width, py = (e.clientY - b.top) / b.height; setTl({ rx: (0.5 - py) * 5, ry: (px - 0.5) * 6, gx: px * 100, gy: py * 100, on: true }) }}
         whileTap={{ scale: 0.985 }}
         animate={{ rotateX: tl.rx, rotateY: tl.ry, y: tl.on ? -3 : 0 }} transition={{ type: 'spring', stiffness: 140, damping: 22, mass: 0.9 }}
-        className="group relative flex h-[480px] flex-col overflow-hidden rounded-[26px] border border-line2 bg-card p-2.5 [transform-style:preserve-3d]"
-        style={{ boxShadow: dark ? '0 50px 120px -40px rgba(124,92,255,.55), 0 0 0 1px rgba(255,255,255,.04)' : '0 40px 90px -40px rgba(74,50,200,.45)' }}>
-        <span className="relative block h-[306px] shrink-0 overflow-hidden rounded-[19px] border border-line" style={{ background: dark ? '#05050B' : '#F7F6FD' }}>
+        className="group relative flex h-[480px] flex-col overflow-hidden rounded-[24px] border border-line bg-card [transform-style:preserve-3d]"
+        style={{ boxShadow: dark ? '0 40px 100px -50px rgba(124,92,255,.45)' : '0 30px 80px -44px rgba(74,50,200,.35)' }}>
+        {/* o desenho ocupa o cartão de ponta a ponta, sem moldura */}
+        <span className="relative block h-[318px] shrink-0">
           <Pixels a={a} dark={dark} rows={HDR} entry={entry} hd />
-          <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-[19px] shadow-[inset_0_1px_0_rgba(255,255,255,.08),inset_0_0_30px_rgba(0,0,0,.25)]" />
-          <span aria-hidden="true" className="pointer-events-none absolute inset-0 transition-opacity duration-300" style={{ opacity: tl.on ? 1 : 0, background: `radial-gradient(220px circle at ${tl.gx}% ${tl.gy * 1.5}%, ${dark ? 'rgba(235,228,255,.08)' : 'rgba(255,255,255,.3)'}, transparent 62%)` }} />
         </span>
-        <span className="relative flex flex-1 flex-col px-2.5 pb-1.5 pt-4" style={{ transform: 'translateZ(24px)' }}>
-          <motion.span key={it.id} initial={{ opacity: 0, y: 8, filter: 'blur(4px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} transition={{ duration: 0.45, ease: EASE, delay: 0.1 }} className="block">
-            <span className="flex items-baseline justify-between gap-3"><span className="text-[20px] font-medium tracking-[-0.02em] text-ink">{it.n}</span><span className="text-[12.5px] text-acc">{it.fn}</span></span>
-            <span className="mt-1 block text-[13.5px] leading-snug text-ink2">{it.d}</span>
+        <span className="relative flex flex-1 items-end justify-between gap-4 px-6 pb-6" style={{ transform: 'translateZ(20px)' }}>
+          <motion.span key={it.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, ease: EASE, delay: 0.08 }} className="block min-w-0">
+            <span className="block text-[12.5px] text-mut">{it.fn}</span>
+            <span className="mt-1 block text-[22px] font-medium leading-tight tracking-[-0.025em] text-ink">{it.n}</span>
+            <span className="mt-1.5 block max-w-[30ch] text-[13.5px] leading-snug text-ink2">{it.d}</span>
           </motion.span>
-          <span className="mt-auto flex items-center justify-between gap-4">
-            <span className="inline-flex items-center gap-1.5 text-[14px] font-medium text-ink">Conhecer{it.ext ? <ArrowUpRight className="size-3.5" /> : <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />}</span>
-            <span aria-hidden="true" className="flex gap-[3px]">
-              {ITENS.map((_, j) => (
-                <span key={j} className="h-[3px] w-[13px] overflow-hidden rounded-full bg-line2">
-                  {j < a && <span className="block h-full bg-acc/45" />}
-                  {j === a && <motion.span key={`p${a}${hold}`} className="block h-full origin-left bg-acc" initial={{ scaleX: hold ? 1 : 0 }} animate={{ scaleX: 1 }} transition={{ duration: hold ? 0 : 5, ease: 'linear' }} />}
-                </span>
-              ))}
-            </span>
-          </span>
+          <span className="grid size-11 shrink-0 place-items-center rounded-full border border-line2 text-ink transition-colors duration-300 group-hover:border-transparent group-hover:bg-acc group-hover:text-white">{it.ext ? <ArrowUpRight className="size-4" /> : <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />}</span>
+        </span>
+        {/* o tempo até o próximo produto, numa linha só no pé do cartão */}
+        <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-px bg-line">
+          <motion.span key={`p${a}${hold}`} className="block h-full origin-left bg-acc/70" initial={{ scaleX: hold ? 1 : 0 }} animate={{ scaleX: 1 }} transition={{ duration: hold ? 0 : 5, ease: 'linear' }} />
         </span>
       </motion.a>
     </div>
@@ -455,7 +450,7 @@ export function Ecossistema() {
   }, [a, hold, inView])
   const it = ITENS[a]
   // a onda do desenho novo nasce no encaixe do cabo: lado esquerdo para os quatro primeiros, direito para os outros
-  const entry: [number, number] = [a < 4 ? -1 : HDC, clamp((240 + DY[a % 4] - 10) / 306, 0, 1) * (HDR - 1)]
+  const entry: [number, number] = [a < 4 ? -1 : HDC, clamp((240 + DY[a % 4]) / 318, 0, 1) * (HDR - 1)]
   const row = (x: Item, j: number, right: boolean) => (
     <a key={x.id} href={x.href} target={x.ext ? '_blank' : undefined} rel={x.ext ? 'noopener' : undefined}
       onMouseEnter={() => { setA(j); setHold(true) }} onMouseLeave={() => setHold(false)} onFocus={() => setA(j)}
@@ -496,7 +491,7 @@ export function Ecossistema() {
         {/* celular e tablet: a tela em cima, os produtos em duas colunas embaixo */}
         <div className="mt-12 lg:hidden">
           <a href={it.href} target={it.ext ? '_blank' : undefined} rel={it.ext ? 'noopener' : undefined} className="mx-auto block max-w-[420px] overflow-hidden rounded-[24px] border border-line2 bg-card" style={{ boxShadow: dark ? '0 40px 90px -40px rgba(124,92,255,.5)' : '0 30px 70px -36px rgba(74,50,200,.4)' }}>
-            <span className="m-2 block aspect-[30/28] overflow-hidden rounded-[17px] border border-line" style={{ background: dark ? '#05050B' : '#F7F6FD' }}><Pixels a={a} dark={dark} rows={HDR} entry={[15, -1]} hd /></span>
+            <span className="block aspect-[30/28]"><Pixels a={a} dark={dark} rows={HDR} entry={[15, -1]} hd /></span>
             <span className="block px-5 pb-5 pt-3">
               <span className="block text-[13px] text-acc">{it.fn}</span><span className="block text-[20px] font-medium text-ink">{it.n}</span><span className="mt-1 block text-[13.5px] text-ink2">{it.d}</span>
             </span>

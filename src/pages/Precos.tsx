@@ -5,8 +5,11 @@ import { EASE, Section, SH, reveal } from '@/components/ui/kit'
 import { Precos } from '@/components/Shop'
 import { Faq } from '@/components/Faq'
 import { BX_PLANS } from '@/data/ofertas'
+import { PK, brl, metodos } from '@/data/catalog'
+import { cart } from '@/data/cart'
+import { quemAtende } from '@/lib/whats'
 
-const JUMP: [string, string][] = [['p-educacao', 'Educação'], ['p-7box', '7Box'], ['p-tecnologia', 'Tecnologia'], ['p-presenca', 'Presença digital']]
+const JUMP: [string, string][] = [['p-educacao', 'Educação'], ['p-7box', '7Box'], ['p-tecnologia', 'Tecnologia'], ['p-presenca', 'Presença digital'], ['como-comprar', 'Como comprar']]
 
 const EC = 'https://ellenconrado.com'
 const ED_LINKS: [string, string, string][] = [
@@ -15,6 +18,55 @@ const ED_LINKS: [string, string, string][] = [
   ['Cursos rápidos', 'A consulta que fecha contrato e Seu escritório no Google.', `${EC}/curso/a-consulta-que-fecha-contrato`],
   ['Aula e diagnóstico grátis', 'Para começar sem pagar nada.', `${EC}/gratis/`],
 ]
+
+// Como a compra acontece, nos dois caminhos. É o mesmo fluxo de docs/ARQUITETURA-DE-PEDIDOS.md: o site monta a
+// mensagem, a conversa e o link de pagamento (InfinitePay) ficam no WhatsApp. Sem cadastro e sem cartão no site.
+const VIAS: { k: string; t: string; d: string; steps: [string, string][]; cta: [string, () => void] }[] = [
+  { k: 'Preço fixo', t: 'Pela sacola', d: 'Para tudo que tem preço na tabela: Google, sites, marca, Estagiário de IA e o primeiro passo dos projetos sob medida.',
+    steps: [
+      ['Escolha e ponha na sacola', 'Dá para juntar vários serviços num pedido só, com o desconto de lançamento já aplicado.'],
+      ['Envie pelo WhatsApp', 'O pedido vai escrito, com um código S7 e os seus dados. É só tocar em enviar.'],
+      ['Pague pelo link', `A equipe confere e responde com o link da InfinitePay: ${metodos()}.`],
+      ['Começo e entrega', 'A gente marca o início, pede só os materiais da lista e entrega no prazo. Mensalidade, quando houver, a partir do 2º mês.'],
+    ], cta: ['Abrir a sacola', () => cart.open(true)] },
+  { k: 'Sob medida', t: 'Pelo Raio-X de orçamento', d: 'Para aplicativos, automações e sites fora do pacote: o valor de entrada sai na hora, e o preço fechado vem na proposta.',
+    steps: [
+      ['Faça o Raio-X', 'Algumas perguntas sobre o escritório e o problema. O valor de entrada aparece no fim.'],
+      ['Envie o resumo pelo WhatsApp', 'As suas respostas vão juntas, com um código ORC, e a equipe já chega sabendo o que você quer.'],
+      ['Diagnóstico ou protótipo', `Começa pelo diagnóstico (${brl(PK.diag.p)}) ou pelo protótipo (${brl(PK.proto.p)}), com o valor abatido do projeto.`],
+      ['Proposta com preço fechado', `Você aprova antes de começar e paga pelo link: ${metodos()}.`],
+      ['Construção por etapas', 'Você vê cada parte funcionando antes da próxima. Depois, suporte e hospedagem por mês.'],
+    ], cta: ['Fazer o Raio-X de orçamento', () => openOrc()] },
+]
+function ComoComprar() {
+  return (
+    <Section id="como-comprar" label="Como comprar">
+      <SH k="Como comprar" title={<>Do pedido ao pagamento, <span className="serif text-acc">tudo pelo WhatsApp.</span></>} lead="Sem cadastro e sem cartão no site. O pedido sai pronto daqui, a equipe confere e manda o link de pagamento." />
+      <div className="mt-12 grid gap-3 lg:grid-cols-2">
+        {VIAS.map((v, j) => (
+          <motion.article key={v.k} {...reveal(j * 0.06)} className="flex flex-col rounded-[26px] border border-line bg-card p-7 md:p-9">
+            <p className="text-[13px] font-medium text-acc">{v.k}</p>
+            <h3 className="mt-1 text-[26px] font-medium tracking-[-0.025em] text-ink">{v.t}</h3>
+            <p className="mt-2 max-w-[52ch] text-[15px] leading-relaxed text-ink2">{v.d}</p>
+            <ol className="mt-7 grid border-t border-line pt-7">
+              {v.steps.map(([t, d], i, A) => (
+                <li key={t} className="relative grid grid-cols-[32px_1fr] gap-4 pb-6 last:pb-0">
+                  {i < A.length - 1 && <span aria-hidden="true" className="absolute bottom-0 left-[15.5px] top-8 w-px bg-line2" />}
+                  <span className="relative grid size-8 place-items-center rounded-full border border-line2 bg-card text-[13px] font-medium text-ink">{i + 1}</span>
+                  <span className="pt-1"><span className="block text-[16px] font-medium text-ink">{t}</span><span className="mt-1 block max-w-[52ch] text-[14.5px] leading-relaxed text-ink2">{d}</span></span>
+                </li>
+              ))}
+            </ol>
+            <div className="mt-auto pt-8">
+              <button type="button" onClick={v.cta[1]} className={`inline-flex h-12 items-center gap-2 rounded-full px-6 text-[15px] font-medium ${j === 1 ? 'btn-ink' : 'border border-line2 text-ink transition hover:bg-bg'}`}>{v.cta[0]}<ArrowRight className="size-4" /></button>
+            </div>
+          </motion.article>
+        ))}
+      </div>
+      <p className="mt-6 max-w-[80ch] text-[13.5px] leading-relaxed text-mut">As conversas acontecem no WhatsApp da {quemAtende()}. O site não guarda cartão nem processa pagamento: o link é da InfinitePay. Compra pela internet tem 7 dias para desistir, como manda o Código de Defesa do Consumidor.</p>
+    </Section>
+  )
+}
 
 export function PrecosPage() {
   return (
@@ -65,12 +117,7 @@ export function PrecosPage() {
 
       <Precos only={['tec']} id="p-tecnologia" k="Tecnologia" title={<>Estagiário de IA, <span className="serif text-acc">automações e aplicativos.</span></>} />
       <Precos only={['pres', 'sites', 'marca']} id="p-presenca" k="Presença digital" title={<>Google, sites, marca <span className="serif text-acc">e campanhas.</span></>} />
-      <div className="px-5 pb-10 md:px-10">
-        <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-4 rounded-[26px] border border-line bg-card p-6 md:p-8" style={{ boxShadow: 'var(--shadow)' }}>
-          <div><p className="text-[20px] font-medium tracking-[-0.02em] text-ink md:text-[24px]">Projeto sob medida? <span className="serif text-acc">Veja o valor de entrada.</span></p><p className="mt-1 text-[15px] text-ink2">Aplicativo, automação ou site: escolha o porte, conte a ideia e veja o valor de entrada e o prazo.</p></div>
-          <button type="button" onClick={() => openOrc()} className="btn-ink inline-flex h-12 items-center gap-2 rounded-full px-6 text-[15px] font-medium">Fazer o Raio-X de orçamento<ArrowRight className="size-4" /></button>
-        </div>
-      </div>
+      <ComoComprar />
       <Faq group="geral" />
     </div>
   )

@@ -108,3 +108,14 @@ Valem no lugar das regras de hero das revisões anteriores para estas três pág
 - Soluções: as artes do 7Box (a caixa com o 7 na tampa e os cartões do quadro entrando nela) e da Presença (a cidade da hero, com a busca, o alfinete e o cartão do escritório) seguem o mesmo estilo isométrico do chip da Tecnologia. O azulejo do 7Box usa o roxo do 7Box.
 - Raio-X do escritório e Raio-X de orçamento abrem no modo claro; o resto do site continua escuro.
 - Contato: a conversa termina numa mensagem no formato do WhatsApp ("Contato pelo site da Seven"), como o pedido da sacola. Com `SEVEN.email` preenchido, aparece também "Prefiro por e-mail".
+
+## V18 (29/12/2026, revisão do Luiggi)
+- Moldura mais larga: cabeçalho, heroes e rodapé em até 1760 px, com margem que cresce com a tela (40 a 72 px). O 7 do cabeçalho encosta na margem esquerda, o botão "Fazer Raio-X" na direita, e as animações das heroes terminam alinhadas com ele. Classe `.frame` no `index.css`.
+- Hero do início: o replay depois do clique no 7 ficou um pouco mais calmo (abre em uns 2,3 s, dobra em uns 5,5 s, com uma pausa curta no meio).
+- Fundo das seções: as seções se alternam entre o fundo da página e uma faixa um pouco mais clara (`--band`), para a página não ficar toda preta. A hero da Tecnologia ganhou trilhas de circuito bem discretas.
+- Soluções: o banner do 7Box é a tela do aplicativo (casos por fase, indicadores sem números inventados); o da Presença é o celular com a ficha do Google do escritório, sem barra de busca solta por cima.
+- "Tudo o que a Seven entrega": cartão limpo. O desenho de pedrinhas ocupa o alto do cartão sem moldura e com o fundo bem apagado; embaixo, a frente, o nome, uma linha e um botão redondo com seta.
+- Tecnologia, sob medida: a automação mostra as quatro telas da tarefa na ordem em que ela acontece (chegou, salvou na planilha, marcou na agenda, respondeu), e a pessoa escolhe por onde o contato chega. O aplicativo é o app do cliente do escritório, com a marca do escritório (fictícia): aviso de novidade, fase do processo e envio de documento pela câmera.
+- Pedidos: o WhatsApp de pedidos, o nome e a foto de quem atende ficam num lugar só (`SEVEN` em `catalog.ts`, ou variáveis na Vercel). Por enquanto é o WhatsApp da Ellen Conrado, e o site avisa isso antes de enviar. Nunca os números do escritório de advocacia.
+- Raio-X de orçamento: o botão principal agora é "Enviar pelo WhatsApp", com código ORC e o mesmo molde da mensagem do pedido. O texto falso "o resumo chega para a equipe na hora" saiu.
+- Preços: seção "Como comprar" com os dois caminhos (sacola e Raio-X), passo a passo. A arquitetura completa e as respostas rápidas da equipe estão em `docs/ARQUITETURA-DE-PEDIDOS.md`.

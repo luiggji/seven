@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { ArrowLeft, ArrowRight, Check, CheckCheck, Copy, MessageCircle, Plus, ShoppingBag, Trash2, X } from 'lucide-react'
 import { EASE, Section, SH } from '@/components/ui/kit'
+import { abreWhats, codigo, fmtTel, guarda, quemAtende, temWhats, waLink } from '@/lib/whats'
 import { LANC, MAN, PK, SEVEN, TABS, brl, dEnd, lancOn, metodos, nm, today, type Pkg } from '@/data/catalog'
 import { cart, itM, itName, itP, itT, totals, track, useCart, type Item } from '@/data/cart'
 
@@ -89,8 +90,6 @@ const STEPS: [Step, string][] = [['pedido', 'Sua sacola'], ['dados', 'Seus dados
 type Cli = { nome: string; email: string; whats: string; escritorio: string }
 type Pedido = { n: string; items: Item[]; c: Cli; cup: string; test: boolean }
 const tel = (v: string) => { const d = v.replace(/\D/g, ''); return d.length === 11 ? `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}` : d.length === 10 ? `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}` : v }
-// número do pedido: S7, dia e mês, e quatro letras sem ambiguidade (sem O, 0, I, 1)
-const numero = () => { const d = new Date(), A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let r = ''; for (let k = 0; k < 4; k++) r += A[Math.floor(Math.random() * A.length)]; return `S7-${String(d.getDate()).padStart(2, '0')}${String(d.getMonth() + 1).padStart(2, '0')}-${r}` }
 // O texto do pedido, no formato do WhatsApp (*negrito*, _itálico_, listas). É o "template" da Seven:
 // o número do pedido no topo, os itens numerados, o resumo e os dados de quem pediu.
 const texto = (p: Pedido) => {
@@ -110,7 +109,7 @@ const texto = (p: Pedido) => {
   return L.join('\n')
 }
 // a resposta da equipe, para salvar como resposta rápida no WhatsApp Business (o link sai da InfinitePay)
-export const resposta = (nome: string, n: string, link = 'link da InfinitePay') => [
+export const resposta = (nome: string, n: string, link = '[link da cobrança na InfinitePay]') => [
   `Oi, ${nome}! Aqui é da equipe da Seven. Recebemos o seu pedido *${n}*.`, '',
   'Para pagar, é só abrir o link:', link, '',
   `${metodos()}. Assim que o pagamento cair, a gente te chama para combinar a entrega e o que vamos precisar de você.`,
@@ -125,8 +124,8 @@ function WaPreview({ p }: { p: Pedido }) {
   return (
     <div className="overflow-hidden rounded-[22px] border border-line" data-mode="dark">
       <div className="flex items-center gap-3 bg-[#202C33] px-4 py-2.5 text-white">
-        <span className="grid size-9 place-items-center rounded-full bg-[#15122B]"><img src="assets/seven-symbol.webp" alt="" className="w-[58%]" /></span>
-        <span className="min-w-0 flex-1"><span className="block text-[14.5px] font-medium leading-tight">Seven</span><span className="block text-[12px] text-white/55">Conta comercial</span></span>
+        <img src={SEVEN.waFoto} alt="" className="size-9 rounded-full object-cover" />
+        <span className="min-w-0 flex-1"><span className="block text-[14.5px] font-medium leading-tight">{SEVEN.waNome}</span><span className="block text-[12px] text-white/55">Conta comercial</span></span>
       </div>
       <div className="grid gap-2 bg-[#0B141A] px-3 py-4 text-[13.5px] leading-[1.42] text-[#E9EDEF]" style={{ backgroundImage: 'radial-gradient(rgba(255,255,255,.035) 1px, transparent 1px)', backgroundSize: '14px 14px' }}>
         <motion.div initial={{ opacity: 0, y: 10, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.4, ease: EASE, delay: 0.15 }} className="relative ml-auto max-w-[90%] rounded-[12px] rounded-tr-[4px] bg-[#005C4B] px-3 pb-1.5 pt-2">
@@ -134,14 +133,24 @@ function WaPreview({ p }: { p: Pedido }) {
           <span className="mt-1 flex items-center justify-end gap-1 text-[11px] text-white/55">{hora}<CheckCheck className="size-3.5 text-[#53BDEB]" /></span>
         </motion.div>
         <motion.div initial={{ opacity: 0, y: 10, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.4, ease: EASE, delay: 0.9 }} className="max-w-[90%] rounded-[12px] rounded-tl-[4px] bg-[#202C33] px-3 pb-1.5 pt-2">
-          {wa(resposta(p.c.nome.split(' ')[0] || 'tudo bem', p.n, 'pay.infinitepay.io/seven/…'))}
+          {wa(resposta(p.c.nome.split(' ')[0] || 'tudo bem', p.n))}
           <span className="mt-1 block text-right text-[11px] text-white/45">{hora}</span>
         </motion.div>
       </div>
     </div>
   )
 }
-const waUrl = (p: Pedido) => `https://wa.me/${SEVEN.wa}?text=${encodeURIComponent(texto(p))}`
+const waUrl = (p: Pedido) => waLink(texto(p))
+// as etapas depois do envio, na ordem em que acontecem (docs/ARQUITETURA-DE-PEDIDOS.md)
+const depois = (p: Pedido): [string, string][] => {
+  const T = totals(p.items, p.cup)
+  return [
+    ['A equipe confere o pedido', `Responde no seu WhatsApp, ${tel(p.c.whats)}, com o link de pagamento do pedido ${p.n}.`],
+    ['Você paga pelo link', `${metodos()}, pela InfinitePay. O comprovante chega na hora.`],
+    ['A gente marca o início', 'Combina o dia do começo e pede os materiais da lista abaixo, só o que vamos usar.'],
+    ['Entrega e acompanhamento', T.m > 0 && T.once ? `No prazo de cada serviço. A mensalidade de ${brl(T.m)} começa no 2º mês.` : T.m > 0 ? `A gestão começa no primeiro mês, com ${brl(T.m)} por mês.` : 'No prazo de cada serviço, com você acompanhando cada etapa.'],
+  ]
+}
 
 export function CartSheet() {
   const { items, open, cup } = useCart()
@@ -157,20 +166,19 @@ export function CartSheet() {
   const needs = useMemo(() => [...new Set(shown.flatMap(x => PK[x.id]?.need || []))], [shown])
   const okDados = f.nome.trim().length > 1 && /\S+@\S+\.\S+/.test(f.email) && f.whats.replace(/\D/g, '').length >= 10
   const si = STEPS.findIndex(s => s[0] === step)
-  useEffect(() => { if (step === 'enviar' && !num) setNum(numero()) }, [step, num])
-  const rascunho: Pedido = { n: num || 'S7-0000-XXXX', items, c: { nome: f.nome.trim(), email: f.email.trim(), whats: f.whats.trim(), escritorio: f.escritorio.trim() }, cup, test: !SEVEN.wa }
+  useEffect(() => { if (step === 'enviar' && !num) setNum(codigo('S7')) }, [step, num])
+  const rascunho: Pedido = { n: num || 'S7-0000-XXXX', items, c: { nome: f.nome.trim(), email: f.email.trim(), whats: f.whats.trim(), escritorio: f.escritorio.trim() }, cup, test: !temWhats() }
   const enviar = () => {
-    const p: Pedido = { n: num || numero(), items, c: { nome: f.nome.trim(), email: f.email.trim(), whats: f.whats.trim(), escritorio: f.escritorio.trim() }, cup, test: !SEVEN.wa }
-    // abre o WhatsApp no mesmo gesto do clique, para o navegador não bloquear a nova aba
-    if (SEVEN.wa) window.open(waUrl(p), '_blank', 'noopener')
-    try { const h = JSON.parse(localStorage.getItem('seven-pedidos') || '[]'); localStorage.setItem('seven-pedidos', JSON.stringify([{ ...p, at: Date.now() }, ...h].slice(0, 10))) } catch { /* sem armazenamento */ }
+    const p: Pedido = { n: num || codigo('S7'), items, c: { nome: f.nome.trim(), email: f.email.trim(), whats: f.whats.trim(), escritorio: f.escritorio.trim() }, cup, test: !temWhats() }
+    abreWhats(texto(p))
+    guarda('seven-pedidos', p)
     track('generate_lead', { value: T.pay, pedido: p.n, itens: items.map(x => x.id).join(',') })
     setPed(p); setNum(''); cart.clear(); setStep('pronto')
   }
   const copiar = async () => { if (!ped) return; try { await navigator.clipboard.writeText(texto(ped)); setCopiado(true); setTimeout(() => setCopiado(false), 2200) } catch { /* sem área de transferência */ } }
   const field = (k: keyof Cli, label: string, type = 'text', ac = '', req = true) => (
     <label className="grid gap-1.5"><span className="text-[13.5px] font-medium text-ink">{label}{!req && <span className="font-normal text-mut"> (opcional)</span>}</span>
-      <input type={type} value={f[k]} onChange={e => setF({ ...f, [k]: e.target.value })} autoComplete={ac} required={req} className="h-12 rounded-xl border border-line2 bg-card px-4 text-[15px] text-ink outline-none transition focus:border-[var(--acc)]" /></label>
+      <input type={type} value={f[k]} onChange={e => setF({ ...f, [k]: k === 'whats' ? fmtTel(e.target.value) : e.target.value })} inputMode={k === 'whats' ? 'tel' : undefined} placeholder={k === 'whats' ? '(00) 00000-0000' : undefined} autoComplete={ac} required={req} className="h-12 rounded-xl border border-line2 bg-card px-4 text-[15px] text-ink outline-none transition focus:border-[var(--acc)]" /></label>
   )
   const row = (x: Item) => (
     <li key={x.id} className="rounded-2xl border border-line bg-card p-4">
@@ -215,9 +223,9 @@ export function CartSheet() {
               )}
               {step === 'enviar' && (
                 <div className="grid gap-4">
-                  <p className="text-[14.5px] leading-relaxed text-ink2">Assim o pedido chega no WhatsApp da Seven. A equipe confere e responde com o link de pagamento da InfinitePay: {metodos()}.</p>
+                  <p className="text-[14.5px] leading-relaxed text-ink2">A conversa abre no WhatsApp da {quemAtende()}. O pedido já vai escrito: é só tocar em enviar. A equipe confere e responde com o link de pagamento da InfinitePay, {metodos()}.</p>
                   <WaPreview p={rascunho} />
-                  <p className="text-[13px] leading-relaxed text-mut">A resposta acima é um exemplo. Pagou, a gente combina a entrega e o que precisa de você.{!SEVEN.wa ? ' Nesta prévia o número da Seven ainda não está configurado: o pedido não sai daqui.' : ''}</p>
+                  <p className="text-[13px] leading-relaxed text-mut">A resposta acima é um exemplo. Pagou, a gente combina a entrega e o que precisa de você.{!temWhats() ? ' Nesta prévia o número ainda não está configurado: o pedido não sai daqui.' : ''}</p>
                 </div>
               )}
               {step === 'pronto' && ped && (
@@ -227,6 +235,14 @@ export function CartSheet() {
                   <p className="mt-2 text-[15px] leading-relaxed text-ink2">{ped.test ? 'Na prévia o pedido não foi enviado. ' : 'Se o WhatsApp não abriu, use o botão abaixo. '}A equipe responde no seu WhatsApp, {tel(ped.c.whats)}, com o link de pagamento.</p>
                   <p className="mt-4 text-[13.5px] text-mut">Número do pedido: <b className="font-medium text-ink">{ped.n}</b></p>
                   <ul className="mt-4 grid gap-3">{ped.items.map(row)}</ul>
+                  <p className="mt-7 eyebrow !text-[11px]">O que acontece agora</p>
+                  <ol className="mt-3 grid gap-0">{depois(ped).map(([t, d], j, A) => (
+                    <li key={t} className="relative grid grid-cols-[28px_1fr] gap-3 pb-4 last:pb-0">
+                      {j < A.length - 1 && <span aria-hidden="true" className="absolute bottom-0 left-[13.5px] top-7 w-px bg-line2" />}
+                      <span className={`relative grid size-7 place-items-center rounded-full border text-[12px] font-medium ${j === 0 ? 'border-transparent bg-ink text-[var(--btn-ink)]' : 'border-line2 text-ink2'}`}>{j + 1}</span>
+                      <span><span className="block text-[15px] font-medium text-ink">{t}</span><span className="mt-0.5 block text-[14px] leading-relaxed text-ink2">{d}</span></span>
+                    </li>
+                  ))}</ol>
                   {needs.length > 0 && (<><p className="mt-7 eyebrow !text-[11px]">O que vamos precisar de você</p>
                     <ul className="mt-3 grid gap-2">{needs.map(t => <li key={t} className="flex items-start gap-2.5 text-[14.5px] text-ink"><Check className="mt-0.5 size-4 shrink-0 text-acc" />{t}</li>)}</ul></>)}
                 </div>
@@ -251,12 +267,12 @@ export function CartSheet() {
                 <p className="mt-2 text-[12.5px] text-mut">Pagamento pela InfinitePay: {metodos()}.</p>
                 {step === 'pedido' && <button type="button" onClick={() => setStep('dados')} className="btn-ink mt-4 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full text-[15px] font-medium">Continuar<ArrowRight className="size-4" /></button>}
                 {step === 'dados' && <button type="submit" form="fDados" disabled={!okDados} className="btn-ink mt-4 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full text-[15px] font-medium disabled:opacity-40">Revisar o pedido<ArrowRight className="size-4" /></button>}
-                {step === 'enviar' && <button type="button" onClick={enviar} className="mt-4 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#25D366] text-[15px] font-medium text-[#05210F] transition hover:brightness-105"><MessageCircle className="size-4" />Enviar o pedido pelo WhatsApp{SEVEN.wa ? '' : ' (prévia)'}</button>}
+                {step === 'enviar' && <button type="button" onClick={enviar} className="mt-4 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#25D366] text-[15px] font-medium text-[#05210F] transition hover:brightness-105"><MessageCircle className="size-4" />Enviar o pedido pelo WhatsApp{temWhats() ? '' : ' (prévia)'}</button>}
               </div>
             )}
             {step === 'pronto' && ped && (
               <div className="grid gap-2 border-t border-line px-6 py-5">
-                {SEVEN.wa && <a href={waUrl(ped)} target="_blank" rel="noopener" className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#25D366] text-[15px] font-medium text-[#05210F]"><MessageCircle className="size-4" />Abrir o WhatsApp de novo</a>}
+                {temWhats() && <a href={waUrl(ped)} target="_blank" rel="noopener" className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#25D366] text-[15px] font-medium text-[#05210F]"><MessageCircle className="size-4" />Abrir o WhatsApp de novo</a>}
                 <button type="button" onClick={copiar} className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full border border-line2 text-[15px] font-medium text-ink hover:bg-card">{copiado ? <><Check className="size-4" />Pedido copiado</> : <><Copy className="size-4" />Copiar o pedido</>}</button>
                 <button type="button" onClick={() => { setPed(null); setStep('pedido'); cart.open(false) }} className="btn-ink inline-flex h-12 w-full items-center justify-center rounded-full text-[15px] font-medium">Concluir</button>
               </div>

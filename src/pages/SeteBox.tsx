@@ -68,7 +68,7 @@ export function SeteBoxPage() {
         <span aria-hidden="true" className="absolute inset-0 -z-10 opacity-60" style={{ backgroundImage: 'linear-gradient(var(--bx-grid) 1px, transparent 1px), linear-gradient(90deg, var(--bx-grid) 1px, transparent 1px)', backgroundSize: '28px 28px', maskImage: 'radial-gradient(ellipse 60% 70% at 70% 45%, #000 20%, transparent 75%)' }} />
         <span aria-hidden="true" className="eco-stars absolute inset-0 -z-10 opacity-60" />
         <span aria-hidden="true" className="absolute bottom-[-30%] left-[55%] -z-10 h-[60%] w-[70%] -translate-x-1/2 rounded-[50%] bg-[#F9DB5B]/10 blur-[120px]" />
-        <div className="mx-auto grid max-w-[1320px] items-center gap-14 px-5 pb-20 pt-14 md:px-10 lg:min-h-[min(calc(100svh-72px),868px)] lg:grid-cols-[1.02fr_.98fr] lg:pb-16 lg:pt-6">
+        <div className="frame grid items-center gap-14 pb-20 pt-14 lg:min-h-[min(calc(100svh-72px),868px)] lg:grid-cols-[1.02fr_.98fr] lg:pb-16 lg:pt-6">
           <div>
             <motion.span initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, ease: EASE }} className="block"><img src="assets/7box-logo.svg" alt="7Box" className="bx-logo-d h-8 w-auto md:h-9" /><img src="assets/7box-logo-light.svg" alt="7Box" className="bx-logo-l h-8 w-auto md:h-9" /></motion.span>
             <h1 id="h-bx" className="mt-9 text-[clamp(38px,min(5.3vw,10vh),72px)] font-semibold leading-[1] tracking-[-0.045em]">

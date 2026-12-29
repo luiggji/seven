@@ -181,16 +181,22 @@ export const porteNow = (o: Porte) => (o.lanc && lancOn() ? lp(o.lo) : o.lo)
 export const porteText = (o: Porte) => (o.hi === undefined ? `a partir de ${brl(porteNow(o))}` : brl(porteNow(o)))
 
 // o texto que vai para o WhatsApp, para o contato e para o PDF
-export function summary(s: Svc, a: Ans, e: Est, who?: { nome?: string; whats?: string; email?: string }) {
-  const L = [`Olá! Fiz o Raio-X de orçamento no site da Seven.`, ``, `Serviço: ${s.n}`]
+// O texto que vai para o WhatsApp, no mesmo molde do pedido da sacola: código no topo, *negrito* nos títulos.
+export function summary(s: Svc, a: Ans, e: Est, who?: { nome?: string; whats?: string; email?: string }, n?: string) {
+  const L = [n ? `*Orçamento ${n}*` : '*Orçamento*', '_Raio-X de orçamento, site da Seven_', '', 'Olá! Fiz o Raio-X e quero a proposta.', '', `*${s.n}*`]
   if (e.porte) L.push(`Porte: ${e.porte}`)
-  L.push(`${s.kind === 'fixo' ? 'Preço' : 'Valor'}: ${priceText(s, e)}${e.lanc ? ` (valor cheio ${brl(e.fullLo)}, com ${LANC.pct}% de lançamento até ${dEnd()})` : ''}`)
+  L.push(`${s.kind === 'fixo' ? 'Preço' : 'Valor'}: ${priceText(s, e)}`)
+  if (e.lanc) L.push(`_Valor cheio ${brl(e.fullLo)}, com ${LANC.pct}% de lançamento até ${dEnd()}_`)
   if (e.mo > 0) L.push(`Mensalidade: ${s.kind === 'faixa' ? 'a partir de ' : ''}${moText(e)}, ${e.moT.toLowerCase()}`)
   if (e.wk) L.push(`Prazo médio: ${e.wk[0]} a ${e.wk[1]} semanas`)
-  L.push(``, `O que eu contei:`)
-  s.q.forEach(q => { if (q.kind === 'porte') return; const t = answerText(q, a); if (t) L.push(`- ${q.s}: ${t}`) })
-  if (who?.nome) L.push(``, `Nome: ${who.nome}`)
-  if (who?.whats) L.push(`WhatsApp: ${who.whats}`)
-  if (who?.email) L.push(`E-mail: ${who.email}`)
+  const ans = s.q.filter(q => q.kind !== 'porte').map(q => [q.s, answerText(q, a)] as const).filter(([, t]) => t)
+  if (ans.length) { L.push('', '*O que eu contei*'); ans.forEach(([q, t]) => L.push(`- ${q}: ${t}`)) }
+  if (who?.nome || who?.whats || who?.email) {
+    L.push('', '*Meus dados*')
+    if (who.nome) L.push(`Nome: ${who.nome}`)
+    if (who.whats) L.push(`WhatsApp: ${who.whats}`)
+    if (who.email) L.push(`E-mail: ${who.email}`)
+  }
+  L.push('', 'Pode me mandar a proposta?')
   return L.join('\n')
 }

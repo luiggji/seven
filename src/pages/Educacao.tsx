@@ -24,7 +24,7 @@ function Hero() {
         <span className="absolute inset-0 hidden lg:block" style={{ background: 'linear-gradient(90deg, var(--e-bg) 0%, color-mix(in srgb, var(--e-bg) 70%, transparent) 22%, transparent 55%)' }} />
         <span className="absolute inset-0 lg:hidden" style={{ background: 'linear-gradient(180deg, transparent 55%, var(--e-bg))' }} />
       </div>
-      <div className="relative mx-auto flex max-w-[1320px] flex-col justify-center px-5 pb-16 md:px-10 lg:min-h-[min(calc(100svh-72px),868px)] lg:pb-10">
+      <div className="frame relative flex flex-col justify-center pb-16 lg:min-h-[min(calc(100svh-72px),868px)] lg:pb-10">
         <div className="max-w-[560px]">
           <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.8 }} className={eyebrow} style={{ color: 'var(--e-ink2)' }}>Educação, com a Ellen Conrado</motion.p>
           <h1 id="h-ed" className="mt-6 text-[clamp(44px,min(5.3vw,10vh),72px)] leading-[0.98] tracking-[-0.03em]" style={PF}><Words text="Gestão se aprende com quem já fez." delay={0.15} step={0.07} /></h1>

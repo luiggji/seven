@@ -233,16 +233,19 @@
 /* só no site: o trecho em destaque do parágrafo (o resultado do Raio-X na hero do início) */
 .h7 p.t b{font-weight:500;color:#fff}
 
-/* ---------- moldura comum (V17): cabeçalho, heroes e seções na mesma coluna (1240 px de conteúdo + 40 px de margem).
+/* ---------- moldura comum (V18): cabeçalho e heroes na mesma moldura larga (até 1760 px, margem de 40 a 72 px).
    Em tela grande a hero fica centrada nessa largura e as contas das animações partem dela; o fundo continua de ponta a ponta. */
 .h7{--m:20px;overflow:hidden;background:linear-gradient(180deg,var(--bg) 0,var(--bg) 8%,color-mix(in oklab,var(--cor) 34%,var(--bg)) 52%,color-mix(in oklab,var(--cor) 82%,var(--bg)) 84%,var(--cor) 112%)}
-@media(min-width:768px){.h7{--m:40px}}
+@media(min-width:768px){.h7{--m:clamp(40px,3.6vw,72px)}}
 .h7.h7-inicio{--cor:#4A1BE0;--hxf:.70}.h7.h7-h7-tec{--cor:#2C24DE;--hxf:.71}.h7.h7-h7-pres{--cor:#5A1BD8;--hxf:.69}
-.h7 .hero{max-width:1320px;margin-inline:auto;overflow:visible}
+.h7 .hero{max-width:1760px;margin-inline:auto;overflow:visible}
 @media(min-aspect-ratio:9/10){.h7 .hero{height:min(100svh,940px)}}
 .h7 .fundo,.h7 #inicio .vincos{left:calc(50% - 50vw);right:calc(50% - 50vw)}
-.h7 .fundo::after{background:radial-gradient(min(42vw,554px) 58% at calc(50vw + (var(--hxf,.7) - .5) * min(100vw,1320px)) 50%,color-mix(in oklab,var(--cor) 70%,#fff 6%) 0,transparent 100%)}
-@media(min-width:1321px){.h7 .malha{-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}}
+.h7 .fundo::after{background:radial-gradient(min(42vw,740px) 58% at calc(50vw + (var(--hxf,.7) - .5) * min(100vw,1760px)) 50%,color-mix(in oklab,var(--cor) 70%,#fff 6%) 0,transparent 100%)}
+@media(min-width:1761px){.h7 .malha{-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}}
 /* o mesmo tamanho de título e a mesma largura de texto nas três */
 .h7 h1,.h7 h2{font-size:clamp(40px,min(5.3vw,10vh),72px)}
 @media(min-aspect-ratio:9/10){.h7 #inicio .txt,.h7 #h7-tec .txt{width:min(45%,600px)}.h7 #h7-pres .txt{width:min(36%,500px)}.h7 #h7-pres p.t{max-width:33ch}}
+
+/* Tecnologia: trilhas de circuito bem leves no fundo, saindo de trás do braço, no espírito do chip das seções */
+.h7.h7-h7-tec .fundo::before{content:"";position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22220%22%20height%3D%22220%22%20viewBox%3D%220%200%20220%20220%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23C9B8FF%22%20stroke-width%3D%221%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M0%2040H52L70%2058V110%22/%3E%3Cpath%20d%3D%22M110%200V30L128%2048H220%22/%3E%3Cpath%20d%3D%22M220%20150H168L150%20132V96%22/%3E%3Cpath%20d%3D%22M40%20220V178L58%20160H112%22/%3E%3Cpath%20d%3D%22M0%20120H24L36%20132V170%22/%3E%3Cpath%20d%3D%22M180%200V18L196%2034V70%22/%3E%3Cpath%20d%3D%22M150%20220V200L166%20184H220%22/%3E%3C/g%3E%3Cg%20fill%3D%22%23C9B8FF%22%3E%3Ccircle%20cx%3D%2270%22%20cy%3D%22110%22%20r%3D%222.4%22/%3E%3Ccircle%20cx%3D%22128%22%20cy%3D%2248%22%20r%3D%222.4%22/%3E%3Ccircle%20cx%3D%22150%22%20cy%3D%2296%22%20r%3D%222.4%22/%3E%3Ccircle%20cx%3D%22112%22%20cy%3D%22160%22%20r%3D%222.4%22/%3E%3Ccircle%20cx%3D%2236%22%20cy%3D%22170%22%20r%3D%222.4%22/%3E%3Ccircle%20cx%3D%22196%22%20cy%3D%2270%22%20r%3D%222.4%22/%3E%3Ccircle%20cx%3D%22166%22%20cy%3D%22184%22%20r%3D%222.4%22/%3E%3C/g%3E%3C/svg%3E") 0 0/220px 220px;opacity:.16;-webkit-mask-image:radial-gradient(60% 70% at calc(50vw + .21 * min(100vw,1760px)) 55%,#000 0,transparent 75%);mask-image:radial-gradient(60% 70% at calc(50vw + .21 * min(100vw,1760px)) 55%,#000 0,transparent 75%)}

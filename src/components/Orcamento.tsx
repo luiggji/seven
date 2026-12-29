@@ -3,16 +3,17 @@ import { AnimatePresence, motion, useMotionValueEvent, useSpring } from 'motion/
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Download, FileText, Globe, MapPin, Percent, MessageCircle, PanelsTopLeft, RotateCcw, Smartphone, Workflow, X, type LucideIcon } from 'lucide-react'
 import { EASE } from '@/components/ui/kit'
 import { Logo } from '@/components/Logo'
-import { LANC, PK, SEVEN, brl, dEnd, lancOn, lp } from '@/data/catalog'
+import { LANC, PK, brl, dEnd, lancOn, lp } from '@/data/catalog'
 import { SVC, SVCS, answerText, estimate, moText, porteNow, priceLabel, priceText, summary, type Ans, type Svc } from '@/data/orcamento'
 import { track } from '@/data/cart'
 import { orcPdf } from '@/lib/pdf'
+import { abreWhats, codigo, fmtTel, guarda, quemAtende, temWhats, waLink } from '@/lib/whats'
+import { wa } from '@/components/Shop'
 
 // Raio-X de orçamento: abre por cima do site, de qualquer botão, com openOrc('app').
 export const openOrc = (id?: string) => dispatchEvent(new CustomEvent('seven:orc', { detail: id ?? null }))
 export const ICON: Record<string, LucideIcon> = { app: Smartphone, auto: Workflow, ia: FileText, site: Globe, landing: PanelsTopLeft, google: MapPin }
 const FRONT = { tc: 'Tecnologia', pr: 'Presença digital' }
-const fmtTel = (v: string) => { const d = v.replace(/\D/g, '').slice(0, 11); if (d.length <= 2) return d ? `(${d}` : ''; if (d.length <= 6) return `(${d.slice(0, 2)}) ${d.slice(2)}`; if (d.length <= 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`; return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}` }
 const tagline = (s: Svc) => { if (s.kind === 'fixo') return s.id === 'ia' ? `A partir de ${brl(lp(PK.ia.p))}` : `Preço fixo: ${brl(lp(s.id === 'landing' ? PK.landing.p : PK.google.p))}`; const e = estimate(s, {}); return `A partir de ${brl(e.lo)}${e.lanc ? ' no lançamento' : ''}` }
 
 /* número que desliza até o novo valor, sempre no formato brasileiro */
@@ -163,16 +164,18 @@ function Pergunta({ s, i, a, set, next }: { s: Svc; i: number; a: Ans; set: (k: 
 /* o resultado */
 function Resultado({ s, a, redo, close }: { s: Svc; a: Ans; redo: () => void; close: () => void }) {
   const e = estimate(s, a)
-  const [f, setF] = useState({ nome: '', whats: '', email: '' }), [sent, setSent] = useState(false), [pdf, setPdf] = useState(false)
+  const [f, setF] = useState({ nome: '', whats: '', email: '' }), [sent, setSent] = useState(''), [pdf, setPdf] = useState(false), [cod] = useState(() => codigo('ORC'))
   const ok = f.nome.trim().length > 1 && f.whats.replace(/\D/g, '').length >= 10
-  const msg = summary(s, a, e, f)
+  const msg = summary(s, a, e, f, cod)
   const inc = s.id === 'ia' ? PK.ia.inc : s.id === 'landing' ? PK.landing.inc : s.id === 'google' ? PK.google.inc : null
   const contou = s.q.filter(q => q.kind === 'text' && answerText(q, a))
   useEffect(() => { track('orcamento_calculado', { servico: s.id, de: e.lo, ate: e.hi }) }, [s.id, e.lo, e.hi])
+  // manda o resumo pronto para o WhatsApp (no mesmo clique, para o navegador não bloquear) e guarda uma cópia local
   const send = () => {
     if (!ok) return
-    try { const L = JSON.parse(localStorage.getItem('seven-orc-leads') || '[]'); L.push({ at: Date.now(), servico: s.id, a, de: e.lo, ate: e.hi, ...f }); localStorage.setItem('seven-orc-leads', JSON.stringify(L.slice(-20))) } catch { /* sem armazenamento */ }
-    track('orcamento_enviado', { servico: s.id }); setSent(true)
+    abreWhats(msg)
+    guarda('seven-orc-leads', { n: cod, servico: s.id, a, de: e.lo, ate: e.hi, ...f }, 20)
+    track('orcamento_enviado', { servico: s.id, orcamento: cod, whatsapp: temWhats() }); setSent(cod)
   }
   const contato = () => { try { sessionStorage.setItem('seven-orc', JSON.stringify({ foco: s.f, detalhe: msg })) } catch { /* sem armazenamento */ } close(); location.hash = '#/contato' }
   return (
@@ -227,25 +230,25 @@ function Resultado({ s, a, redo, close }: { s: Svc; a: Ans; redo: () => void; cl
           {!sent ? (
             <motion.div key="f" exit={{ opacity: 0, y: -6 }}>
               <p className="text-[18px] font-medium tracking-[-0.015em] text-ink">Mande para a Seven com as suas respostas</p>
-              <p className="mt-1 text-[14px] text-ink2">A equipe já começa a conversa sabendo o que você quer.</p>
+              <p className="mt-1 text-[14px] text-ink2">O resumo vai escrito, com o código {cod}. A conversa abre no WhatsApp da {quemAtende()}, e a equipe responde já sabendo o que você quer.</p>
               <div className="mt-5 grid gap-3 sm:grid-cols-3">
                 <label className="grid gap-1.5"><span className="text-[13px] font-medium text-ink">Nome</span><input value={f.nome} onChange={x => setF({ ...f, nome: x.target.value })} autoComplete="name" className="h-12 rounded-xl border border-line2 bg-bg px-4 text-[15px] text-ink outline-none transition focus:border-[var(--acc)]" /></label>
                 <label className="grid gap-1.5"><span className="text-[13px] font-medium text-ink">WhatsApp com DDD</span><input value={f.whats} onChange={x => setF({ ...f, whats: fmtTel(x.target.value) })} inputMode="tel" autoComplete="tel" placeholder="(00) 00000-0000" className="h-12 rounded-xl border border-line2 bg-bg px-4 text-[15px] text-ink outline-none transition placeholder:text-mut focus:border-[var(--acc)]" /></label>
                 <label className="grid gap-1.5"><span className="text-[13px] font-medium text-ink">E-mail <span className="font-normal text-mut">(opcional)</span></span><input type="email" value={f.email} onChange={x => setF({ ...f, email: x.target.value })} autoComplete="email" className="h-12 rounded-xl border border-line2 bg-bg px-4 text-[15px] text-ink outline-none transition focus:border-[var(--acc)]" /></label>
               </div>
               <div className="mt-5 flex flex-wrap gap-2">
-                <button type="button" onClick={send} disabled={!ok} className="btn-ink inline-flex h-12 items-center gap-2 rounded-full px-6 text-[15px] font-medium transition disabled:opacity-35">Enviar para a Seven<ArrowRight className="size-4" /></button>
-                {SEVEN.wa && <a href={`https://wa.me/${SEVEN.wa}?text=${encodeURIComponent(msg)}`} target="_blank" rel="noopener" onClick={() => track('orcamento_whatsapp', { servico: s.id })} className="inline-flex h-12 items-center gap-2 rounded-full bg-[#25D366] px-6 text-[15px] font-medium text-[#05210F]"><MessageCircle className="size-4" />Abrir no WhatsApp</a>}
+                <button type="button" onClick={send} disabled={!ok} className="inline-flex h-12 items-center gap-2 rounded-full bg-[#25D366] px-6 text-[15px] font-medium text-[#05210F] transition hover:brightness-105 disabled:opacity-35"><MessageCircle className="size-4" />Enviar pelo WhatsApp</button>
                 <button type="button" onClick={async () => { setPdf(true); await orcPdf(s, a, e, f.nome.trim()); setPdf(false) }} className="inline-flex h-12 items-center gap-2 rounded-full border border-line2 px-5 text-[15px] font-medium text-ink transition hover:bg-bg"><Download className="size-4" />{pdf ? 'Gerando…' : 'Baixar em PDF'}</button>
               </div>
             </motion.div>
           ) : (
             <motion.div key="ok" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
               <span className="grid size-11 place-items-center rounded-full bg-acc text-white"><Check className="size-5" strokeWidth={3} /></span>
-              <p className="mt-4 text-[20px] font-medium tracking-[-0.02em] text-ink">Pronto, {f.nome.trim().split(' ')[0]}. O seu orçamento ficou com a Seven.</p>
-              <p className="mt-1.5 max-w-[56ch] text-[14.5px] leading-relaxed text-ink2">A equipe chama você no WhatsApp {f.whats} com a proposta. Nesta prévia nada é enviado de verdade; no site no ar, o resumo chega para a equipe na hora.</p>
+              <p className="mt-4 text-[20px] font-medium tracking-[-0.02em] text-ink">{temWhats() ? 'Pronto' : 'Resumo pronto'}, {f.nome.trim().split(' ')[0]}. Orçamento {sent}.</p>
+              <p className="mt-1.5 max-w-[58ch] text-[14.5px] leading-relaxed text-ink2">{temWhats() ? <>Se o WhatsApp não abriu, use o botão abaixo. A equipe lê as suas respostas e manda a proposta com o valor fechado no {f.whats}. Você aprova antes de pagar qualquer coisa.</> : <>Nesta prévia o número ainda não está configurado: nada foi enviado. No site no ar, este botão abre o WhatsApp com o resumo pronto.</>}</p>
               <div className="mt-5 flex flex-wrap gap-2">
-                <button type="button" onClick={contato} className="btn-ink inline-flex h-11 items-center gap-2 rounded-full px-5 text-[14.5px] font-medium">Continuar no contato<ArrowUpRight className="size-4" /></button>
+                {temWhats() ? <a href={waLink(msg)} target="_blank" rel="noopener" className="inline-flex h-11 items-center gap-2 rounded-full bg-[#25D366] px-5 text-[14.5px] font-medium text-[#05210F]"><MessageCircle className="size-4" />Abrir o WhatsApp de novo</a>
+                  : <button type="button" onClick={contato} className="btn-ink inline-flex h-11 items-center gap-2 rounded-full px-5 text-[14.5px] font-medium">Continuar no contato<ArrowUpRight className="size-4" /></button>}
                 <button type="button" onClick={async () => { await orcPdf(s, a, e, f.nome.trim()) }} className="inline-flex h-11 items-center gap-2 rounded-full border border-line2 px-5 text-[14.5px] font-medium text-ink"><Download className="size-4" />Baixar em PDF</button>
               </div>
             </motion.div>
@@ -254,6 +257,10 @@ function Resultado({ s, a, redo, close }: { s: Svc; a: Ans; redo: () => void; cl
       </div>
 
       <details className="group mt-6 rounded-2xl border border-line bg-card/60 px-5 py-4">
+        <summary className="cursor-pointer list-none text-[14.5px] font-medium text-ink">Ver a mensagem que vai para o WhatsApp</summary>
+        <div className="mt-3 max-w-[460px] rounded-[12px] rounded-tr-[4px] bg-[#005C4B] px-3 pb-2 pt-2 text-[13.5px] leading-[1.42] text-[#E9EDEF]">{wa(msg)}</div>
+      </details>
+      <details className="group mt-3 rounded-2xl border border-line bg-card/60 px-5 py-4">
         <summary className="cursor-pointer list-none text-[14.5px] font-medium text-ink">Ver as suas respostas</summary>
         <dl className="mt-3 grid gap-2.5">{s.q.map(q => { const t = answerText(q, a); return t ? <div key={q.k}><dt className="text-[12.5px] text-mut">{q.t}</dt><dd className="text-[14.5px] text-ink">{t}</dd></div> : null })}</dl>
       </details>
