@@ -1,6 +1,6 @@
 import { FR, OF, level, recommend, rx } from '@/data/quiz'
 import { answerText, moText, priceLabel, priceText, type Ans, type Est, type Svc } from '@/data/orcamento'
-import { LANC, brl } from '@/data/catalog'
+import { LANC, brl, dEnd } from '@/data/catalog'
 
 type Dl = { save: (o: { filename: string; data: Blob }) => Promise<void> }
 let DLP: Promise<Dl | null> | null = null
@@ -82,7 +82,7 @@ export async function orcPdf(s: Svc, a: Ans, e: Est, who: string) {
   doc.setFontSize(10); doc.setTextColor(...mut); doc.text(nb(priceLabel(s, e)).toUpperCase(), M, y); y += 9
   doc.setFont('helvetica', 'bold'); doc.setFontSize(26); doc.setTextColor(...ink); doc.text(nb(priceText(s, e)), M, y); y += 7
   doc.setFont('helvetica', 'normal'); doc.setFontSize(10.5); doc.setTextColor(...mut)
-  if (e.lanc) { doc.text(nb(`Com o desconto de lançamento de ${LANC.pct}%. Valor cheio: ${e.fullLo === e.fullHi ? brl(e.fullLo) : `${brl(e.fullLo)} a ${brl(e.fullHi)}`}.`), M, y); y += 6 }
+  if (e.lanc) { doc.text(nb(`Valor cheio ${brl(e.fullLo)}, com ${LANC.pct}% de desconto de lançamento até ${dEnd()}.`), M, y); y += 6 }
   if (e.mo > 0) { doc.setTextColor(...ink); doc.text(nb(`Mensalidade: ${s.kind === 'faixa' ? 'a partir de ' : ''}${moText(e)}, ${e.moT.toLowerCase()}.`), M, y); y += 6 }
   if (e.wk) { doc.setTextColor(...ink); doc.text(`Prazo médio: ${e.wk[0]} a ${e.wk[1]} semanas.`, M, y); y += 6 }
   if (s.start) { doc.setTextColor(...mut); const t = wrap(nb(`${s.start.d} ${s.start.n}: ${brl(s.start.p)}.`), 10.5, W - 2 * M); doc.text(t, M, y); y += t.length * 5 + 1 }

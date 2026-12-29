@@ -198,19 +198,22 @@ html.lock { overflow: hidden; }
 .ed-faq h2 { font-family: var(--font-ellen); font-style: italic; font-weight: 500; letter-spacing: -0.01em; }
 
 /* V13 · o núcleo do estagiário */
-.nucleo { --n-on: #B9A3FF; --n-off: rgba(255,255,255,.14); --n-tick: rgba(214,202,255,.32); }
-[data-mode=light] .nucleo { --n-on: #6B4DF0; --n-off: rgba(74,50,200,.18); --n-tick: rgba(74,50,200,.28); }
-.nucleo-halo { background: radial-gradient(circle, rgba(124,92,255,.32), rgba(124,92,255,.08) 45%, transparent 70%); }
-[data-mode=light] .nucleo-halo { background: radial-gradient(circle, rgba(124,92,255,.22), rgba(124,92,255,.05) 45%, transparent 70%); }
-.nucleo-disc { background: radial-gradient(circle at 34% 26%, #8466FF 0%, #4A32C8 34%, #1F1659 70%, #120D33 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), inset 0 -10px 24px rgba(8,5,30,.55), 0 0 0 1px rgba(185,163,255,.45), 0 18px 40px -14px rgba(40,20,120,.7); }
-.nucleo-sheen { background: linear-gradient(160deg, rgba(255,255,255,.22), transparent 42%); mix-blend-mode: screen; }
-.nucleo-seg { stroke: var(--n-off); }
-.nucleo-seg-on { stroke: var(--n-on); filter: drop-shadow(0 0 4px color-mix(in srgb, var(--n-on) 70%, transparent)); }
-.nucleo-ticks { stroke: var(--n-tick); transform-origin: 0 0; animation: spin 60s linear infinite; }
-.nucleo.is-live .nucleo-disc { animation: nucpulse 3.4s cubic-bezier(.45,0,.25,1) infinite; }
-.nucleo.is-live .nucleo-ticks { animation-duration: 24s; }
-@keyframes nucpulse { 0%, 36% { transform: scale(1); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), inset 0 -10px 24px rgba(8,5,30,.55), 0 0 0 1px rgba(185,163,255,.45), 0 18px 40px -14px rgba(40,20,120,.7) } 46% { transform: scale(1.06); box-shadow: inset 0 1px 0 rgba(255,255,255,.45), inset 0 -10px 24px rgba(8,5,30,.4), 0 0 0 1px rgba(214,202,255,.8), 0 0 46px 4px rgba(124,92,255,.6) } 62%, 100% { transform: scale(1); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), inset 0 -10px 24px rgba(8,5,30,.55), 0 0 0 1px rgba(185,163,255,.45), 0 18px 40px -14px rgba(40,20,120,.7) } }
-@media (prefers-reduced-motion: reduce) { .nucleo-ticks, .nucleo.is-live .nucleo-disc { animation: none } }
+.chip-glow { background: radial-gradient(circle, rgba(124,92,255,.30), rgba(124,92,255,.06) 50%, transparent 70%); opacity: .7; }
+[data-mode=light] .chip-glow { background: radial-gradient(circle, rgba(124,92,255,.24), rgba(124,92,255,.05) 50%, transparent 70%); }
+.chip.is-live .chip-glow { animation: chipglow 3.4s cubic-bezier(.45,0,.25,1) infinite; }
+@keyframes chipglow { 0%,100% { opacity: .55; transform: scale(.97) } 50% { opacity: 1; transform: scale(1.04) } }
+.chip-body { background: radial-gradient(circle at 30% 22%, #3A2D8A 0%, #1E1650 38%, #110C2E 72%, #0A0720 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,.28), inset 0 0 0 1px rgba(185,163,255,.35), inset 0 -12px 26px rgba(5,3,20,.6), 0 22px 44px -18px rgba(30,15,100,.8); }
+.chip-trace { stroke: rgba(185,163,255,.24); }
+.chip-via { fill: rgba(185,163,255,.4); }
+.chip-pin { background: #9D95C9; opacity: .8; box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); transition: background-color .5s, box-shadow .5s, opacity .5s; }
+[data-mode=light] .chip-pin { background: #8C83C0; }
+.chip-pin.is-on { background: #C9B8FF; opacity: 1; box-shadow: 0 0 10px 1px rgba(139,108,255,.85); }
+.chip-sweep { background: linear-gradient(100deg, transparent, rgba(220,210,255,.18), transparent); }
+.chip.is-live .chip-sweep { animation: chipsweep 3.4s cubic-bezier(.45,0,.25,1) infinite; }
+@keyframes chipsweep { 0% { transform: translateX(0) } 55%,100% { transform: translateX(300%) } }
+.chip-ripple { box-shadow: 0 0 0 1.5px #B9A3FF; animation: chipripple .9s ease-out forwards; }
+@keyframes chipripple { from { opacity: .9; transform: scale(1) } to { opacity: 0; transform: scale(1.6) } }
+@media (prefers-reduced-motion: reduce) { .chip-glow, .chip-sweep, .chip-ripple { animation: none !important } }
 /* o palco das áreas com o centro exato no meio: fundo, estrelas e núcleo no mesmo ponto */
 .stage-c { background: radial-gradient(52% 62% at 50% 50%, #F7F5FF, #E6E1FB 80%); }
 [data-mode=dark] .stage-c { background: radial-gradient(52% 62% at 50% 50%, #2A1F5C, #0B0A16 78%); }
