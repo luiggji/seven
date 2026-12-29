@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
-import { AnimatePresence, motion, useInView, useScroll, useTransform } from 'motion/react'
-import { ArrowDown, ArrowRight, ArrowUpRight, Check, Lock, MousePointerClick } from 'lucide-react'
+import { motion, useInView, useScroll, useTransform } from 'motion/react'
+import { ArrowRight, ArrowUpRight, Check, Lock } from 'lucide-react'
 import { EASE, Section, SH, reveal } from '@/components/ui/kit'
-import { Beam, Words } from '@/components/ui/fx'
+import { Beam } from '@/components/ui/fx'
 import { AnimatedBeam } from '@/components/ui/beams'
-import { SevenStage } from '@/components/SevenStage'
+import { HeroInicio, Seta } from '@/heroes/Heroes'
 import { Ecossistema } from '@/components/Ecossistema'
 import { Rota } from '@/components/Rota'
 import { MenuIcon } from '@/components/MenuIcons'
@@ -17,86 +17,24 @@ import { FR, level, recommend, rx, type Door } from '@/data/quiz'
 import { href, type Route } from '@/lib/router'
 import { IA, LANC, PK, brl, lancOn, lp } from '@/data/catalog'
 
-const WORDS = ['estratégico', 'organizado', 'encontrado', 'produtivo']
 const go = (id: string) => { const el = document.getElementById(id); el?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }
 
-/* ───────── Hero da Seven: o 7 em vidro, montado lâmina por lâmina num set escuro ───────── */
-const LAMINAS = ['Educação', '7Box', 'Tecnologia', 'Presença digital']
+/* ───────── Hero da Seven: a petição que se dobra e vira o 7 (a animação mora em src/heroes) ───────── */
 function Hero({ done, onRaioX, live }: { done: number[][] | null; onRaioX: () => void; live: boolean }) {
-  const [w, setW] = useState(0)
-  useEffect(() => { if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; const t = setInterval(() => setW(x => (x + 1) % WORDS.length), 2800); return () => clearInterval(t) }, [])
   const R = done ? rx(done) : null
-  const [nonce, setNonce] = useState(0), [step, setStep] = useState(0)
-  const sec = useRef<HTMLElement>(null)
-  const { scrollYProgress } = useScroll({ target: sec, offset: ['start start', 'end start'] })
-  const fade = useTransform(scrollYProgress, [0, 0.6], [1, 0]), lift = useTransform(scrollYProgress, [0, 1], [0, -90])
-  const built = step > LAMINAS.length, placed = Math.min(step, LAMINAS.length)
   return (
-    <section ref={sec} id="inicio" aria-labelledby="h-hero" data-mode="dark" className="relative isolate min-h-[100svh] overflow-hidden bg-[#07070D] text-ink">
-      <SevenStage className="-z-10" nonce={nonce} onStep={setStep} onPick={() => setNonce(n => n + 1)} />
-      <span aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 hidden lg:block" style={{ background: 'linear-gradient(90deg, rgba(7,7,13,.9) 0%, rgba(7,7,13,.55) 34%, rgba(7,7,13,0) 58%)' }} />
-      <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[58svh] lg:hidden" style={{ background: 'linear-gradient(180deg, rgba(7,7,13,0), rgba(7,7,13,.82) 45%)' }} />
-      <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-40" style={{ background: 'linear-gradient(180deg, transparent, var(--bg))' }} />
-      <motion.div style={{ opacity: fade, y: lift }} className="mx-auto flex min-h-[100svh] max-w-[1400px] flex-col justify-end px-5 pb-12 pt-[53svh] md:px-10 lg:justify-center lg:pb-24 lg:pt-[96px]">
-        <div className="max-w-[640px] lg:max-w-[48%]">
-          <motion.p initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, ease: EASE, delay: 0.25 }} className="serif text-[clamp(22px,2.1vw,31px)] leading-none text-[#C4B2FF]">Aceleradora de negócios jurídicos</motion.p>
-          <h1 id="h-hero" className="mt-6 text-[clamp(46px,6vw,100px)] font-medium leading-[0.95] tracking-[-0.058em] text-white">
-            <Words text="Seu escritório" className="block" delay={0.35} />
-            <span className="flex items-baseline gap-[0.22em] whitespace-nowrap">
-              <Words text="mais" delay={0.47} />
-              <span className="relative inline-flex h-[1.18em] items-end overflow-hidden pr-[0.08em] [clip-path:inset(0_-0.3em)]" aria-live="polite">
-                <AnimatePresence mode="popLayout" initial={false}>
-                  <motion.span key={w} className="serif block text-[1.06em] leading-[1.05] text-[#C4B2FF]" initial={{ y: '105%', filter: 'blur(6px)' }} animate={{ y: '0%', filter: 'blur(0px)' }} exit={{ y: '-105%', filter: 'blur(6px)' }} transition={{ duration: 0.65, ease: EASE }}>{WORDS[w]}.</motion.span>
-                </AnimatePresence>
-              </span>
-            </span>
-          </h1>
-          <motion.p initial={{ opacity: 0, y: 12, filter: 'blur(6px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} transition={{ duration: 0.9, ease: EASE, delay: 0.7 }} className="mt-7 max-w-[44ch] text-[17px] leading-relaxed text-white/70 md:text-[18.5px]">
-            {R ? <>Seu Raio-X deu <b className="font-medium text-white">{R.total}/100</b> e o ponto que mais trava é <b className="font-medium text-white">{R.low.n.toLowerCase()}</b>. O seu plano está logo abaixo.</>
-              : <>Para o advogado que quer parar de improvisar. A gente olha onde o seu escritório trava e resolve com educação, software, tecnologia e presença, do diagnóstico à entrega.</>}
-          </motion.p>
-          <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease: EASE, delay: 0.85 }} className="mt-9 flex flex-wrap items-center gap-3">
-            <button type="button" onClick={R ? () => go('seu-raiox') : onRaioX} className="group relative inline-flex h-[54px] items-center gap-3 overflow-hidden rounded-full bg-white pl-6 pr-2 text-[15.5px] font-medium text-[#0B0A16]">
-              {R ? 'Ver o meu plano' : 'Fazer o Raio-X grátis'}
-              <span className="grid size-10 place-items-center rounded-full bg-[#0B0A16] text-white transition-transform duration-500 ease-out-expo group-hover:translate-x-0.5">{R ? <ArrowDown className="size-4" /> : <ArrowRight className="size-4" />}</span>
-            </button>
-            <button type="button" onClick={() => go('solucoes')} className="inline-flex h-[54px] items-center gap-2 rounded-full border border-white/15 bg-white/[.04] px-6 text-[15.5px] font-medium text-white backdrop-blur transition hover:bg-white/10">Conhecer as soluções</button>
-          </motion.div>
-        </div>
-      </motion.div>
-      {/* a montagem: a peça da vez, as quatro lâminas e o que o clique faz agora */}
-      <motion.div style={{ opacity: fade }} className="absolute inset-x-5 top-[43svh] flex justify-center md:inset-x-10 lg:inset-x-auto lg:bottom-[8%] lg:right-[6%] lg:top-auto lg:w-[40%]">
-        <button type="button" onClick={() => setNonce(n => n + 1)} className="group flex w-full max-w-[440px] flex-col items-center gap-4 text-center">
-          <span className="hidden w-full items-end gap-2 sm:flex" aria-hidden="true">
-            {LAMINAS.map((n, j) => {
-              const on = placed > j, cur = !built && placed === j
-              return (
-                <span key={n} className="flex flex-1 flex-col items-center gap-2">
-                  <motion.span animate={{ color: on ? '#FFFFFF' : cur ? '#C4B2FF' : 'rgba(255,255,255,.28)' }} transition={{ duration: 0.4 }} className="text-[12px] md:text-[12.5px]">{n}</motion.span>
-                  <span className={`relative h-[3px] w-full overflow-hidden rounded-full ${cur ? 'bg-[#C4B2FF]/25' : 'bg-white/10'}`}>
-                    <motion.span className="absolute inset-0 origin-left rounded-full bg-[#C4B2FF]" initial={false} animate={{ scaleX: on ? 1 : 0 }} transition={{ duration: 0.6, ease: EASE }} />
-                    {cur && <span className="absolute inset-y-0 w-1/3 rounded-full bg-[#C4B2FF]/70 [animation:rxshim_1.8s_ease-in-out_infinite]" />}
-                  </span>
-                </span>
-              )
-            })}
-          </span>
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.span key={built ? 'b' : placed} initial={{ opacity: 0, y: 6, filter: 'blur(4px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} exit={{ opacity: 0, y: -4, filter: 'blur(4px)' }} transition={{ duration: 0.45, ease: EASE }} className="flex items-center gap-3">
-              <span className="relative grid size-10 shrink-0 place-items-center rounded-full border border-white/20 bg-white/[.05] text-white backdrop-blur transition group-hover:border-white/45">
-                {!built && <span aria-hidden="true" className="absolute inset-0 rounded-full border border-[#C4B2FF]/50 [animation:ping_2.4s_cubic-bezier(0,0,.2,1)_infinite]" />}
-                <MousePointerClick className="size-[17px]" />
-              </span>
-              <span className="text-left">
-                <span className="block text-[15px] font-medium text-white">{built ? 'As quatro frentes no lugar' : placed === 0 ? 'Clique no 7 para encaixar a primeira peça' : 'Clique para encaixar a próxima'}</span>
-                <span className="block text-[13px] text-white/55">{built ? 'Clique para desmontar e montar de novo.' : `Lâmina ${placed + 1} de 4: ${LAMINAS[Math.min(placed, 3)]}.`}</span>
-              </span>
-            </motion.span>
-          </AnimatePresence>
-          <span className="sr-only" aria-live="polite">{built ? 'A Seven está montada com as quatro frentes.' : `${placed} de 4 lâminas encaixadas.`}</span>
-        </button>
-      </motion.div>
-    </section>
+    <HeroInicio titulo="h-hero" ativo={live}>
+      <p className="sobre"><i>Aceleradora de negócios jurídicos</i></p>
+      <h1 id="h-hero">Seu escritório mais <i className="troca">estratégico.</i></h1>
+      <p className="t">
+        {R ? <>Seu Raio-X deu <b>{R.total}/100</b> e o ponto que mais trava é <b>{R.low.n.toLowerCase()}</b>. O seu plano está logo abaixo.</>
+          : <>Para o advogado que quer parar de improvisar. A gente olha onde o seu escritório trava e resolve, do diagnóstico à entrega.</>}
+      </p>
+      <div className="acoes">
+        <button type="button" className="btn" onClick={R ? () => go('seu-raiox') : onRaioX}>{R ? 'Ver o meu plano' : 'Fazer o Raio-X grátis'}<Seta baixo={!!R} /></button>
+        <button type="button" className="btn b2" onClick={() => go('solucoes')}>Conhecer as soluções</button>
+      </div>
+    </HeroInicio>
   )
 }
 
