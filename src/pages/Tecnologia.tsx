@@ -54,40 +54,67 @@ const SEM: Bloco[][] = [
   [{ k: 'r5', t: 'Redigir peça', w: 44, c: 'r' }, { k: 'a5', t: 'Atender', w: 30, c: 'a' }],
 ]
 const COR: Record<string, string> = { r: 'bg-[#E4DFFF] text-[#3B2B92]', v: 'bg-[#7C5CFF] text-white', a: 'bg-card text-ink border border-line', h: 'bg-[#15122B] text-white', e: 'bg-bg2 text-ink2', l: 'bg-[#DDF5E7] text-[#11643B]' }
+const STATUS = ['Lendo a semana', 'Rascunhando a peça de segunda', 'Rascunhando a peça de terça', 'Rascunhando as peças de quarta', 'Rascunhando a peça de quinta', 'Rascunhando a peça de sexta']
 function Semana() {
-  const [com, setCom] = useState(false)
-  const rows = SEM.map(d => {
-    if (!com) return d
+  // o estagiário passa pela semana sozinho, dia por dia: "Redigir peça" vira "Revisar" e o resto vira tempo livre.
+  // Clicar em "Hoje" ou "Com o estagiário" assume o controle e para a animação.
+  const [conv, setConv] = useState(0), [auto, setAuto] = useState(true)
+  const view = useRef<HTMLDivElement>(null)
+  const inView = useInView(view, { margin: '-15%' })
+  useEffect(() => {
+    if (!auto || !inView) return
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { setConv(5); return }
+    const T: number[] = []
+    const loop = () => {
+      setConv(0)
+      for (let d = 1; d <= 5; d++) T.push(window.setTimeout(() => setConv(d), 1700 + d * 620))
+      T.push(window.setTimeout(loop, 1700 + 5 * 620 + 3400))
+    }
+    loop()
+    return () => T.forEach(clearTimeout)
+  }, [auto, inView])
+  const com = conv > 0
+  const rows = SEM.map((d, i) => {
+    if (i >= conv) return d
     const out: Bloco[] = []
     d.forEach(b => { if (b.c === 'r') { out.push({ ...b, t: 'Revisar', w: Math.round(b.w * 0.28), c: 'v' }); out.push({ k: b.k + 'l', t: 'Tempo livre', w: Math.round(b.w * 0.72), c: 'l' }) } else out.push(b) })
     return out
   })
+  const status = conv >= 5 ? 'Pronto: as peças da semana estão esperando a sua revisão' : STATUS[conv]
   return (
     <Section id="semana" label="A sua semana">
-      <div className="grid gap-10 lg:grid-cols-[.8fr_1.2fr] lg:items-center">
+      <div ref={view} className="grid gap-10 lg:grid-cols-[.8fr_1.2fr] lg:items-center">
         <div>
           <SH className="md:grid-cols-1" k="O que muda" title={<>A redação vira <span className="serif text-acc">revisão.</span></>} lead="O estagiário faz o primeiro rascunho. O tempo que ia para escrever volta para atender, captar e advogar." />
           <div role="tablist" aria-label="Comparar a semana" className="mt-8 inline-flex rounded-full border border-line bg-card p-1">
             {[[false, 'Hoje'], [true, 'Com o estagiário']].map(([v, t]) => (
-              <button key={t as string} role="tab" aria-selected={com === v} type="button" onClick={() => setCom(v as boolean)} className="relative h-10 rounded-full px-5 text-[14px] font-medium">
+              <button key={t as string} role="tab" aria-selected={com === v} type="button" onClick={() => { setAuto(false); setConv(v ? 5 : 0) }} className="relative h-10 rounded-full px-5 text-[14px] font-medium">
                 {com === v && <motion.span layoutId="sem-pill" className="absolute inset-0 rounded-full bg-acc" transition={{ type: 'spring', stiffness: 420, damping: 36 }} />}
                 <span className={`relative ${com === v ? 'text-onacc' : 'text-ink2'}`}>{t as string}</span>
               </button>
             ))}
           </div>
+          {!auto && <button type="button" onClick={() => setAuto(true)} className="ml-3 text-[13.5px] font-medium text-ink2 underline decoration-line2 underline-offset-4 hover:text-ink">Ver de novo</button>}
         </div>
         <motion.div {...reveal(0.08)} className="rounded-[28px] border border-line bg-card p-5 md:p-7" style={{ boxShadow: 'var(--shadow)' }}>
+          <div className="mb-4 flex items-center gap-2.5 text-[13px] text-ink2" aria-live="polite">
+            <span className={`grid size-7 shrink-0 place-items-center rounded-full bg-[#15122B] transition-shadow duration-500 ${com && conv < 5 ? 'shadow-[0_0_0_4px_color-mix(in_srgb,var(--acc)_22%,transparent)]' : ''}`}><img src="assets/seven-symbol.png" alt="" className="w-[52%]" /></span>
+            <span className="font-medium text-ink">Estagiário de IA</span>
+            <AnimatePresence mode="wait" initial={false}><motion.span key={status} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.25 }} className="truncate text-mut">{status}</motion.span></AnimatePresence>
+          </div>
           <LayoutGroup>
             <div className="grid gap-2.5">
               {rows.map((d, i) => (
                 <div key={DIAS[i]} className="grid grid-cols-[38px_1fr] items-center gap-3">
-                  <span className="tag text-mut">{DIAS[i]}</span>
-                  <div className="flex h-11 gap-1.5 overflow-hidden">
+                  <span className={`tag transition-colors duration-300 ${conv === i + 1 && conv < 5 ? 'text-acc' : 'text-mut'}`}>{DIAS[i]}</span>
+                  <div className="relative flex h-11 gap-1.5 overflow-hidden rounded-xl">
                     {d.map(b => (
-                      <motion.span layout key={b.k} transition={{ type: 'spring', stiffness: 260, damping: 30 }} className={`flex min-w-0 items-center overflow-hidden whitespace-nowrap rounded-xl px-3 text-[12.5px] font-medium ${COR[b.c]}`} style={{ flexGrow: b.w, flexBasis: 0 }}>
+                      <motion.span layout key={b.k} transition={{ type: 'spring', stiffness: 220, damping: 30 }} className={`flex min-w-0 items-center overflow-hidden whitespace-nowrap rounded-xl px-3 text-[12.5px] font-medium ${COR[b.c]}`} style={{ flexGrow: b.w, flexBasis: 0 }}>
                         <span className="truncate">{b.t}</span>
                       </motion.span>
                     ))}
+                    {/* a passada do estagiário pela linha */}
+                    {i < conv && auto && <motion.span key={'sw' + i + conv} aria-hidden="true" className="pointer-events-none absolute inset-y-0 w-24" initial={{ left: '-25%', opacity: 0.9 }} animate={{ left: '110%', opacity: 0 }} transition={{ duration: 0.7, ease: 'easeOut' }} style={{ background: 'linear-gradient(90deg, transparent, color-mix(in srgb, var(--acc) 35%, transparent), transparent)' }} />}
                   </div>
                 </div>
               ))}
@@ -97,6 +124,36 @@ function Semana() {
         </motion.div>
       </div>
     </Section>
+  )
+}
+
+/* ───────── O núcleo: o estagiário, no meio de cada diagrama ───────── */
+// Disco de vidro com o símbolo, um anel de marcações que gira devagar e, quando há áreas, um arco aceso apontando para
+// cada área ligada. live: o núcleo está processando (pulsa no ritmo do ciclo dos feixes).
+export function Nucleo({ lit, total = 0, live = false, label, className = '', small = false }: { lit?: boolean[]; total?: number; live?: boolean; label?: React.ReactNode; className?: string; small?: boolean }) {
+  const segs = total > 0 ? Array.from({ length: total }, (_, k) => k) : []
+  const gap = 7, step = total ? 360 / total : 0
+  const arc = (k: number) => {
+    const a0 = ((-90 + k * step - step / 2 + gap / 2) * Math.PI) / 180, a1 = ((-90 + k * step + step / 2 - gap / 2) * Math.PI) / 180, r = 94
+    return `M ${Math.cos(a0) * r} ${Math.sin(a0) * r} A ${r} ${r} 0 0 1 ${Math.cos(a1) * r} ${Math.sin(a1) * r}`
+  }
+  return (
+    <div className={`nucleo relative grid aspect-square place-items-center ${live ? 'is-live' : ''} ${className}`}>
+      <span aria-hidden="true" className="nucleo-halo absolute -inset-[22%] rounded-full" />
+      <svg aria-hidden="true" viewBox="-100 -100 200 200" className="absolute inset-0 size-full overflow-visible">
+        {segs.map(k => <path key={k} d={arc(k)} fill="none" strokeLinecap="round" strokeWidth={lit?.[k] ? 3.2 : 2} className={`transition-[stroke,stroke-width,opacity] duration-500 ${lit?.[k] ? 'nucleo-seg-on' : 'nucleo-seg'}`} />)}
+        <g className="nucleo-ticks">
+          {Array.from({ length: 48 }, (_, k) => { const a = (k / 48) * Math.PI * 2, r0 = k % 4 ? 80 : 77, r1 = 84; return <line key={k} x1={Math.cos(a) * r0} y1={Math.sin(a) * r0} x2={Math.cos(a) * r1} y2={Math.sin(a) * r1} strokeWidth={k % 4 ? 0.8 : 1.4} /> })}
+        </g>
+      </svg>
+      <div className="nucleo-disc relative grid place-items-center rounded-full" style={{ width: '68%', height: '68%' }}>
+        <span aria-hidden="true" className="nucleo-sheen absolute inset-0 rounded-full" />
+        <span className="relative grid place-items-center text-center">
+          <img src="assets/seven-symbol.png" alt="" className={`mx-auto ${small ? 'w-[40%]' : 'w-[36%]'} drop-shadow-[0_4px_10px_rgba(10,6,30,.5)]`} style={{ filter: 'saturate(1.15) brightness(1.08)' }} />
+          {label && <span className="mt-1.5 block text-[12px] font-medium tracking-[-0.01em] text-white/85">{label}</span>}
+        </span>
+      </div>
+    </div>
   )
 }
 
@@ -153,7 +210,7 @@ function Node({ I, on, r, size = 'md' }: { I: typeof FileText; on: boolean; r?: 
     </span>
   )
 }
-const CYC = 4.2
+const CYC = 3.4
 function ModeloMinuta() {
   const ref = useRef<HTMLDivElement>(null), box = useRef<HTMLDivElement>(null), hub = useRef<HTMLDivElement>(null), paper = useRef<HTMLDivElement>(null)
   const src = [useRef<HTMLSpanElement>(null), useRef<HTMLSpanElement>(null), useRef<HTMLSpanElement>(null)]
@@ -162,8 +219,9 @@ function ModeloMinuta() {
   useMotionValueEvent(scrollYProgress, 'change', v => setP(Math.round(v * 300) / 300))
   const on = (j: number) => p > 0.04 + j * 0.07
   const live = p > 0.03 && p < 0.995
+  useEffect(() => { if (!live) return; const t = requestAnimationFrame(() => hub.current?.querySelectorAll('.mm-sync, .mm-sync *').forEach(el => el.getAnimations().forEach(a => { a.startTime = 0 }))); return () => cancelAnimationFrame(t) }, [live])
   return (
-    <section id="como" aria-labelledby="h-como" ref={ref} className="relative lg:h-[230vh]">
+    <section id="como" aria-labelledby="h-como" ref={ref} className="relative overflow-x-clip lg:h-[230vh]">
       <div className="mx-auto max-w-[1240px] px-5 py-24 md:px-10 lg:sticky lg:top-0 lg:flex lg:h-[100svh] lg:flex-col lg:justify-center lg:pb-6 lg:pt-[84px]">
         <div ref={box} className="relative grid items-center gap-10 lg:grid-cols-[1fr_minmax(0,390px)] lg:gap-20">
           <div>
@@ -179,10 +237,9 @@ function ModeloMinuta() {
                 ))}
               </div>
               <div className="flex justify-center lg:translate-x-[22%]">
-                <div ref={hub} className={`mm-hub relative z-10 grid size-[96px] shrink-0 place-items-center rounded-full border border-acc/40 bg-[#15122B] ${live ? 'is-live' : ''}`}>
-                  <span aria-hidden="true" className="mm-spin absolute inset-[7px] rounded-full border border-dashed border-[#B9A3FF]/45" />
-                  <img src="assets/seven-symbol.png" alt="" className="relative w-[44%]" />
-                  <span className="tag absolute -bottom-8 whitespace-nowrap text-mut">Estagiário de IA</span>
+                <div ref={hub} className="relative z-10 size-[112px] shrink-0">
+                  <Nucleo live={live} small className="mm-sync size-full" />
+                  <span className="tag absolute -bottom-7 left-1/2 -translate-x-1/2 whitespace-nowrap text-mut">Estagiário de IA</span>
                 </div>
               </div>
             </div>
@@ -190,8 +247,8 @@ function ModeloMinuta() {
           <div ref={paper} className="relative z-10"><Papel p={p} /></div>
           <div className="hidden lg:block">
             {/* o sinal vai de cada fonte até o estagiário, para um instante no meio e segue para a peça */}
-            {src.map((r, j) => <AnimatedBeam key={j} container={box} from={r} to={hub} fromSide="right" toSide="left" duration={1.3} delay={j * 0.18} repeatDelay={CYC - 1.3} active={live} hot={on(j)} />)}
-            <AnimatedBeam container={box} from={hub} to={paper} fromSide="right" toSide="left" duration={1.3} delay={2.2} repeatDelay={CYC - 1.3} c1="#B9A3FF" c2="#E6DCFF" width={2} active={live} hot={p > 0.25} />
+            {src.map((r, j) => <AnimatedBeam key={j} container={box} from={r} to={hub} fromSide="right" toSide="left" duration={1.05} delay={j * 0.12} repeatDelay={CYC - 1.05} active={live} hot={on(j)} dots={false} />)}
+            <AnimatedBeam container={box} from={hub} to={paper} fromSide="right" toSide="left" duration={1.15} delay={1.8} repeatDelay={CYC - 1.15} c1="#B9A3FF" c2="#F1ECFF" width={2} active={live} hot={p > 0.25} dots={false} tail={44} />
           </div>
         </div>
         <p className="mt-8 text-center text-[12.5px] text-mut lg:text-left">Exemplo com nomes fictícios. O papel timbrado da imagem é o da Seven, só para ilustrar: o seu leva o logo do seu escritório.</p>
@@ -221,9 +278,9 @@ function Montar() {
     <Section id="montar" label="Monte o seu Estagiário de IA">
       <SH k="Monte o seu" title={<>Escolha as áreas. <span className="serif text-acc">Ele liga na hora.</span></>} lead={`Cada área a mais soma ${brl(IA.extra)} na implantação e ${brl(IA.mExtra)} na manutenção.`} />
       <div className="mt-14 grid gap-3 lg:grid-cols-[1.45fr_.55fr]">
-        <motion.div {...reveal()} className="stage relative overflow-hidden rounded-[30px] border border-line">
+        <motion.div {...reveal()} className="stage stage-c relative overflow-hidden rounded-[30px] border border-line">
           {/* fundo vivo: um sol de feixes atrás do núcleo, girando devagar, e estrelas */}
-          <span aria-hidden="true" className="eco-stars absolute inset-0 opacity-70" />
+          <span aria-hidden="true" className="eco-stars eco-stars-c absolute inset-0 opacity-70" />
           <svg aria-hidden="true" viewBox="-500 -500 1000 1000" className="mt-sun pointer-events-none absolute left-1/2 top-1/2 h-[160%] w-[160%] -translate-x-1/2 -translate-y-1/2">
             <defs>
               <radialGradient id="mt-ray" cx="0" cy="0" r="500" gradientUnits="userSpaceOnUse"><stop offset=".08" stopColor="#8B6CFF" stopOpacity=".55" /><stop offset=".6" stopColor="#8B6CFF" stopOpacity=".08" /><stop offset="1" stopColor="#8B6CFF" stopOpacity="0" /></radialGradient>
@@ -247,10 +304,12 @@ function Montar() {
                 </motion.button>
               )
             })}
-            <motion.div ref={hub} key={n} initial={{ scale: 0.92 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 380, damping: 14 }} className="absolute left-1/2 top-1/2 z-10 grid size-[20%] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-[#B9A3FF]/50 text-center" style={{ background: 'radial-gradient(circle at 35% 30%, #6B4DF0, #1E1650 72%)', boxShadow: `0 0 0 10px rgba(124,92,255,.10), 0 0 0 22px rgba(124,92,255,.05), 0 0 ${40 + areas.length * 8}px rgba(124,92,255,${0.3 + areas.length * 0.05})` }}>
-              <span><img src="assets/seven-symbol.png" alt="" className="mx-auto w-[38%]" /><span className="mt-1.5 block text-[12.5px] text-white/80">{areas.length} {areas.length === 1 ? 'área' : 'áreas'}</span></span>
-            </motion.div>
-            {AREAS.map((a, i) => <AnimatedBeam key={a} container={box} from={refs.current[i]} to={hub} duration={1.6 + (i % 3) * 0.25} delay={(i % 4) * 0.3} repeatDelay={1.2} active={areas.includes(a)} hot={areas.includes(a)} dots={false} rail={dark ? 0.1 : 0.14} c1="#7C5CFF" c2={dark ? '#F1ECFF' : '#A58CFF'} width={1.7} />)}
+            <div ref={hub} className="absolute left-1/2 top-1/2 z-10 w-[22%] -translate-x-1/2 -translate-y-1/2">
+              <motion.div key={n} initial={{ scale: 0.95 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 360, damping: 16 }}>
+                <Nucleo total={AREAS.length} lit={AREAS.map(a => areas.includes(a))} live={areas.length > 0} label={<Rolling v={`${areas.length} ${areas.length === 1 ? 'área' : 'áreas'}`} />} />
+              </motion.div>
+            </div>
+            {AREAS.map((a, i) => <AnimatedBeam key={a} container={box} from={refs.current[i]} to={hub} toSide="center" duration={1.5} delay={i * 0.31} repeatDelay={1.6} active={areas.includes(a)} hot={areas.includes(a)} dots={false} rail={dark ? 0.1 : 0.16} c1="#7C5CFF" c2={dark ? '#F1ECFF' : '#8B6CFF'} width={1.5} />)}
           </div>
           <div className="relative grid grid-cols-2 gap-2 p-5 md:hidden">
             {AREAS.map(a => { const on = areas.includes(a); return <button key={a} type="button" onClick={() => tog(a)} aria-pressed={on} className={`flex h-11 items-center gap-2 rounded-full border px-3 text-left text-[13px] font-medium ${on ? 'border-acc bg-acc/15 text-ink' : 'border-line text-ink2'}`}>{on ? <Check className="size-3.5 shrink-0 text-acc" /> : <Plus className="size-3.5 shrink-0 text-mut" />}<span className="truncate">{a}</span></button> })}
@@ -262,9 +321,9 @@ function Montar() {
           <p className="mt-3 flex flex-wrap items-baseline gap-x-2 text-[44px] font-medium leading-none tracking-[-0.05em] text-ink"><Rolling v={brl(now)} />{lancOn() && <s className="text-[15px] font-normal tracking-normal text-mut">{brl(full)}</s>}</p>
           <p className="mt-3 text-[14px] text-ink2">+ <Rolling v={brl(mo)} />/mês de manutenção: ajustes, modelos novos e atualizações</p>
           <ul className="mt-6 grid gap-2.5 border-t border-line pt-5">{PK.ia.inc.map(t => <li key={t} className="flex items-start gap-2.5 text-[14px] text-ink"><Check className="mt-0.5 size-4 shrink-0 text-acc" />{t}</li>)}</ul>
-          <button type="button" disabled={!areas.length} onClick={() => cart.add('ia', areas)} className="btn-ink mt-auto inline-flex h-12 items-center justify-center gap-2 rounded-full text-[15px] font-medium transition active:scale-[.97] disabled:opacity-40" style={{ marginTop: 28 }}>{inCart ? 'Atualizar no carrinho' : 'Adicionar ao carrinho'}<Plus className="size-4" /></button>
+          <button type="button" disabled={!areas.length} onClick={() => cart.add('ia', areas)} className="btn-ink mt-auto inline-flex h-12 items-center justify-center gap-2 rounded-full text-[15px] font-medium transition active:scale-[.97] disabled:opacity-40" style={{ marginTop: 28 }}>{inCart ? 'Atualizar na sacola' : 'Adicionar à sacola'}<Plus className="size-4" /></button>
           <button type="button" onClick={() => openOrc('ia')} className="mt-3 text-center text-[13.5px] font-medium text-ink2 underline decoration-line2 underline-offset-4 transition hover:text-ink">Prefere responder umas perguntas? Faça o Raio-X do estagiário</button>
-          <p className="mt-3 text-center text-[12.5px] text-mut">Pix ou cartão. A gente combina o envio dos modelos pelo WhatsApp.</p>
+          <p className="mt-3 text-center text-[12.5px] text-mut">Pagamento pela Stripe. A gente combina o envio dos modelos pelo WhatsApp.</p>
         </motion.aside>
       </div>
     </Section>
@@ -463,7 +522,7 @@ function SobMedida() {
                     <div><p className="text-[28px] font-medium tracking-[-0.03em] text-ink">{price}</p><p className="text-[12.5px] text-mut">{sub}</p></div>
                     <div className="flex gap-2">
                       <button type="button" onClick={() => openOrc(id === 'diag' ? 'auto' : 'app')} className="inline-flex h-11 items-center gap-2 rounded-full border border-line2 px-5 text-[14px] font-medium text-ink transition hover:bg-bg">Calcular o orçamento<ArrowRight className="size-4" /></button>
-                      <motion.button whileTap={{ scale: 0.9 }} type="button" onClick={() => cart.add(id)} aria-label={`Adicionar ${t} ao carrinho`} className="btn-ink grid size-11 place-items-center rounded-full">{cart.has(id) ? <Check className="size-4" /> : <Plus className="size-4" />}</motion.button>
+                      <motion.button whileTap={{ scale: 0.9 }} type="button" onClick={() => cart.add(id)} aria-label={`Adicionar ${t} à sacola`} className="btn-ink grid size-11 place-items-center rounded-full">{cart.has(id) ? <Check className="size-4" /> : <Plus className="size-4" />}</motion.button>
                     </div>
                   </div>
                 </div>

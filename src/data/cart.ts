@@ -1,7 +1,6 @@
 import { useSyncExternalStore } from 'react'
-import { CUPONS, PK, iaFull, iaMo, lp } from '@/data/catalog'
-
-export type Item = { id: string; areas?: string[] }
+import { PK, type Item } from '@/data/catalog'
+export type { Item }
 type State = { items: Item[]; open: boolean; cup: string }
 let st: State = { items: [], open: false, cup: '' }
 if (typeof window !== 'undefined') {
@@ -13,7 +12,16 @@ const set = (p: Partial<State>) => { st = { ...st, ...p }; emit() }
 const track = (event: string, p: Record<string, unknown> = {}) => { const w = window as unknown as { dataLayer?: unknown[] }; (w.dataLayer = w.dataLayer || []).push({ event, ...p }) }
 
 export const cart = {
-  add(id: string, areas?: string[]) { const p = PK[id]; if (!p) return; const items = p.ia ? [...st.items.filter(x => x.id !== 'ia'), { id, areas: areas || [] }] : st.items.some(x => x.id === id) ? st.items : [...st.items, { id }]; set({ items }); track('add_to_cart', { item: id }); if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('seven:added', { detail: id })) },
+  add(id: string, areas?: string[]) {
+    const p = PK[id]; if (!p) return
+    // Google + landing já inclui os dois: entra no lugar deles, e eles não entram de novo por cima do combo
+    const has = (k: string) => st.items.some(x => x.id === k)
+    let items = st.items
+    if (p.ia) items = [...items.filter(x => x.id !== 'ia'), { id, areas: areas || [] }]
+    else if ((id === 'google' || id === 'landing') && has('combo')) items = st.items
+    else if (id === 'combo') items = [...items.filter(x => x.id !== 'google' && x.id !== 'landing' && x.id !== 'combo'), { id }]
+    else if (!has(id)) items = [...items, { id }]
+    set({ items }); track('add_to_cart', { item: id }); if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('seven:added', { detail: id })) },
   del(id: string) { set({ items: st.items.filter(x => x.id !== id) }); track('remove_from_cart', { item: id }) },
   open(v = true) { set({ open: v }) },
   coupon(c: string) { set({ cup: c.trim().toUpperCase() }) },
@@ -23,16 +31,21 @@ export const cart = {
 const EMPTY: State = { items: [], open: false, cup: '' }
 export const useCart = () => useSyncExternalStore(f => { subs.add(f); return () => subs.delete(f) }, () => st, () => EMPTY)
 
-const iaN = (x: Item) => Math.max(1, (x.areas || []).length)
-export const itP = (x: Item) => (PK[x.id].ia ? iaFull(iaN(x)) : PK[x.id].p)
-export const itM = (x: Item) => (PK[x.id].ia ? iaMo(iaN(x)) : PK[x.id].m || 0)
-export const itT = (x: Item) => (PK[x.id].nol ? itP(x) : lp(itP(x)))
-export const itName = (x: Item) => (PK[x.id].ia ? `${PK[x.id].n} · ${iaN(x)} ${iaN(x) > 1 ? 'áreas' : 'área'}` : PK[x.id].bn || PK[x.id].n)
-export function totals(items: Item[], cup: string) {
-  const full = items.reduce((a, x) => a + itP(x), 0), lan = items.reduce((a, x) => a + itT(x), 0), m = items.reduce((a, x) => a + itM(x), 0)
-  let pay = lan, by: '' | 'lanc' | 'cup' = lan < full ? 'lanc' : ''
-  const c = CUPONS[cup]
-  if (c && (!c.ate || Date.now() <= new Date(c.ate).getTime())) { const cv = items.reduce((a, x) => a + (PK[x.id].nol ? itP(x) : Math.floor((itP(x) * (100 - c.pct)) / 100)), 0); if (cv < pay) { pay = cv; by = 'cup' } }
-  return { full, lan, pay, m, by, n: items.length, cupOk: !!c }
+export { itP, itM, itT, itName, totals } from '@/data/catalog'
+
+// Checkout da Stripe. No site no ar, VITE_CHECKOUT_URL aponta para a função que cria a sessão (ex.: /api/checkout);
+// sem ela, como nesta prévia, o pedido roda em modo de teste e nada é cobrado.
+export const CHECKOUT_URL = (import.meta.env.VITE_CHECKOUT_URL as string | undefined) || ''
+export type Cliente = { nome: string; email: string; whats: string; escritorio?: string }
+export async function checkout(c: Cliente): Promise<{ url?: string; test?: boolean; error?: string }> {
+  // guarda o pedido para a volta do pagamento mostrar o que foi contratado e o que vamos precisar
+  try { localStorage.setItem('seven-pedido-pago', JSON.stringify({ items: st.items, c, at: Date.now() })) } catch { /* sem armazenamento */ }
+  if (!CHECKOUT_URL) return { test: true }
+  try {
+    const r = await fetch(CHECKOUT_URL, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ items: st.items, cup: st.cup, cliente: c }) })
+    const j = await r.json().catch(() => ({}))
+    if (!r.ok || !j.url) return { error: j.error || 'Não foi possível abrir o pagamento agora. Tente de novo em instantes.' }
+    return { url: j.url }
+  } catch { return { error: 'Sem conexão com o pagamento. Confira a internet e tente de novo.' } }
 }
 export { track }

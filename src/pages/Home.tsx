@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { AnimatePresence, motion, useScroll, useTransform } from 'motion/react'
+import { AnimatePresence, motion, useInView, useScroll, useTransform } from 'motion/react'
 import { ArrowDown, ArrowRight, ArrowUpRight, Check, Lock, MousePointerClick } from 'lucide-react'
 import { EASE, Section, SH, reveal } from '@/components/ui/kit'
 import { Beam, Words } from '@/components/ui/fx'
@@ -194,8 +194,55 @@ function Momentos({ onRaioX }: { onRaioX: () => void }) {
   )
 }
 
+/* ───────── O card do Luiggi como um README de portfólio ───────── */
+type Ln = { k: 'h1' | 'sub' | 'h2' | 'p' | 'li' | 'ol' | 'code' | 'gap'; t?: string; n?: number }
+const README: Ln[] = [
+  { k: 'h1', t: 'Luiggi' }, { k: 'sub', t: 'Desenvolvedor de softwares e aplicativos' }, { k: 'gap' },
+  { k: 'h2', t: 'Sobre' }, { k: 'p', t: 'Você conta o que toma o seu tempo no escritório e eu transformo isso em ferramenta.' }, { k: 'gap' },
+  { k: 'h2', t: 'O que já construí' }, { k: 'li', t: '7Box, o software de gestão jurídica da Seven' }, { k: 'li', t: 'Estagiário de IA, minutas no padrão de cada escritório' }, { k: 'li', t: 'Automações, aplicativos e sites sob medida' }, { k: 'gap' },
+  { k: 'h2', t: 'Como eu trabalho' }, { k: 'ol', n: 1, t: 'Ouço o problema com você' }, { k: 'ol', n: 2, t: 'Desenho um protótipo das telas' }, { k: 'ol', n: 3, t: 'Fecho o preço antes de começar' }, { k: 'gap' },
+  { k: 'h2', t: 'Ferramentas' }, { k: 'code', t: 'React, TypeScript, Tailwind, Three.js, Claude' },
+]
+function Readme() {
+  const ref = useRef<HTMLDivElement>(null)
+  const inView = useInView(ref, { once: true, margin: '-12%' })
+  const [hov, setHov] = useState(-1)
+  return (
+    <div ref={ref} className="relative mt-auto p-5 md:p-7">
+      <div className="overflow-hidden rounded-[22px] border border-[color:var(--pc-line)]" style={{ background: 'var(--pc-code)' }}>
+        <div className="flex items-center justify-between border-b border-[color:var(--pc-line)] px-4 py-2.5 font-mono text-[12px]">
+          <span className="opacity-80">README.md</span>
+          <span className="opacity-45">Tecnologia e produto</span>
+        </div>
+        <div className="py-3 font-mono text-[13px] leading-[1.75] md:text-[13.5px]" onMouseLeave={() => setHov(-1)}>
+          {README.map((l, j) => (
+            <motion.div key={j} onMouseEnter={() => setHov(j)} initial={{ opacity: 0, x: -6 }} animate={inView ? { opacity: 1, x: 0 } : {}} transition={{ duration: 0.4, delay: 0.15 + j * 0.045, ease: EASE }}
+              className={`grid grid-cols-[2.4em_1fr] pr-4 transition-colors duration-200 ${hov === j ? 'bg-[color:var(--pc-hl)]' : ''}`}>
+              <span className="select-none pr-3 text-right opacity-30">{j + 1}</span>
+              <span className="min-w-0">
+                {l.k === 'h1' && <span className="block py-1 text-[clamp(30px,3.2vw,44px)] font-medium leading-none tracking-[-0.045em]" style={{ fontFamily: 'var(--font-sans, inherit)' }}><span className="opacity-35">#</span> {l.t}</span>}
+                {l.k === 'sub' && <span style={{ color: 'var(--pc-acc)' }}>{l.t}</span>}
+                {l.k === 'h2' && <span className="font-semibold"><span className="opacity-35">##</span> {l.t}</span>}
+                {l.k === 'p' && <span className="opacity-85" style={{ fontFamily: 'var(--font-sans, inherit)' }}>{l.t}</span>}
+                {l.k === 'li' && <span style={{ fontFamily: 'var(--font-sans, inherit)' }}><span className="font-mono opacity-40">- </span><span className="opacity-90">{l.t}</span></span>}
+                {l.k === 'ol' && <span style={{ fontFamily: 'var(--font-sans, inherit)' }}><span className="font-mono opacity-40">{l.n}. </span><span className="opacity-90">{l.t}</span></span>}
+                {l.k === 'code' && <span className="rounded-md px-1.5 py-0.5" style={{ background: 'var(--pc-hl)', color: 'var(--pc-acc)' }}>{l.t}</span>}
+                {l.k === 'gap' && <span>&nbsp;</span>}
+              </span>
+            </motion.div>
+          ))}
+        </div>
+      </div>
+      <div className="mt-6 flex flex-wrap gap-2">
+        <a href="#/contato" className="inline-flex h-11 items-center gap-2 rounded-full px-5 text-[14.5px] font-medium transition hover:opacity-90" style={{ background: 'var(--pc-btn)', color: 'var(--pc-btn-ink)' }}>Contar o que toma o meu tempo<ArrowRight className="size-4" /></a>
+        <a href="#/tecnologia" className="inline-flex h-11 items-center gap-2 rounded-full border border-[color:var(--pc-line)] px-5 text-[14.5px] font-medium transition hover:opacity-90">Ver a tecnologia<ArrowRight className="size-4" /></a>
+      </div>
+    </div>
+  )
+}
+
 /* ───────── Quem faz: as duas pessoas por trás da Seven ───────── */
-function Pessoa({ img, cover, nome, full, papel, texto, faz, links, tone, i }: { img?: string; cover?: boolean; nome: string; full?: string; papel: string; texto: string; faz: string[]; links: [string, string, boolean?][]; tone: 'ed' | 'tc'; i: number }) {
+function Pessoa({ img, cover, nome, full, papel, texto, faz, links, tone, i, readme }: { img?: string; cover?: boolean; nome: string; full?: string; papel: string; texto: string; faz: string[]; links: [string, string, boolean?][]; tone: 'ed' | 'tc'; i: number; readme?: React.ReactNode }) {
   const ref = useRef<HTMLDivElement>(null)
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] })
   const y = useTransform(scrollYProgress, [0, 1], ['8%', '-8%'])
@@ -225,7 +272,7 @@ function Pessoa({ img, cover, nome, full, papel, texto, faz, links, tone, i }: {
         ) : null}
         <span className="absolute inset-x-0 bottom-0 h-1/3" style={{ background: 'linear-gradient(180deg, transparent, var(--pc-fade))' }} />
       </div>
-      <div className="relative p-7 pb-6 md:p-10 md:pb-6">
+      {readme ? readme : <><div className="relative p-7 pb-6 md:p-10 md:pb-6">
         <p className="tag opacity-60">{papel}</p>
         <h3 className="mt-4 text-[clamp(40px,4.4vw,60px)] leading-[0.95]" style={ed ? { fontFamily: 'var(--font-ellen)', fontStyle: 'italic', fontWeight: 500 } : { fontWeight: 500, letterSpacing: '-0.045em' }}>{nome}</h3>
         {full && <p className="mt-2 text-[13.5px] opacity-55">{full}</p>}
@@ -239,7 +286,7 @@ function Pessoa({ img, cover, nome, full, papel, texto, faz, links, tone, i }: {
             <a key={t} href={h} target={ext ? '_blank' : undefined} rel={ext ? 'noopener' : undefined} className={`inline-flex h-11 items-center gap-2 rounded-full px-5 text-[14.5px] font-medium transition hover:opacity-90 ${j === 0 ? '' : 'border border-[color:var(--pc-line)]'}`} style={j === 0 ? { background: 'var(--pc-btn)', color: 'var(--pc-btn-ink)' } : undefined}>{t}{ext ? <ArrowUpRight className="size-4" /> : <ArrowRight className="size-4" />}</a>
           ))}
         </div>
-      </div>
+      </div></>}
     </motion.article>
   )
 }
@@ -252,7 +299,7 @@ function QuemFaz() {
           texto="Começou sem escritório, sem carro e sem padrinho. Organizou na prática o caminho do cliente, do primeiro contato ao contrato, e hoje ensina esse método a advogados que estão construindo o próprio escritório."
           faz={['Mentoria em turma pequena, com o seu caso olhado de perto', 'Comunidade de gestão com um tema por mês', 'Pós-graduada em Direito de Família, Imobiliário, Gestão de Escritório e Psicanálise']}
           links={[['Estudar com a Ellen', '#/educacao'], ['ellenconrado.com', 'https://ellenconrado.com', true]]} />
-        <Pessoa i={1} tone="tc" img="assets/luiggi.webp" cover nome="Luiggi" full="Luiz Felipe Borges, desenvolvedor de sistemas e aplicativos" papel="Tecnologia e produto"
+        <Pessoa i={1} tone="tc" img="assets/luiggi.webp" cover nome="Luiggi" papel="Desenvolvedor de softwares e aplicativos" readme={<Readme />}
           texto="Você conta o que toma o seu tempo no escritório e ele transforma isso em ferramenta. Foi assim que nasceu o 7Box, para tirar prazos, processos e financeiro da planilha. Hoje ele monta Estagiários de IA com os seus modelos de peça e faz as automações e os sites do que só o seu escritório precisa."
           faz={['Criou o 7Box, o software de gestão jurídica da Seven', 'Monta o Estagiário de IA com as suas peças e o seu timbrado', 'Automações, aplicativos e sites sob medida, com preço fechado antes']}
           links={[['Contar o que toma o meu tempo', '#/contato'], ['Ver a tecnologia', '#/tecnologia']]} />
@@ -274,7 +321,7 @@ function ComoPaga() {
     <Section id="investimento" label="Quanto custa">
       <div className="grid gap-12 lg:grid-cols-[.8fr_1.2fr] lg:items-start">
         <div>
-          <SH className="md:grid-cols-1" k="Quanto custa" title={<>Você sabe o valor <span className="serif text-acc">antes de começar.</span></>} lead="Os valores de partida das frentes da Seven. Pix ou cartão, e sem “sob consulta”." />
+          <SH className="md:grid-cols-1" k="Quanto custa" title={<>Você sabe o valor <span className="serif text-acc">antes de começar.</span></>} lead="Os valores de partida das frentes da Seven, sem “sob consulta”." />
           {on && <p className="mt-6 max-w-[40ch] text-[14.5px] leading-relaxed text-ink2">Até 28/02/2027, a implantação de Tecnologia e de Presença sai com {LANC.pct}% de desconto. Os valores ao lado já estão com o desconto.</p>}
           <p className="mt-4 max-w-[40ch] text-[14.5px] leading-relaxed text-mut">A Educação é da Ellen: turmas e valores ficam no site dela, ellenconrado.com.</p>
         </div>

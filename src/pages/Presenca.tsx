@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useInView, useMotionValue, useScroll, useSpring } from 'motion/react'
-import { ArrowDown, Clock, Globe, Image, MapPin, MessageCircle, Search, ShieldCheck, Tag } from 'lucide-react'
+import { ArrowDown, ArrowRight, Clock, DatabaseBackup, Globe, Image, Lock, MapPin, MessageCircle, MoveHorizontal, PenLine, RefreshCw, Search, Server, ShieldCheck, Tag } from 'lucide-react'
 import { EASE, Section, SH, reveal } from '@/components/ui/kit'
 import { Beam, Words } from '@/components/ui/fx'
 import { AnimatedBeam } from '@/components/ui/beams'
@@ -11,6 +11,7 @@ import { Faq } from '@/components/Faq'
 import { OtherFronts } from '@/components/fronts'
 import { Precos } from '@/components/Shop'
 import { href } from '@/lib/router'
+import { PK, brl } from '@/data/catalog'
 
 /* ───────── Herói: o caminho inteiro, da busca no celular até a conversa no WhatsApp ───────── */
 const Q = 'advogada de família perto de mim'
@@ -167,16 +168,23 @@ const PARTES: { k: string; I: typeof Tag; t: string; d: string }[] = [
   { k: 'site', I: Globe, t: 'Ligada ao seu site', d: 'A ficha e a página contam a mesma história e uma leva à outra.' },
 ]
 function Anatomia() {
-  const [on, setOn] = useState('nome')
+  const [on, setOn] = useState('nome'), [pin, setPin] = useState(false)
+  const view = useRef<HTMLDivElement>(null)
+  const inView = useInView(view, { margin: '-20%' })
+  useEffect(() => {
+    if (pin || !inView || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const t = setTimeout(() => setOn(k => PARTES[(PARTES.findIndex(x => x.k === k) + 1) % PARTES.length].k), 2600)
+    return () => clearTimeout(t)
+  }, [on, pin, inView])
   const lit = (k: string) => (on === k ? 'ring-2 ring-[#7C5CFF] ring-offset-2 ring-offset-[#17132B]' : 'opacity-60')
   return (
     <Section id="anatomia" label="Uma ficha completa">
       <SH k="O que a gente arruma" title={<>Uma ficha completa <span className="serif text-acc">não deixa dúvida.</span></>} lead="Passe o mouse em cada item e veja onde ele aparece." />
-      <div className="mt-14 grid gap-6 lg:grid-cols-[1fr_1fr] lg:items-center">
+      <div ref={view} className="mt-14 grid gap-6 lg:grid-cols-[1fr_1fr] lg:items-center" onMouseLeave={() => setPin(false)}>
         <motion.div {...reveal()} className="relative mx-auto w-full max-w-[440px] rounded-[28px] border border-white/10 bg-[#17132B] p-4 text-white shadow-2xl">
           <div className={`h-[130px] rounded-2xl transition-all duration-300 ${lit('fotos')}`} style={{ background: 'linear-gradient(135deg, #3B2B92, #7C5CFF)' }}><div className="grid h-full grid-cols-3 gap-1 p-1">{[0, 1, 2].map(i => <span key={i} className="rounded-xl bg-white/10" />)}</div></div>
           <div className={`mt-4 rounded-xl px-2 py-1 transition-all duration-300 ${lit('nome')}`}><p className="text-[18px] font-medium">Seu escritório</p><p className="text-[13px] text-white/55">Escritório de advocacia</p></div>
-          <div className={`mt-3 grid gap-2 rounded-xl px-2 py-2 text-[13px] text-white/75 transition-all duration-300 ${lit('horario')}`}><span className="flex items-center gap-2"><MapPin className="size-3.5 text-[#B9A3FF]" />Rua do escritório, 100, Centro</span><span className="flex items-center gap-2"><Clock className="size-3.5 text-[#B9A3FF]" />Seg a sex · 9h às 18h</span></div>
+          <div className={`mt-3 grid gap-2 rounded-xl px-2 py-2 text-[13px] text-white/75 transition-all duration-300 ${lit('horario')}`}><span className="flex items-center gap-2"><MapPin className="size-3.5 text-[#B9A3FF]" />Rua do escritório, 100, Centro</span><span className="flex items-center gap-2"><Clock className="size-3.5 text-[#B9A3FF]" />Segunda a sexta, das 9h às 18h</span></div>
           <div className={`mt-3 grid grid-cols-4 gap-2 rounded-xl p-1 transition-all duration-300 ${lit('botoes')}`}>{['Ligar', 'Rotas', 'Site', 'WhatsApp'].map((t, i) => <span key={t} className={`grid h-9 place-items-center rounded-full text-[11.5px] ${i === 3 ? 'bg-[#7C5CFF]' : 'border border-white/15'}`}>{t}</span>)}</div>
           <div className={`mt-3 flex items-center gap-2 rounded-xl px-2 py-2 text-[12.5px] text-white/60 transition-all duration-300 ${lit('site')}`}><Globe className="size-3.5 text-[#B9A3FF]" />seuescritorio.com.br</div>
           <p className="mt-4 text-center text-[11.5px] text-white/35">Ilustração de uma ficha</p>
@@ -184,10 +192,175 @@ function Anatomia() {
         <ul className="grid gap-2">
           {PARTES.map(({ k, I, t, d }, j) => (
             <motion.li key={k} {...reveal(j * 0.05)}>
-              <button type="button" onMouseEnter={() => setOn(k)} onFocus={() => setOn(k)} onClick={() => setOn(k)} className={`flex w-full items-start gap-4 rounded-2xl border p-5 text-left transition-colors ${on === k ? 'border-line2 bg-card' : 'border-transparent hover:border-line'}`}>
+              <button type="button" onMouseEnter={() => { setPin(true); setOn(k) }} onFocus={() => { setPin(true); setOn(k) }} onClick={() => { setPin(true); setOn(k) }} className={`flex w-full items-start gap-4 rounded-2xl border p-5 text-left transition-colors ${on === k ? 'border-line2 bg-card' : 'border-transparent hover:border-line'}`}>
                 <span className={`grid size-10 shrink-0 place-items-center rounded-full transition-colors ${on === k ? 'bg-acc text-onacc' : 'bg-accs text-acc'}`}><I className="size-[18px]" /></span>
                 <span><span className="block text-[17px] font-medium text-ink">{t}</span><span className="mt-1 block text-[14.5px] leading-relaxed text-ink2">{d}</span></span>
               </button>
+            </motion.li>
+          ))}
+        </ul>
+      </div>
+    </Section>
+  )
+}
+
+/* ───────── Uma página para cada área: quem pesquisa a área cai na página certa ───────── */
+const PAGS = [
+  { t: 'Família', q: 'advogada de família perto de mim', url: 'familia', h: 'Separação, guarda e pensão, explicadas com calma.', d: 'Os caminhos de cada situação de família, em linguagem simples, para você chegar à conversa sabendo o que perguntar.', faq: ['Como funciona a guarda compartilhada?', 'O que entra no cálculo da pensão?'], msg: 'Olá! Vi a página de Família e queria conversar sobre guarda.' },
+  { t: 'Herança', q: 'advogado de inventário perto de mim', url: 'inventario', h: 'Inventário e herança, passo a passo.', d: 'O que fazer primeiro, quais documentos separar e quando o inventário pode ser feito em cartório.', faq: ['Inventário em cartório ou na Justiça?', 'Quais documentos preciso separar?'], msg: 'Olá! Vi a página de Herança e queria entender o inventário do meu pai.' },
+  { t: 'Imóveis', q: 'advogado imobiliário perto de mim', url: 'imoveis', h: 'Compra, venda e regularização de imóveis.', d: 'Contrato, escritura e matrícula sem susto, do sinal até a chave na mão.', faq: ['O que conferir antes de dar o sinal?', 'Como regularizar um imóvel sem escritura?'], msg: 'Olá! Vi a página de Imóveis e queria ajuda com um contrato de compra.' },
+  { t: 'Trabalhista', q: 'advogado trabalhista perto de mim', url: 'trabalhista', h: 'Direitos de quem trabalha, com clareza.', d: 'Rescisão, horas extras e acordos explicados antes de você assinar qualquer papel.', faq: ['O que conferir na rescisão?', 'Quanto tempo tenho para reclamar?'], msg: 'Olá! Vi a página Trabalhista e queria tirar uma dúvida sobre a rescisão.' },
+]
+function Paginas() {
+  const [i, setI] = useState(0), [pin, setPin] = useState(false)
+  const view = useRef<HTMLDivElement>(null)
+  const inView = useInView(view, { margin: '-15%' })
+  useEffect(() => {
+    if (pin || !inView || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const t = setTimeout(() => setI(x => (x + 1) % PAGS.length), 4600)
+    return () => clearTimeout(t)
+  }, [i, pin, inView])
+  const P = PAGS[i]
+  return (
+    <Section id="paginas" label="Uma página para cada área">
+      <div ref={view} className="grid gap-12 lg:grid-cols-[.85fr_1.15fr] lg:items-center">
+        <div>
+          <SH className="md:grid-cols-1" k="Site por área de atuação" title={<>Quem pesquisa a área <span className="serif text-acc">cai na página certa.</span></>} lead="Cada área de atuação ganha uma página própria, escrita para quem procura aquele assunto. A pessoa encontra no Google, entende o caminho e chama você no WhatsApp com a mensagem pronta." />
+          <div role="tablist" aria-label="Áreas de atuação" className="mt-8 grid gap-1.5" onMouseLeave={() => setPin(false)}>
+            {PAGS.map((x, j) => (
+              <button key={x.t} role="tab" aria-selected={i === j} type="button" onMouseEnter={() => { setPin(true); setI(j) }} onFocus={() => { setPin(true); setI(j) }} onClick={() => { setPin(true); setI(j) }}
+                className={`group relative flex items-center justify-between gap-4 overflow-hidden rounded-2xl border px-4 py-3 text-left transition-colors ${i === j ? 'border-line2 bg-card' : 'border-transparent hover:border-line'}`}>
+                <span><span className="block text-[16.5px] font-medium text-ink">{x.t}</span><span className="mt-0.5 flex items-center gap-1.5 text-[13px] text-mut"><Search className="size-3" />{x.q}</span></span>
+                <ArrowRight className={`size-4 shrink-0 transition-all duration-300 ${i === j ? 'translate-x-0 text-acc opacity-100' : '-translate-x-1 text-mut opacity-0 group-hover:opacity-60'}`} />
+                {i === j && !pin && inView && <motion.span key={'pg' + i} aria-hidden="true" className="absolute inset-x-4 bottom-0 h-px origin-left bg-acc/60" initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 4.6, ease: 'linear' }} />}
+              </button>
+            ))}
+          </div>
+        </div>
+        <motion.div {...reveal(0.08)} className="relative">
+          {/* o resultado na busca */}
+          <div className="relative z-10 mx-auto w-full max-w-[420px] rounded-2xl border border-white/10 bg-[#17132B] p-4 text-white shadow-[0_30px_70px_-34px_rgba(0,0,0,.8)] lg:ml-0">
+            <div className="flex items-center gap-2 rounded-full bg-white/[.06] px-3 py-1.5 text-[12.5px] text-white/80"><Search className="size-3.5 text-white/50" /><AnimatePresence mode="wait" initial={false}><motion.span key={P.q} initial={{ opacity: 0, y: 3 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -3 }} transition={{ duration: 0.25 }}>{P.q}</motion.span></AnimatePresence></div>
+            <p className="mt-3 truncate text-[11.5px] text-white/45">seuescritorio.adv.br › {P.url}</p>
+            <AnimatePresence mode="wait" initial={false}><motion.p key={P.h} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }} className="mt-0.5 text-[15px] font-medium leading-snug text-[#B9A3FF]">{P.h}</motion.p></AnimatePresence>
+          </div>
+          {/* a página da área */}
+          <div className="relative -mt-3 ml-auto w-full max-w-[560px] overflow-hidden rounded-[22px] border border-white/12 bg-[#120F22] text-white shadow-[0_40px_90px_-40px_rgba(0,0,0,.85)] lg:-mt-6">
+            <div className="flex items-center gap-2 border-b border-white/[.07] px-4 py-2.5"><Lock className="size-3 text-white/40" /><span className="truncate text-[12px] text-white/50">seuescritorio.adv.br/<AnimatePresence mode="wait" initial={false}><motion.span key={P.url} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="text-white/80">{P.url}</motion.span></AnimatePresence></span></div>
+            <div className="flex items-center justify-between border-b border-white/[.05] px-5 py-3 text-[12px] text-white/60"><span className="font-medium text-white">Seu escritório</span><span className="hidden gap-4 sm:flex">{PAGS.map((x, j) => <span key={x.t} className={j === i ? 'text-white' : ''}>{x.t}</span>)}</span></div>
+            <div className="relative min-h-[300px] p-6 md:p-7">
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div key={i} initial={{ opacity: 0, y: 10, filter: 'blur(4px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} exit={{ opacity: 0, y: -8, filter: 'blur(4px)' }} transition={{ duration: 0.4, ease: EASE }}>
+                  <p className="text-[12px] text-[#B9A3FF]">{P.t}</p>
+                  <p className="mt-1.5 max-w-[24ch] text-[clamp(20px,2vw,26px)] font-medium leading-[1.12] tracking-[-0.02em]">{P.h}</p>
+                  <p className="mt-2.5 max-w-[44ch] text-[13.5px] leading-relaxed text-white/65">{P.d}</p>
+                  <div className="mt-4 grid gap-1.5">{P.faq.map(f => <div key={f} className="flex items-center justify-between rounded-xl border border-white/[.08] bg-white/[.03] px-3 py-2 text-[12.5px] text-white/80"><span>{f}</span><span className="text-white/40">+</span></div>)}</div>
+                  <div className="mt-4 flex flex-wrap items-center gap-3">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#25D366] px-3.5 py-2 text-[12.5px] font-medium text-[#05210F]"><MessageCircle className="size-3.5" />Falar no WhatsApp</span>
+                    <span className="max-w-[30ch] truncate text-[11.5px] text-white/45">“{P.msg}”</span>
+                  </div>
+                </motion.div>
+              </AnimatePresence>
+            </div>
+          </div>
+          <p className="mt-3 text-center text-[12px] text-mut">Exemplo ilustrativo, com nomes fictícios.</p>
+        </motion.div>
+      </div>
+    </Section>
+  )
+}
+
+/* ───────── Identidade visual: arraste para ver o antes e o depois ───────── */
+function Peca({ com }: { com: boolean }) {
+  const ink = com ? '#F3EEFF' : '#C9C9CF', mut = com ? 'rgba(243,238,255,.6)' : 'rgba(201,201,207,.55)'
+  const Mark = ({ s = 40 }: { s?: number }) => com
+    ? <span className="grid shrink-0 place-items-center rounded-xl" style={{ width: s, height: s, background: 'linear-gradient(135deg, #8B6CFF, #3B2B92)', boxShadow: '0 6px 18px -6px rgba(124,92,255,.7)' }}><span className="serif text-white" style={{ fontSize: s * 0.55, lineHeight: 1 }}>S</span></span>
+    : <span className="grid shrink-0 place-items-center rounded-full bg-[#3A3A42] text-[#9A9AA3]" style={{ width: s, height: s, fontSize: s * 0.36 }}>SE</span>
+  return (
+    <div className="absolute inset-0 grid content-start gap-3 p-5 md:grid-cols-3 md:p-7" style={{ background: com ? 'radial-gradient(90% 80% at 80% 20%, #2A1F5C, #0F0C1E 70%)' : '#1A1A1F', color: ink, fontFamily: com ? undefined : 'Arial, Helvetica, sans-serif' }}>
+      {/* o topo do site, de ponta a ponta, para a divisória sempre cortar a mesma peça */}
+      <div className="h-[220px] overflow-hidden rounded-2xl p-5 md:col-span-3 md:h-[200px]" style={{ background: com ? '#F7F4FF' : '#232329', color: com ? '#1B1440' : ink, border: `1px solid ${com ? 'transparent' : '#2E2E35'}` }}>
+        <div className="flex items-center justify-between"><span className="flex items-center gap-2.5"><Mark s={30} /><span className="text-[14px] font-medium">Seu escritório</span></span><span className="text-[12px]" style={{ opacity: 0.6 }}>Áreas, Equipe, Contato</span></div>
+        <p className={`mt-5 leading-[1.04] md:whitespace-nowrap ${com ? 'serif text-[clamp(32px,4.7vw,66px)] tracking-[-0.01em]' : 'text-[clamp(26px,3.6vw,50px)] tracking-[-0.01em]'}`}>{com ? 'Direito de família, explicado com calma.' : 'Bem-vindo ao nosso site institucional'}</p>
+        <span className="mt-4 inline-block rounded-full px-4 py-2 text-[12px] font-medium" style={{ background: com ? '#4A32C8' : '#3A3A42', color: '#fff' }}>Falar no WhatsApp</span>
+      </div>
+      {/* a ficha do Google */}
+      <div className="rounded-2xl p-4" style={{ background: com ? 'rgba(255,255,255,.05)' : '#232329', border: `1px solid ${com ? 'rgba(185,163,255,.2)' : '#2E2E35'}` }}>
+        <div className="h-14 rounded-xl" style={{ background: com ? 'linear-gradient(135deg, #3B2B92, #7C5CFF)' : '#2E2E35' }} />
+        <div className="mt-3 flex items-center gap-3"><Mark s={36} /><div className="min-w-0"><p className="truncate text-[14px] font-medium leading-tight">Seu escritório</p><p className="truncate text-[12px]" style={{ color: mut }}>Escritório de advocacia</p></div></div>
+      </div>
+      {/* o perfil do WhatsApp */}
+      <div className="flex items-center gap-3 rounded-2xl p-4" style={{ background: com ? 'rgba(37,211,102,.08)' : '#232329', border: `1px solid ${com ? 'rgba(37,211,102,.25)' : '#2E2E35'}` }}>
+        <Mark s={40} /><div className="min-w-0"><p className="truncate text-[14px] font-medium">Seu escritório</p><p className="truncate text-[12px]" style={{ color: mut }}>{com ? 'Atendimento de segunda a sexta' : 'Disponível'}</p></div>
+      </div>
+      {/* o cartão */}
+      <div className="flex items-center justify-between rounded-2xl p-4" style={{ background: com ? '#1B1440' : '#232329', border: `1px solid ${com ? 'rgba(185,163,255,.25)' : '#2E2E35'}` }}>
+        <div className="min-w-0"><p className={`truncate text-[16px] ${com ? 'serif' : ''}`}>Seu nome</p><p className="truncate text-[11.5px]" style={{ color: mut }}>Advogada, OAB/UF 00.000</p></div><Mark s={32} />
+      </div>
+    </div>
+  )
+}
+function Identidade() {
+  const [x, setX] = useState(52), [touched, setTouched] = useState(false)
+  const box = useRef<HTMLDivElement>(null)
+  const inView = useInView(box, { once: true, margin: '-25%' })
+  // uma dica de movimento quando aparece, para mostrar que dá para arrastar
+  useEffect(() => {
+    if (!inView || touched || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const T = [[350, 34], [1250, 68], [2150, 52]].map(([ms, v]) => setTimeout(() => setX(v), ms))
+    return () => T.forEach(clearTimeout)
+  }, [inView, touched])
+  return (
+    <Section id="identidade" label="Identidade visual">
+      <SH k="Identidade visual" title={<>O mesmo escritório, <span className="serif text-acc">com cara de escritório.</span></>} lead="Logo, cores e fontes aplicados no Google, no site, no WhatsApp e no cartão. Arraste para comparar." />
+      <motion.div {...reveal(0.06)} ref={box} className="relative mt-12 overflow-hidden rounded-[30px] border border-line" style={{ boxShadow: 'var(--shadow)' }}>
+        <div className="relative h-[640px] md:h-[440px]">
+          <Peca com={false} />
+          <motion.div className="absolute inset-0" animate={{ clipPath: `inset(0 0 0 ${x}%)` }} transition={{ type: 'spring', stiffness: touched ? 900 : 90, damping: touched ? 60 : 20 }}><Peca com /></motion.div>
+          <motion.div aria-hidden="true" className="pointer-events-none absolute inset-y-0 w-px bg-white/70" animate={{ left: `${x}%` }} transition={{ type: 'spring', stiffness: touched ? 900 : 90, damping: touched ? 60 : 20 }}>
+            <span className="absolute left-1/2 top-1/2 grid size-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white text-[#15122B] shadow-[0_8px_24px_rgba(0,0,0,.4)]"><MoveHorizontal className="size-4" /></span>
+          </motion.div>
+          <span className="pointer-events-none absolute bottom-3 left-5 text-[12.5px] font-medium text-white/55 [text-shadow:0_1px_6px_rgba(0,0,0,.6)]">Sem identidade</span>
+          <span className="pointer-events-none absolute bottom-3 right-5 text-[12.5px] font-medium text-white/90 [text-shadow:0_1px_6px_rgba(0,0,0,.6)]">Com identidade</span>
+          <input type="range" min={0} max={100} value={x} onChange={e => { setTouched(true); setX(Number(e.target.value)) }} aria-label="Comparar sem e com identidade visual" className="absolute inset-0 size-full cursor-ew-resize opacity-0" />
+        </div>
+      </motion.div>
+      <p className="mt-3 text-[12.5px] text-mut">Exemplo ilustrativo. A identidade do seu escritório nasce das suas referências, das suas áreas e do seu público.</p>
+    </Section>
+  )
+}
+
+/* ───────── O que a mensalidade cobre ───────── */
+const COBRE: [typeof Server, string, string][] = [
+  [Server, 'Hospedagem', 'O site ou a página no ar, rápido no celular.'],
+  [ShieldCheck, 'Segurança', 'Certificado do cadeado e proteção contra ataques.'],
+  [DatabaseBackup, 'Backup', 'Cópias guardadas para nada se perder.'],
+  [PenLine, 'Ajustes', 'Trocas de texto, foto, horário e telefone quando precisar.'],
+  [RefreshCw, 'Atualizações', 'Tudo em dia, sem você precisar lembrar.'],
+]
+function Mensalidade() {
+  const rows: [string, string][] = [
+    ['Landing page', `${brl(PK.landing.m || 0)}/mês`],
+    ['Site Essencial e Profissional', `${brl(PK.site1.m || 0)}/mês`],
+    ['Site Avançado', `${brl(PK.site3.m || 0)}/mês`],
+    ['Gestão do Perfil no Google, opcional', `${brl(PK.gmb.m || 0)}/mês`],
+  ]
+  return (
+    <Section id="mensalidade" label="O que a mensalidade cobre">
+      <div className="grid gap-12 lg:grid-cols-[1fr_1fr] lg:items-start">
+        <div>
+          <SH className="md:grid-cols-1" k="Mensalidade" title={<>O que a mensalidade <span className="serif text-acc">cobre.</span></>} lead="A mensalidade do site e da landing page mantém tudo no ar e em dia. A gestão do Google é outra coisa: é opcional e cuida das postagens, das fotos e das respostas às avaliações." />
+          <dl className="mt-8 overflow-hidden rounded-[22px] border border-line bg-card">
+            {rows.map(([t, v]) => <div key={t} className="flex items-baseline justify-between gap-4 border-b border-line px-5 py-3.5 last:border-b-0"><dt className="text-[15px] text-ink2">{t}</dt><dd className="shrink-0 text-[15.5px] font-medium text-ink">{v}</dd></div>)}
+          </dl>
+          <p className="mt-3 text-[13px] leading-relaxed text-mut">Fica à parte: o domínio, como seuescritorio.com.br, que é pago por ano direto ao registro.</p>
+        </div>
+        <ul className="grid gap-2 sm:grid-cols-2">
+          {COBRE.map(([I, t, d], j) => (
+            <motion.li key={t} {...reveal(j * 0.05)} className={`group rounded-[22px] border border-line bg-card p-5 transition-colors hover:border-line2 ${j === COBRE.length - 1 ? 'sm:col-span-2' : ''}`}>
+              <span className="grid size-10 place-items-center rounded-full bg-accs text-acc transition-transform duration-500 ease-out-expo group-hover:-translate-y-0.5"><I className="size-[18px]" /></span>
+              <p className="mt-4 text-[16.5px] font-medium text-ink">{t}</p>
+              <p className="mt-1 text-[14.5px] leading-relaxed text-ink2">{d}</p>
             </motion.li>
           ))}
         </ul>
@@ -217,8 +390,11 @@ export function PresencaPage() {
       <Hero />
       <Caminho />
       <Anatomia />
+      <Paginas />
+      <Identidade />
       <OrcChamada f="pr" id="orcamento" />
       <Precos only={['pres', 'sites', 'marca']} id="pacotes" k="Pacotes de presença digital" title={<>Do Google ao site, <span className="serif text-acc">com preço na tela.</span></>} />
+      <Mensalidade />
       <OAB />
       <Faq group="presenca" k="Presença digital, perguntas" title={<>Antes de <span className="serif text-acc">aparecer.</span></>} />
       <OtherFronts current="pr" />

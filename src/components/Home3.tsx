@@ -9,7 +9,7 @@ import { WORDMARK } from '@/data/wordmark'
 const STEPS: [string, string][] = [
   ['Raio-X ou conversa', 'Você mostra onde o escritório trava. A gente diz o que faz sentido agora e o que pode esperar.'],
   ['Preço na tela', 'Você escolhe o pacote na tabela ou recebe uma proposta com preço fechado, antes de pagar qualquer coisa.'],
-  ['Materiais e produção', 'Pedimos só o que é preciso. A lista de cada pacote aparece antes da compra e de novo no carrinho.'],
+  ['Materiais e produção', 'Pedimos só o que é preciso. A lista de cada pacote aparece antes da compra e de novo depois do pagamento.'],
   ['Entrega e acompanhamento', 'Instalação, aula de uso quando houver e manutenção mensal nos pacotes que têm. Você fala direto com quem fez.'],
 ]
 export function Como() {
@@ -93,7 +93,7 @@ export function Footer({ onRaioX }: { onRaioX: () => void }) {
         </div>
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line py-5 text-[13.5px] text-ink2">
           <span>© 2026 Seven, aceleradora de negócios jurídicos, desde 2025</span>
-          <span>Pagamento por Pix ou cartão</span>
+          <span>Pagamento seguro pela Stripe</span>
         </div>
         <FooterWordmark />
       </div>

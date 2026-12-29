@@ -8,7 +8,7 @@ export const FAQS: Record<FaqGroup, [string, string][]> = {
     ['O que é a Seven?', 'A Seven é uma aceleradora de negócios jurídicos para advogados. Reúne quatro frentes com uma equipe só: educação com Ellen Conrado, o software jurídico 7Box, tecnologia sob medida com o Luiggi e presença digital.'],
     ['A Seven é um escritório de advocacia?', 'Não. A Seven não presta serviço jurídico nem atende clientes de advogados. Ela cuida da gestão, da tecnologia e da presença digital do seu escritório.'],
     ['Por onde eu começo?', 'Pelo Raio-X do escritório: 7 perguntas, cerca de 1 minuto, gratuito. Ele mostra em qual frente o escritório mais trava e qual é o primeiro passo.'],
-    ['Como funciona o pagamento?', 'Pix ou cartão. Os pacotes têm preço na tela: o pagamento único aparece junto da mensalidade, quando o pacote tem uma, antes da compra.'],
+    ['Como funciona o pagamento?', 'Os pacotes de preço fixo são pagos no site, pela Stripe, no cartão. O pagamento único aparece junto da mensalidade, quando o pacote tem uma, antes da compra. Projeto sob medida começa pelo Raio-X de orçamento e o pagamento segue depois da proposta.'],
     ['O desconto de lançamento vale para quê?', 'São 40% nos pagamentos únicos da tabela até 28/02/2027. As mensalidades não entram no desconto e aparecem sempre separadas.'],
   ],
   educacao: [

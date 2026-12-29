@@ -23,6 +23,8 @@ const CARD = {
 export function Result({ answers, onContinue, onReset, onGo, inline = false, cta = 'Continuar para o site' }: { answers: number[][]; onContinue: () => void; onReset: () => void; onGo: (href: string) => void; inline?: boolean; cta?: string }) {
   const R = rx(answers), rec = recommend(answers), first = OF[rec.offer], D = DOORS[rec.door], C = CARD[rec.door], lvl = level(R.total), lowLv = level(R.s[R.low.k])
   const [who, setWho] = useState(''), [pdf, setPdf] = useState<'' | 'busy' | 'ok' | 'err'>('')
+  const [note, setNote] = useState(() => { try { return localStorage.getItem('seven-rx-txt') || '' } catch { return '' } })
+  const saveNote = (v: string) => { setNote(v); try { localStorage.setItem('seven-rx-txt', v) } catch { /* sem armazenamento */ } }
   const go = (href: string) => (e: React.MouseEvent) => { if (href.startsWith('#')) { e.preventDefault(); onGo(href) } }
   return (
     <motion.div layoutId={inline ? undefined : 'raiox'} className="relative w-full overflow-hidden rounded-[32px] border border-line bg-card" style={{ boxShadow: 'var(--shadow)' }} transition={{ duration: 0.8, ease: EASE }}>
@@ -85,7 +87,13 @@ export function Result({ answers, onContinue, onReset, onGo, inline = false, cta
               </a>
             ))}
           </div>
-          <form className="flex gap-2" onSubmit={async e => { e.preventDefault(); setPdf('busy'); try { const r = await rxPdf(answers, who.trim()); setPdf(r === 'ok' ? 'ok' : 'err') } catch { setPdf('err') } }}>
+          <label className="grid gap-1.5">
+            <span className="text-[14px] font-medium text-ink">Quer contar com as suas palavras o que mais trava hoje?</span>
+            <span className="text-[12.5px] text-mut">Opcional. Vai junto no PDF e quando você falar com a Seven.</span>
+            <textarea value={note} onChange={e => saveNote(e.target.value)} rows={3} maxLength={1500} placeholder="Ex.: atendo bem, mas metade dos clientes some depois da consulta e eu não sei por quê."
+              className="mt-1 w-full resize-none rounded-2xl border border-line2 bg-card px-4 py-3 text-[14.5px] leading-relaxed text-ink outline-none transition placeholder:text-mut focus:border-[var(--acc)]" />
+          </label>
+          <form className="flex gap-2" onSubmit={async e => { e.preventDefault(); setPdf('busy'); try { const r = await rxPdf(answers, who.trim(), note.trim()); setPdf(r === 'ok' ? 'ok' : 'err') } catch { setPdf('err') } }}>
             <label className="sr-only" htmlFor="rxWho">Seu nome ou do escritório (aparece no PDF)</label>
             <input id="rxWho" value={who} onChange={e => setWho(e.target.value)} placeholder="Seu nome (opcional)" autoComplete="name"
               className="h-11 min-w-0 flex-1 rounded-full border border-line2 bg-card px-4 text-[14px] text-ink outline-none placeholder:text-mut focus:border-[var(--acc)]" />
