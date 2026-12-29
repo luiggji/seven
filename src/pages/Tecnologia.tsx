@@ -1,13 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { useDark } from '@/lib/mode'
 import { AnimatePresence, LayoutGroup, motion, useInView, useMotionValueEvent, useScroll } from 'motion/react'
-import { ArrowDown, ArrowRight, ArrowUpRight, Bell, CalendarDays, Check, FileSpreadsheet, FileText, Globe, Mail, MessageCircle, MousePointerClick, Plus, Smartphone, Stamp, UserRound, Workflow } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Bell, CalendarDays, Check, FileSpreadsheet, FileText, Globe, Mail, MessageCircle, MousePointerClick, Plus, Smartphone, Stamp, UserRound, Workflow } from 'lucide-react'
 import { EASE, Section, SH, reveal } from '@/components/ui/kit'
-import { Spot, Words } from '@/components/ui/fx'
+import { Spot } from '@/components/ui/fx'
 import { AnimatedBeam } from '@/components/ui/beams'
 import { Chip, type Pin, type Side } from '@/components/ui/chip'
 import { AnimatedList, Iphone } from '@/components/ui/magic'
-import { TecHero } from '@/components/TecHero'
 import { OrcChamada, openOrc } from '@/components/Orcamento'
 import { Logo } from '@/components/Logo'
 import { Faq } from '@/components/Faq'
@@ -17,30 +16,17 @@ import { Briefcase, Building2, Gavel, Home, Landmark, Receipt, Scale, ShoppingBa
 const AREA_I: Record<string, LucideIcon> = { 'Família e Sucessões': Users, Cível: Scale, Trabalhista: Briefcase, Previdenciário: Umbrella, Imobiliário: Home, Empresarial: Building2, Tributário: Receipt, Consumidor: ShoppingBag, Criminal: Gavel, Bancário: Landmark }
 import { cart, useCart } from '@/data/cart'
 import { href } from '@/lib/router'
+import { HeroEstagiario, Seta } from '@/heroes/Heroes'
 
-/* ───────── Herói: o estagiário desmontado em camadas ───────── */
+/* ───────── Herói: o Seven escreve a peça e deixa a caneta na folha (a animação mora em src/heroes) ───────── */
 function Hero() {
   return (
-    <section aria-labelledby="h-tc" data-mode="dark" className="relative isolate overflow-hidden pt-[72px] text-[#EDEBFA]" style={{ background: 'radial-gradient(70% 80% at 70% 45%, #221A4D, #0C0B18 62%, #07070D)' }}>
-      <span aria-hidden="true" className="absolute inset-0 -z-10 opacity-40" style={{ backgroundImage: 'radial-gradient(rgba(255,255,255,.08) 1px, transparent 1px)', backgroundSize: '22px 22px', maskImage: 'radial-gradient(ellipse 70% 60% at 65% 50%, #000, transparent)' }} />
-      <div className="mx-auto grid max-w-[1400px] gap-6 px-5 pb-14 pt-6 md:px-10 lg:min-h-[calc(100svh-72px)] lg:grid-cols-[.9fr_1.1fr] lg:items-center lg:gap-10 lg:pb-8">
-        <div className="order-2 lg:order-1">
-          <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.8 }} className="tag text-white/45">Tecnologia, Estagiário de IA</motion.p>
-          <h1 id="h-tc" className="mt-6 text-[clamp(44px,5.2vw,86px)] font-medium leading-[0.98] tracking-[-0.055em]">
-            <Words text="Um estagiário que escreve" className="block" delay={0.1} />
-            <motion.span className="serif block text-[#B9A3FF]" initial={{ opacity: 0, y: 20, filter: 'blur(8px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} transition={{ duration: 0.9, ease: EASE, delay: 0.45 }}>no seu padrão.</motion.span>
-          </h1>
-          <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.8, delay: 0.6 }} className="mt-8 max-w-[46ch] text-[18px] leading-relaxed text-white/70">Ele aprende com as suas peças, usa o seu papel timbrado e entrega a minuta pronta. Você revisa e assina. As peças parecidas param de tomar a sua semana.</motion.p>
-          <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease: EASE, delay: 0.75 }} className="mt-10 flex flex-wrap gap-3">
-            <a href="#/tecnologia/montar" className="group inline-flex h-[54px] items-center gap-2 rounded-full bg-white px-6 text-[15.5px] font-medium text-[#0C0B18] transition active:scale-[.98]">Montar o meu estagiário<ArrowDown className="size-4 transition-transform group-hover:translate-y-0.5" /></a>
-            <a href="#/tecnologia/como" className="inline-flex h-[54px] items-center rounded-full border border-white/20 px-6 text-[15.5px] font-medium transition hover:bg-white/10">Ver como funciona</a>
-          </motion.div>
-        </div>
-        <motion.div initial={{ opacity: 0, scale: 0.94, filter: 'blur(10px)' }} animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }} transition={{ duration: 1.3, ease: EASE, delay: 0.1 }} className="order-1 lg:order-2">
-          <TecHero />
-        </motion.div>
-      </div>
-    </section>
+    <HeroEstagiario titulo="h-tc">
+      <p className="olho">Tecnologia, Estagiário de IA</p>
+      <h1 id="h-tc">O estagiário de IA que escreve <i>no seu padrão.</i></h1>
+      <p className="t">Petições, contestações e contratos a partir das suas peças, no seu papel timbrado. Você revisa e assina.</p>
+      <div className="acoes"><a className="btn" href="#/tecnologia/montar">Montar o meu estagiário<Seta /></a></div>
+    </HeroEstagiario>
   )
 }
 

@@ -79,6 +79,15 @@ Paleta, fontes e tokens: `src/index.css` (@theme). Modo claro lavanda e modo esc
 - "Tudo o que a Seven entrega" começa pela curva do horizonte, sem emenda com a seção de cima. Os quadradinhos reagem como veludo: penteados num sentido clareiam, no outro escurecem, e voltam sozinhos em uns 3 segundos.
 - Modo claro e escuro: o 7Box agora tem versão clara (azul-marinho e dourado escuro; a tela de pixels continua escura). Presença continua sempre escura.
 
+## Heroes novas: início, Tecnologia e Presença (29/12/2026, Luiggi)
+Valem no lugar das regras de hero das revisões anteriores para estas três páginas. O código fica em `src/heroes` (ver o README de lá).
+- Nada de WebGL nas heroes: travou o computador do Luiggi. Tudo é vídeo, imagem pronta e canvas 2D.
+- Início: uma petição aparece, o pontilhado marca o vinco e a folha se dobra até virar o 7. O 7 acompanha o mouse pouco (meio-termo) e fica de frente quando o mouse está em cima dele. O fundo fica parado. O clique responde na hora: a folha abre, o pontilhado some, entra de novo e a dobra se refaz. Sem 7 de cristal, sem quatro pilares, sem o 7 girando sozinho.
+- Tecnologia: a pessoa pede uma peça, o Seven responde e escreve no papel timbrado, marca o x e deixa a caneta na folha. A conversa fica na coluna de texto, como um chat de verdade ("Você" e "Seven"), nunca em balões. A caneta só vem para a mão quando o mouse entra na folha. Depois da assinatura a mão faz um joinha, sem pedir clique. Mão lisa com juntas em lilás e anel no pulso; sem mascote infantil e sem robô de guerra. Sem campo de nome e sem abas.
+- Presença: a busca digita sozinha ao chegar, a cidade se levanta, o alfinete cai e o cartão aparece. Clicar em outro prédio muda a busca. Um botão só no cartão. A malha que acende sob o mouse existe só aqui.
+- Fundo das três: preto em cima, uma cor viva embaixo. Sem cenário, sem selos, sem balões.
+- Cada animação só começa quando a seção está na tela e recomeça para quem sai e volta. Com "reduzir movimento" ligado, mostra o estado final.
+
 ## V15 (29/12/2026, revisão do Luiggi)
 - O site abre no **modo escuro**. A escolha de quem trocar o tema fica guardada em `seven-tema` (chave nova, para todo mundo começar no escuro).
 - Preços sempre terminando em 97. Aplicativo: a partir de **R$ 9.997, R$ 19.997 e R$ 39.997**; o protótipo diz "projetos a partir de R$ 9.997". Automações seguem em R$ 1.497, R$ 2.997 e R$ 5.997.

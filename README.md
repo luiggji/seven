@@ -22,6 +22,7 @@ O `npm run build` faz três coisas: gera o site com o Vite, gera a versão de se
 |---|---|
 | `src/pages/` | Uma página por rota: início, Educação, 7Box, Tecnologia, Presença, Preços e Contato |
 | `src/components/` | Partes do site: menu, Raio-X, palco 3D do herói, ecossistema, rota, artes de cada frente |
+| `src/heroes/` | As heroes animadas do início, da Tecnologia e da Presença. Tem um guia próprio na pasta |
 | `src/components/ui/` | Componentes de base (beams, kit de seções, efeitos, Magic UI adaptado) |
 | `src/data/` | Conteúdo e regras: perguntas do Raio-X, catálogo de preços, perguntas frequentes, carrinho |
 | `src/lib/` | Rotas por hash, modo claro e escuro, geração do PDF |

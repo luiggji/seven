@@ -1,0 +1,234 @@
+/* As três heroes do Seven (início, Tecnologia e Presença). Tudo aqui vale só dentro de .h7, para nada vazar para o resto do site.
+   As cores, o botão e a tipografia seguem o DESIGN.md; a folha da petição usa a Crimson (as duas fontes ficam em ./fontes). */
+@font-face{font-family:Crimson;src:url(./fontes/crimson400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Crimson;src:url(./fontes/crimson600.woff2) format("woff2");font-weight:600;font-display:swap}
+@keyframes flutua{0%,100%{translate:0 0}50%{translate:0 -7px}}
+@keyframes pulsa{0%,100%{opacity:.45}50%{opacity:1}}
+@keyframes acende{0%{opacity:.5}22%{opacity:1;filter:brightness(2.4) blur(3px)}100%{opacity:.75;filter:none}}
+@keyframes chama{0%,62%,100%{translate:0 0;rotate:0deg}70%{translate:13px 0;rotate:-1.500deg}77%{translate:0 0;rotate:0deg}84%{translate:9px 0;rotate:-1deg}91%{translate:0 0}}
+@keyframes guia{0%,8%{stroke-dashoffset:1;opacity:1}58%,74%{stroke-dashoffset:0;opacity:1}90%,100%{stroke-dashoffset:0;opacity:0}}
+@keyframes palavra{from{opacity:0;translate:0 5px}to{opacity:1;translate:0 0}}
+@keyframes pensa{from{background-position:100% 0}to{background-position:-25% 0}}
+@keyframes pisca{50%{opacity:0}}
+@keyframes vara{0%{opacity:0;translate:-110% 0}20%,80%{opacity:1}100%{opacity:0;translate:290% 0}}
+@keyframes pula{0%,60%,100%{translate:0 0;opacity:.5}30%{translate:0 -6px;opacity:1}}
+.h7{position:relative;background:var(--bg);color:var(--ink);font:400 17px/1.6 "Geist Variable",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+/* desfaz, só aqui dentro, o que o Tailwind zera no site: as contas das heroes partem do padrão do navegador */
+.h7 :where(img,svg,video,canvas){display:inline;vertical-align:baseline;max-width:none}
+.h7 :where(p){margin:1em 0}
+/* tokens do Seven */
+.h7{color-scheme:dark;--bg:#07070D;--ink:#EDEDF3;--ink2:#B7B5CB;--acc:#C4B2FF;--btn:#EDEDF3;--btn-ink:#07070D;--curva:cubic-bezier(.16,1,.3,1);--mola:cubic-bezier(.3,1.5,.5,1);--m:clamp(20px,3.6vw,64px)}
+.h7 *{box-sizing:border-box;min-width:0}
+.h7 [hidden]{display:none!important}
+.h7 i{font-family:"Fraunces Variable",Georgia,serif;font-variation-settings:"opsz" 144,"SOFT" 60,"WONK" 1;font-weight:340;color:var(--acc);letter-spacing:-.04em}
+.h7 a{color:inherit}
+.h7 button{font:inherit;color:inherit}
+.h7 :is(a,button):focus-visible{outline:2px solid var(--acc);outline-offset:4px;border-radius:14px}
+.h7 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+/* botão do Seven: pílula clara com a seta no círculo escuro */
+.h7 .btn{display:inline-flex;align-items:center;gap:14px;height:58px;padding:0 7px 0 26px;border:0;border-radius:99px;background:var(--btn);color:var(--btn-ink);font-weight:500;font-size:16.5px;line-height:1;text-decoration:none;white-space:nowrap;cursor:pointer;transition:background .25s,transform .4s var(--curva)}
+.h7 .btn span{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--btn-ink);color:var(--btn);overflow:hidden}
+.h7 .btn span svg{width:18px;height:18px;transition:transform .45s var(--curva)}
+.h7 .btn:hover{background:#fff}
+.h7 .btn:hover span svg{transform:translateX(4px)}
+.h7 .btn:active{transform:scale(.98)}
+.h7 .btn.b2{padding:0 26px;background:none;color:var(--ink);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
+.h7 .btn.b2:hover{background:rgba(255,255,255,.08)}
+/* hero: preto em cima, uma cor viva embaixo, malha fina */
+.h7 .hero{position:relative;height:100vh;height:100svh;min-height:520px;overflow:hidden;isolation:isolate;background:var(--bg)}
+.h7 .fundo{position:absolute;inset:0;z-index:-2;background:linear-gradient(180deg,var(--bg) 0,var(--bg) 8%,color-mix(in oklab,var(--cor) 34%,var(--bg)) 52%,color-mix(in oklab,var(--cor) 82%,var(--bg)) 84%,var(--cor) 112%)}
+.h7 .fundo::after{content:"";position:absolute;inset:0;background:radial-gradient(42% 58% at var(--hx,71%) 50%,color-mix(in oklab,var(--cor) 70%,#fff 6%) 0,transparent 100%);opacity:.62}
+.h7 .malha{position:absolute;inset:0;z-index:-1;width:100%;height:100%;display:block;pointer-events:none}
+.h7 .txt{position:absolute;z-index:6;left:var(--m);top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;pointer-events:none}
+.h7 .txt>*{pointer-events:auto}
+.h7 .sobre{margin:0;font-size:clamp(20px,1.8vw,27px);line-height:1.15}
+.h7 .olho{margin:0;font-size:15.5px;font-weight:500;color:var(--acc);letter-spacing:-.01em}
+.h7 h1,.h7 h2{margin:18px 0 0;font-weight:500;letter-spacing:-.052em;line-height:.99;text-wrap:balance;font-size:clamp(40px,min(5vw,10vh),86px)}
+.h7 h1 i,.h7 h2 i{display:block;padding-bottom:.1em}
+.h7 p.t{margin:20px 0 0;color:var(--ink2);font-size:clamp(16px,1.28vw,19px);text-wrap:pretty}
+.h7 .acoes{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+/* dica curta embaixo da figura */
+.h7 .dica{position:absolute;z-index:6;bottom:clamp(14px,3vh,30px);left:var(--hx);translate:-50% 0;margin:0;display:flex;align-items:center;gap:10px;font-size:15.5px;line-height:1.3;color:#EDE7FF;white-space:nowrap;opacity:0;transition:opacity .6s}
+.h7 .dica.on{opacity:1}
+/* seletor da família (o mesmo da hero do 7Box) */
+.h7 .dial{position:absolute;z-index:7;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);align-items:start;bottom:clamp(16px,3.2vh,36px)}
+.h7 .trilho{position:absolute;left:0;right:0;top:0;height:1px;background:rgba(255,255,255,.26)}
+.h7 .trilho b{position:absolute;left:0;top:-1px;height:3px;border-radius:3px;background:#fff;will-change:transform}
+.h7 .dial button{display:block;min-height:64px;padding:14px 8px 6px 0;border:0;background:none;text-align:left;cursor:pointer;color:rgba(237,237,243,.74);transition:color .25s}
+.h7 .dial button b{display:block;font-weight:500;font-size:17px;line-height:1.25}
+.h7 .dial button small{display:block;font-size:14px;line-height:1.35;white-space:nowrap}
+.h7 .dial button:hover,.h7 .dial button[aria-checked=true]{color:#fff}
+@media(max-height:660px) and (min-width:821px){.h7 .sobre{font-size:19px}.h7 h1,.h7 h2{margin-top:10px}.h7 p.t{margin-top:12px;font-size:16px;line-height:1.5}.h7 .acoes{margin-top:18px}.h7 .btn{height:50px;font-size:15.5px;padding-left:22px}.h7 .btn span{width:38px;height:38px}.h7 .dial button{min-height:50px;padding-top:9px}.h7 .dial button b{font-size:16px}.h7 .dial button small{font-size:13px}}
+@media(max-aspect-ratio:9/10){.h7 .txt{right:var(--m)}.h7 h1,.h7 h2{font-size:clamp(38px,11vw,64px);margin-top:10px}.h7 .acoes{width:100%;margin-top:20px}.h7 .acoes .btn{height:54px}.h7 .acoes .btn{flex:1 1 auto;justify-content:center}.h7 .acoes .btn:first-child{justify-content:space-between}.h7 .dial{left:var(--m)!important;right:var(--m)!important;width:auto!important;bottom:14px}.h7 .dial button{min-height:50px;padding-top:12px}.h7 .dial button b{font-size:15px}.h7 .dial button small{display:none}}
+@media (prefers-reduced-motion:reduce){.h7 *,.h7 *::before,.h7 *::after{animation:none!important;transition:none!important}}
+.h7 #inicio{--cor:#4A1BE0;--hx:70%}
+/* fundo de uma cor só, com os vincos do 7 em tamanho gigante */
+.h7 #inicio .vincos{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.h7 .vincos b{position:absolute;inset:0}
+.h7 .vincos b:nth-child(1){clip-path:polygon(34% 104%,72% 38%,104% 23.4%,104% 104%);background:linear-gradient(124deg,rgba(146,112,255,.24),rgba(120,84,255,.03) 70%)}
+.h7 .vincos b:nth-child(2){clip-path:polygon(-4% 88%,60% 58.8%,34% 104%,-4% 104%);background:linear-gradient(60deg,rgba(12,0,70,.34),rgba(12,0,70,0) 74%)}
+.h7 #inicio .papel7{position:absolute;z-index:2;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;will-change:transform}
+.h7 #inicio .papel7>*{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0}
+.h7 #inicio .papel7 .on{opacity:1}
+.h7 #inicio .papel7 canvas{z-index:1}
+.h7 #inicio .papel7 canvas.on{transition:opacity .3s}
+.h7 #inicio .papel7{animation:flutua 7.5s ease-in-out infinite}
+.h7 #inicio .papel7:focus-visible{outline-offset:-40px;border-radius:40px}
+.h7 #inicio .txt{width:min(43vw,800px)}
+.h7 #inicio p.t{max-width:43ch}
+.h7 .troca{transition:opacity .28s ease,translate .5s var(--curva)}
+.h7 .troca.sai{opacity:0;translate:0 -12px}
+.h7 .troca.vem{transition:none;opacity:0;translate:0 14px}
+@media(max-aspect-ratio:9/10){.h7 #inicio .dica{display:none}.h7 #inicio{min-height:760px;--hx:50%}.h7 #inicio .txt{width:auto;top:auto;bottom:30px;justify-content:flex-end}}
+.h7 #h7-tec{--cor:#2C24DE;--hx:71%}
+.h7 #h7-tec .palco{position:absolute;left:0;top:0;width:2800px;height:1410px;transform-origin:0 0;will-change:transform}
+.h7 #h7-tec .palco>*{position:absolute}
+.h7 #h7-tec .papel{left:0;top:-40px;width:2800px;height:1450px;display:block}
+.h7 .folha{left:0;top:0;width:1134px;height:1264px;transform-origin:0 0;color:#2A2152;font-family:Crimson,Georgia,serif;text-align:center}
+.h7 .timbre{position:absolute;left:112px;width:910px;top:78px;height:104px;display:flex;align-items:center;justify-content:center;gap:20px;border-bottom:2px solid #d5cbef;padding-bottom:34px;color:#1b1440}
+.h7 .timbre img{width:54px;height:54px;filter:saturate(1.6) brightness(.72)}
+.h7 .timbre svg{height:33px;width:auto;display:block}
+.h7 .linha{position:absolute;left:592px;width:430px;top:1030px;border-top:2px solid #4b4370;padding-top:9px;line-height:1.15}
+.h7 .linha b{display:block;font-size:25px;font-weight:600}
+.h7 .linha small{font-size:20px;color:#5f5880}
+.h7 .pe{position:absolute;left:112px;top:1168px;margin:0;font:400 19px/1 "Geist Variable",sans-serif;color:#6d6690}
+.h7 #h7-tec .tinta{left:0;top:0;pointer-events:none}
+.h7 .caneta,.h7 .mao,.h7 .soco{left:0;top:0;width:0;height:0;will-change:transform;pointer-events:none}
+.h7 .caneta img,.h7 .mao>*,.h7 .soco .braco>*{position:absolute;display:block;max-width:none}
+.h7 .caneta.corpo img{left:-60px;top:-660px;width:960px;height:720px}
+.h7 .caneta.sombra .sc{left:-60px;top:-330px;width:1360px;height:870px}
+.h7 .caneta.sombra .sm{left:-60px;top:-260px;width:1510px;height:860px}
+.h7 .mao .manga,.h7 .mao .brilho{left:600px;top:-260px;width:860px;height:700px}
+.h7 .brilho{animation:pulsa 2.8s ease-in-out infinite}
+.h7 .soco .braco{transform-origin:-150px -120px}
+.h7 .soco.joia .brilho{animation:acende .9s ease-out,pulsa 2.8s ease-in-out .9s infinite}
+.h7 .mao canvas{left:-130px;top:-500px;width:930px;height:560px}
+.h7 .corpo img{transition:opacity .25s}
+.h7 .fora .corpo img{opacity:0}
+.h7 .fora .sc{visibility:hidden}
+.h7 .soco{visibility:hidden}
+.h7 .soco.on{visibility:visible}
+.h7 .soco .braco{position:absolute;left:0;top:0;will-change:transform}
+.h7 .soco .ss{left:-700px;top:-560px;width:2200px;height:1100px}
+.h7 .soco .manga,.h7 .soco .brilho{left:60px;top:-260px;width:1400px;height:620px}
+.h7 .soco canvas{left:-600px;top:-600px;width:930px;height:930px}
+/* etiqueta adesiva, daquelas de marcar onde assinar: cola, chama e vira "Assinada" */
+.h7 .fita{left:0;top:0;width:0;height:0;perspective:900px}
+.h7 .fita button{position:absolute;right:0;top:-31px;height:62px;width:228px;padding:0;border:0;background:none;font:500 25px/62px "Geist Variable",sans-serif;letter-spacing:-.01em;cursor:pointer;transform-origin:100% 50%;transform-style:preserve-3d;scale:var(--ek,1);opacity:0;visibility:hidden;transform:translate(-26px,-70px) rotate(-16deg) scale(1.22);transition:transform .5s cubic-bezier(.3,1.5,.5,1),opacity .18s,visibility .5s}
+.h7 .fita.on button{opacity:1;visibility:visible;transform:none;pointer-events:auto}
+.h7 .fita.feita button{transform:rotateX(180deg);transition:transform .7s cubic-bezier(.4,1.5,.5,1)}
+.h7 .fita.some button{opacity:0;transform:translate(-40px,-30px) rotate(-10deg);transition:transform .4s ease-in,opacity .35s,visibility .4s}
+.h7 .fita span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:9px;backface-visibility:hidden;-webkit-backface-visibility:hidden;clip-path:polygon(0 0,calc(100% - 28px) 0,100% 50%,calc(100% - 28px) 100%,0 100%)}
+.h7 .f1{padding-right:16px;color:#1c1246;background:linear-gradient(90deg,rgba(196,178,255,.34) 0,rgba(196,178,255,.34) 12%,#C4B2FF 12.500%,#D5C8FF 78%,#B49DFF)}
+.h7 .f2{padding-right:14px;color:#fff;background:linear-gradient(90deg,rgba(91,43,240,.34) 0,rgba(91,43,240,.34) 12%,#5B2BF0 12.500%,#6B3DF0);transform:rotateX(180deg)}
+.h7 .f2 svg{width:26px;height:26px}
+.h7 .fita.on:not(.feita) .f1{animation:chama 3.2s 1s infinite cubic-bezier(.3,.9,.4,1)}
+.h7 .guia{position:absolute;left:592px;top:912px;overflow:visible;opacity:0;transition:opacity .4s}
+.h7 .guia path{fill:none;stroke:#8E75E8;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1}
+.h7 .guia.on{opacity:.34}
+.h7 .guia.on path{animation:guia 4.2s infinite ease-in-out}
+.h7 #h7-tec .area{left:0;top:0;width:560px;height:200px;transform-origin:0 0;display:none;touch-action:none}
+.h7 #h7-tec .area.on{display:block;pointer-events:auto}
+.h7 #h7-tec .festa{position:absolute;inset:0;width:100%;height:100%;z-index:8;pointer-events:none}
+.h7 #h7-tec .palco{z-index:7;pointer-events:none}
+.h7 #h7-tec .solto{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.h7 #h7-tec.livre{cursor:none;user-select:none;-webkit-user-select:none}
+.h7 #h7-tec.livre :is(a,button){cursor:pointer}
+@media(pointer:coarse){.h7 #h7-tec.livre{user-select:auto;-webkit-user-select:auto}}
+.h7 #h7-tec .txt{width:min(41vw,640px)}
+.h7 #h7-tec p.t{max-width:42ch}
+/* a conversa com o estagiário: o pedido, a resposta dele e o que dá para pedir em seguida */
+.h7 .conv{width:min(100%,500px);margin-top:20px;display:grid;gap:9px}
+.h7 .pedido{margin:0;height:50px;display:flex;align-items:center;gap:12px;padding:0 6px 0 20px;border-radius:99px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.17);font-size:15.5px;line-height:1.25;color:var(--ink);white-space:nowrap;transition:background .3s,box-shadow .3s}
+.h7 .pedido.on{background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}
+.h7 .pedido.foi{background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.17)}
+.h7 .pedido b{flex:none;font-weight:500;font-size:13.5px;color:var(--acc)}
+.h7 .pedido .q{flex:1;overflow:hidden;text-overflow:ellipsis}
+.h7 .pedido .q:empty::before{content:"Peça ao Seven";color:rgba(237,237,243,.5)}
+.h7 .pedido.on:not(.foi) .q::after{content:"";display:inline-block;width:2px;height:18px;margin-left:2px;vertical-align:-3px;border-radius:2px;background:var(--acc);animation:pisca 1.1s steps(2) infinite}
+.h7 .env{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.1);color:var(--ink2);transition:scale .3s var(--mola),background .25s,color .25s}
+.h7 .env svg{width:17px;height:17px}
+.h7 .pedido.on:not(.foi) .env{background:var(--btn);color:var(--btn-ink)}
+.h7 .pedido.vai .env{scale:.84;background:var(--acc)}
+.h7 .resp{margin:0;min-height:24px;display:flex;align-items:flex-start;gap:10px;padding-left:20px;font-size:15.5px;line-height:24px;color:var(--ink);opacity:0;transition:opacity .25s}
+.h7 .resp.on{opacity:1}
+.h7 .resp img{flex:none;width:18px;height:18px;margin-top:3px}
+.h7 .resp b{flex:none;margin-left:-3px;font-weight:500;font-size:13.5px;color:var(--acc)}
+.h7 .resp span span{display:inline-block;white-space:pre;opacity:0;animation:palavra .4s var(--curva) forwards}
+.h7 .resp.pensa>span{color:transparent;background:linear-gradient(90deg,var(--ink2) 0,var(--ink2) 38%,#fff 50%,var(--ink2) 62%,var(--ink2) 100%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;animation:pensa 1.7s linear infinite}
+.h7 .chips{min-height:36px;display:flex;flex-wrap:wrap;gap:8px;padding-left:12px}
+.h7 .chip{height:36px;padding:0 16px;border:0;border-radius:99px;background:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.26);color:var(--ink);font-size:14.5px;line-height:1;white-space:nowrap;cursor:pointer;opacity:0;animation:palavra .45s var(--curva) forwards;transition:background .2s}
+.h7 .chip:hover{background:rgba(255,255,255,.1)}
+.h7 .chip:active{scale:.97}
+@media(pointer:coarse){.h7 .chip{height:44px}.h7 .chips{min-height:44px}}
+/* tela em pé: as sugestões ficam numa linha só, que rola de lado, para nunca entrar embaixo da folha */
+@media(max-aspect-ratio:9/10){.h7 .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:calc(-1*var(--m));padding-right:var(--m)}.h7 .chips::-webkit-scrollbar{display:none}.h7 .chip{flex:none}}
+@media(max-height:660px) and (min-width:821px){.h7 .conv{margin-top:14px;gap:7px}.h7 .pedido{height:46px}.h7 .env{width:34px;height:34px}}
+@media(max-aspect-ratio:9/10){.h7 #h7-tec{height:auto;min-height:100svh}.h7 #h7-tec .txt{width:auto;bottom:auto;top:92px;justify-content:flex-start}.h7 .conv{width:100%;margin-top:14px}.h7 .pedido{height:auto;min-height:62px;padding:8px 6px 8px 18px;white-space:normal;border-radius:26px}.h7 .pedido b{display:none}.h7 .resp{min-height:48px}}
+@media (prefers-reduced-motion:reduce){.h7 .chip,.h7 .resp span span{opacity:1}.h7 .brilho{opacity:.8}}
+.h7 #h7-pres{--cor:#5A1BD8;--hx:69%}
+.h7 #h7-pres .palco{position:absolute;left:0;top:0;width:1240px;height:960px;transform-origin:0 0;z-index:1}
+.h7 #h7-pres .palco>*{position:absolute}
+.h7 .cidade{left:0;top:0;width:1240px;height:960px}
+.h7 .cidade.mira{cursor:pointer}
+.h7 #h7-pres .txt{width:min(35.5vw,590px);padding-bottom:2vh}
+.h7 #h7-pres p.t{max-width:41ch}
+.h7 .pino{left:0;top:0;width:0;height:0;will-change:transform;opacity:0;transition:opacity .15s}
+.h7 .pino.on{opacity:1}
+.h7 .pino img{position:absolute;left:-50px;top:-120px;width:100px;height:132px;transform-origin:50px 120px;will-change:transform}
+.h7 .pino .chao{position:absolute;left:-34px;top:-13px;width:68px;height:28px;border-radius:50%;background:radial-gradient(closest-side,rgba(30,4,90,.75),transparent);will-change:transform,opacity}
+.h7 .busca{left:250px;top:70px;width:740px;height:92px;padding:0 10px 0 34px;display:flex;align-items:center;gap:20px;border-radius:99px;background:#fff;color:#15122B;font-size:31px;letter-spacing:-.02em;white-space:nowrap;box-shadow:0 30px 70px rgba(12,0,60,.5);overflow:hidden;transition:translate .95s cubic-bezier(.3,1.25,.4,1),scale .95s cubic-bezier(.3,1.25,.4,1)}
+.h7 .busca.meio{translate:0 330px;scale:1.07}
+.h7 .busca>svg{width:32px;height:32px;flex:none;color:#6B3DF0}
+.h7 .busca .q{flex:1;overflow:hidden}
+.h7 .busca .q::after{content:"";display:inline-block;width:3px;height:36px;margin-left:4px;vertical-align:-7px;border-radius:2px;background:#6B3DF0;animation:pisca 1.1s steps(2) infinite}
+.h7 .busca .q:empty::before{content:"\200b"}
+.h7 .busca b{display:grid;place-items:center;width:72px;height:72px;flex:none;border-radius:50%;background:#07070D;color:#fff;transition:scale .3s var(--mola),background .25s}
+.h7 .busca b svg{width:28px;height:28px}
+.h7 .busca.vai b{scale:.86;background:#6B3DF0}
+/* a luz que varre a barra enquanto procura */
+.h7 .vara{position:absolute;left:0;bottom:0;width:38%;height:4px;border-radius:4px;background:linear-gradient(90deg,transparent,#6B3DF0,#B79DFF,transparent);opacity:0;translate:-110% 0}
+.h7 .busca.procura .vara{animation:vara .62s ease-in-out 1}
+/* um cartão só: nasce no alfinete, mostra o escritório e vira a conversa */
+.h7 .cartao{pointer-events:none;width:396px;padding:14px;border-radius:28px;background:#fff;color:#15122B;box-shadow:0 2px 0 rgba(255,255,255,.6) inset,0 40px 80px -10px rgba(10,0,60,.62);opacity:0;visibility:hidden;scale:.72;transition:opacity .18s,scale .3s cubic-bezier(.4,0,.8,.4),visibility .3s}
+.h7 .cartao.on{opacity:1;visibility:visible;scale:1;transition:opacity .2s,scale .62s var(--mola),visibility 0s}
+.h7 .bico{position:absolute;width:30px;height:30px;top:var(--by,120px);margin-top:-15px;border-radius:7px;background:#fff;rotate:45deg}
+.h7 .cartao.d .bico{left:-10px}
+.h7 .cartao.e .bico{right:-10px}
+.h7 .cartao.b .bico{display:none}
+.h7 .cab{position:relative;display:flex;align-items:center;gap:16px}
+.h7 .foto{width:88px;height:88px;flex:none;border-radius:18px;background:linear-gradient(160deg,#7C4DFF,#4316D6)}
+.h7 .cab strong{display:block;font-weight:500;font-size:25px;line-height:1.15;letter-spacing:-.022em}
+.h7 .cab span{display:block;margin-top:3px;font-size:18px;line-height:1.3;color:#5B5675}
+.h7 .cab em{display:flex;align-items:center;gap:8px;margin-top:5px;font-style:normal;font-size:17px;line-height:1.3;color:#0F7A43}
+.h7 .cab em i{width:9px;height:9px;border-radius:50%;background:#1FB765;box-shadow:0 0 0 4px rgba(31,183,101,.18)}
+.h7 .dobra{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .5s var(--curva),opacity .25s}
+.h7 .dobra>div{overflow:hidden;min-height:0}
+.h7 .dobra.aberta{grid-template-rows:1fr;opacity:1}
+.h7 .botoes>div{display:grid}
+.h7 .botoes span{display:flex;align-items:center;justify-content:center;gap:8px;height:54px;margin-top:14px;border-radius:16px;background:#F1ECFF;color:#3D1BB8;font-size:18px;font-weight:500}
+.h7 .botoes svg{width:21px;height:21px}
+.h7 .botoes .zap{background:#5B2BF0;color:#fff;transition:scale .16s,background .16s}
+.h7 .cartao.toca .zap{scale:.93;background:#4316D6}
+.h7 .papo{transition:grid-template-rows .5s var(--curva),opacity .25s,margin .5s var(--curva)}
+.h7 .papo.aberta{margin-top:12px}
+.h7 .papo>div{border-radius:18px;background:#F4F0FF}
+.h7 .papo p{position:relative;display:flex;margin:0;padding:0 12px}
+.h7 .papo p:first-child{padding-top:14px}
+.h7 .papo p+p{justify-content:flex-end;padding-top:8px;padding-bottom:14px}
+.h7 .papo p>span{max-width:300px;padding:11px 16px;border-radius:20px;font-size:18.5px;line-height:1.35;opacity:0;scale:.6;transition:opacity .2s,scale .45s var(--mola)}
+.h7 .cli>span{background:#fff;border-bottom-left-radius:6px;transform-origin:0 100%;box-shadow:0 2px 8px rgba(40,10,120,.08)}
+.h7 .esc>span{background:#5B2BF0;color:#fff;border-bottom-right-radius:6px;transform-origin:100% 100%}
+.h7 .papo p.foi>span{opacity:1;scale:1}
+.h7 .papo b{position:absolute;bottom:0;display:flex;gap:5px;padding:14px 15px;border-radius:20px;background:#fff;opacity:0;scale:.6;transition:opacity .18s,scale .3s var(--mola)}
+.h7 .cli b{left:12px;transform-origin:0 100%}
+.h7 .esc b{right:12px;bottom:14px;background:#DDD0FF;transform-origin:100% 100%}
+.h7 .papo p.digita b{opacity:1;scale:1}
+.h7 .papo b i{width:8px;height:8px;border-radius:50%;background:#7D6BB8;animation:pula 1s infinite ease-in-out}
+.h7 .papo b i:nth-child(2){animation-delay:.14s}
+.h7 .papo b i:nth-child(3){animation-delay:.28s}
+.h7 .seta{left:0;top:0;opacity:0;transition:opacity .2s,translate .75s var(--curva);filter:drop-shadow(0 5px 7px rgba(20,0,80,.35))}
+.h7 .seta.on{opacity:1}
+@media(max-aspect-ratio:9/10){.h7 #h7-pres .txt{width:auto;bottom:auto;top:92px;justify-content:flex-start;padding:0}.h7 #h7-pres{height:auto;min-height:100svh}.h7 #h7-pres .b2{display:none}.h7 .busca{left:296px;width:648px;font-size:28.5px;letter-spacing:-.025em;padding-left:28px;gap:16px}.h7 .dica{left:50%;font-size:14.5px;gap:8px}}
+/* só no site: o trecho em destaque do parágrafo (o resultado do Raio-X na hero do início) */
+.h7 p.t b{font-weight:500;color:#fff}
