@@ -4,7 +4,7 @@ import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Download, FileText, Globe, 
 import { EASE } from '@/components/ui/kit'
 import { Logo } from '@/components/Logo'
 import { LANC, PK, SEVEN, brl, dEnd, lancOn, lp } from '@/data/catalog'
-import { SVC, SVCS, answerText, estimate, moText, priceLabel, priceText, summary, type Ans, type Svc } from '@/data/orcamento'
+import { SVC, SVCS, answerText, estimate, moText, porteText, priceLabel, priceText, summary, type Ans, type Svc } from '@/data/orcamento'
 import { track } from '@/data/cart'
 import { orcPdf } from '@/lib/pdf'
 
@@ -28,14 +28,14 @@ function Live({ s, a }: { s: Svc; a: Ans }) {
   const e = estimate(s, a)
   return (
     <div className="rounded-[22px] border border-white/10 bg-white/[.04] p-5">
-      <p className="text-[13px] text-white/55">{e.from ? 'Projetos a partir de' : priceLabel(s, e)}</p>
+      <p className="text-[13px] text-white/55">{e.from ? 'Projetos a partir de' : `${priceLabel(s, e)}${e.aPartir ? ', a partir de' : ''}`}</p>
       <p className="mt-1.5 text-[clamp(24px,2.2vw,32px)] font-medium leading-none tracking-[-0.03em] text-white">
         R$&nbsp;<Num v={e.lo} />
-        {e.hi !== e.lo && !e.from && <span className="text-white/60"> a R$&nbsp;<Num v={e.hi} /></span>}
+        {e.hi !== e.lo && !e.aPartir && <span className="text-white/60"> a R$&nbsp;<Num v={e.hi} /></span>}
       </p>
       {e.mo > 0 && <p className="mt-2 text-[13.5px] text-white/70">+ {s.kind === 'faixa' ? 'a partir de ' : ''}{moText(e)}</p>}
       {e.wk && <p className="mt-1 text-[13.5px] text-white/50">Prazo médio: {e.wk[0]} a {e.wk[1]} semanas</p>}
-      {s.kind === 'faixa' && !e.from && <p className="mt-3 text-[12px] leading-snug text-white/45">As outras respostas não mudam a faixa. Elas mostram para a equipe o que você quer.</p>}
+      {s.kind === 'faixa' && !e.from && <p className="mt-3 text-[12px] leading-snug text-white/45">As outras respostas não mudam o valor. Elas mostram para a equipe o que você quer.</p>}
       {e.lanc && <p className="mt-3 border-t border-white/10 pt-3 text-[12px] text-[#C4B2FF]">Com o lançamento de {LANC.pct}%, até {dEnd()}</p>}
     </div>
   )
@@ -47,7 +47,7 @@ function Escolha({ pick }: { pick: (id: string) => void }) {
     <div className="mx-auto w-full max-w-[760px]">
       <p className="text-[14px] text-acc">Raio-X de orçamento</p>
       <h2 className="mt-2 text-[clamp(28px,3.2vw,42px)] font-medium leading-[1.05] tracking-[-0.04em] text-ink">O que você quer <span className="serif text-acc">tirar do papel?</span></h2>
-      <p className="mt-3 max-w-[56ch] text-[16px] leading-relaxed text-ink2">Escolha o porte, conte a sua ideia com as suas palavras e veja a faixa média de preço e o prazo. Tudo o que você escrever vai junto quando falar com a Seven.</p>
+      <p className="mt-3 max-w-[56ch] text-[16px] leading-relaxed text-ink2">Escolha o porte, conte a sua ideia com as suas palavras e veja o valor de entrada e o prazo. Tudo o que você escrever vai junto quando falar com a Seven.</p>
       {(['tc', 'pr'] as const).map(f => (
         <div key={f} className="mt-8">
           <p className="text-[13px] text-mut">{FRONT[f]}</p>
@@ -100,13 +100,13 @@ function Pergunta({ s, i, a, set, next }: { s: Svc; i: number; a: Ans; set: (k: 
       {q.kind === 'porte' ? (
         <div role="radiogroup" aria-label={q.t} className="mt-7 grid gap-2">
           {q.portes!.map((o, j) => {
-            const on = v === j, now = o.lanc ? lp(o.lo) : o.lo, nowHi = o.lanc ? lp(o.hi) : o.hi
+            const on = v === j
             return (
               <motion.button key={o.t} type="button" role="radio" aria-checked={on} onClick={() => choose(j)} whileTap={{ scale: 0.99 }}
                 initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, ease: EASE, delay: 0.05 + j * 0.04 }}
                 className={`group grid gap-x-4 gap-y-1 rounded-2xl border px-4 py-4 text-left transition-[border-color,background-color,box-shadow] duration-300 sm:grid-cols-[1fr_auto] sm:items-center ${on ? 'border-acc bg-card shadow-[0_0_0_4px_color-mix(in_srgb,var(--acc)_14%,transparent)]' : 'border-line bg-card/60 hover:border-line2 hover:bg-card'}`}>
                 <span className="min-w-0"><span className="block text-[16px] font-medium text-ink">{o.t}</span><span className="mt-0.5 block text-[13.5px] leading-snug text-ink2">{o.d}</span></span>
-                <span className="sm:text-right"><span className="block text-[15px] font-medium tabular-nums text-ink">{now === nowHi ? brl(now) : `${brl(now)} a ${brl(nowHi)}`}</span><span className="block text-[12.5px] text-mut">{o.wk[0]} a {o.wk[1]} semanas, + {brl(o.mo)}/mês</span></span>
+                <span className="sm:text-right"><span className="block text-[15px] font-medium tabular-nums text-ink">{porteText(o)}</span><span className="block text-[12.5px] text-mut">{o.wk[0]} a {o.wk[1]} semanas, + {brl(o.mo)}/mês</span></span>
               </motion.button>
             )
           })}
@@ -174,7 +174,7 @@ function Resultado({ s, a, redo, close }: { s: Svc; a: Ans; redo: () => void; cl
         <div className="relative p-6 md:p-8">
           <span aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(60% 90% at 100% 0%, color-mix(in srgb, var(--acc) 16%, transparent), transparent 70%)' }} />
           <p className="relative text-[13.5px] text-mut">{priceLabel(s, e)}{e.lanc ? `, com o lançamento de ${LANC.pct}%` : ''}</p>
-          <p className="relative mt-1 text-[clamp(32px,4.6vw,56px)] font-medium leading-none tracking-[-0.045em] text-ink">{priceText(s, e)}</p>
+          <p className="relative mt-1 text-[clamp(32px,4.6vw,56px)] font-medium leading-none tracking-[-0.045em] text-ink">{e.aPartir ? <><span className="mr-2 align-baseline text-[0.42em] font-normal tracking-[-0.01em] text-ink2">a partir de</span>{brl(e.lo)}</> : priceText(s, e)}</p>
           {e.lanc && <p className="relative mt-2 text-[13.5px] text-mut">Valor cheio: {e.fullLo === e.fullHi ? brl(e.fullLo) : `${brl(e.fullLo)} a ${brl(e.fullHi)}`}. O desconto vale até {dEnd()}.</p>}
           <div className="relative mt-5 grid gap-2 sm:grid-cols-2">
             {e.mo > 0 && <div className="rounded-2xl bg-bg px-4 py-3"><p className="text-[12.5px] text-mut">Mensalidade{e.moObrig ? '' : ', opcional'}</p><p className="mt-0.5 text-[16px] font-medium text-ink">{s.kind === 'faixa' ? 'a partir de ' : ''}{brl(e.mo)}/mês</p><p className="text-[12.5px] text-ink2">{e.moT}</p></div>}
@@ -186,8 +186,8 @@ function Resultado({ s, a, redo, close }: { s: Svc; a: Ans; redo: () => void; cl
           <div className="grid gap-px border-t border-line bg-line md:grid-cols-2">
             {s.kind === 'faixa' && (
               <div className={`bg-card p-6 ${s.start ? '' : 'md:col-span-2'}`}>
-                <p className="text-[13.5px] font-medium text-ink">De onde vem a faixa</p>
-                <p className="mt-2 text-[14px] leading-relaxed text-ink2">É a média dos projetos {e.porte && e.porte !== 'Ainda não sei' ? `de porte ${e.porte.toLowerCase()}` : 'deste tipo'}. O valor fechado sai da proposta, depois que a equipe lê o que você escreveu{e.porte === 'Ainda não sei' ? ' e entende o tamanho do projeto' : ''}.</p>
+                <p className="text-[13.5px] font-medium text-ink">{e.aPartir ? 'Por que “a partir de”' : 'O preço do pacote'}</p>
+                <p className="mt-2 text-[14px] leading-relaxed text-ink2">{e.aPartir ? <>É o valor de entrada dos projetos {e.porte && e.porte !== 'Ainda não sei' ? `de porte ${e.porte.toLowerCase()}` : 'deste tipo'}. O valor fechado sai da proposta, depois que a equipe lê o que você escreveu, e você aprova antes de começar. Nada começa sem você saber o preço.</> : 'É o preço da tabela para este porte. Os detalhes a equipe confirma com você antes de começar.'}</p>
               </div>
             )}
             {s.start && <div className="bg-card p-6"><p className="text-[13.5px] font-medium text-ink">Como começa</p><p className="mt-2 text-[14px] leading-relaxed text-ink2">{s.start.d}</p><p className="mt-2 text-[14px] text-ink">{s.start.n}: <b className="font-medium">{brl(s.start.p)}</b></p></div>}
@@ -202,7 +202,7 @@ function Resultado({ s, a, redo, close }: { s: Svc; a: Ans; redo: () => void; cl
           </div>
         )}
       </div>
-      <p className="mt-3 text-[13px] leading-relaxed text-mut">{s.kind === 'fixo' ? 'Preço da tabela da Seven. A equipe confirma os detalhes com você antes de começar.' : 'Faixa média para projetos deste porte. O valor fechado vem na proposta, depois de uma conversa com a equipe.'}</p>
+      <p className="mt-3 text-[13px] leading-relaxed text-mut">{s.kind === 'fixo' ? 'Preço da tabela da Seven. A equipe confirma os detalhes com você antes de começar.' : e.aPartir ? 'Valor de entrada para projetos deste porte. O valor fechado vem na proposta, depois de uma conversa com a equipe.' : 'Preço da tabela para este porte. A equipe confirma os detalhes com você antes de começar.'}</p>
 
       {/* mandar para a Seven */}
       <div className="mt-8 rounded-[26px] border border-line bg-card p-6 md:p-7">
@@ -293,7 +293,7 @@ export function OrcLayer() {
                   })}
                 </ol>
               )}
-              {!s && <p className="relative mt-5 max-w-[30ch] text-[15px] leading-relaxed text-white/60">Tecnologia e Presença são feitas sob medida. O Raio-X mostra a faixa média de preço e leva a sua ideia, com as suas palavras, para a primeira conversa.</p>}
+              {!s && <p className="relative mt-5 max-w-[30ch] text-[15px] leading-relaxed text-white/60">Tecnologia e Presença são feitas sob medida. O Raio-X mostra o valor de entrada e leva a sua ideia, com as suas palavras, para a primeira conversa.</p>}
               <div className="relative mt-auto pt-6">{s && <Live s={s} a={a} />}</div>
             </aside>
             {/* a pergunta */}
@@ -311,7 +311,7 @@ export function OrcLayer() {
                 <button type="button" onClick={() => setOpen(false)} aria-label="Fechar" className="grid size-10 place-items-center rounded-full text-ink transition hover:bg-card"><X className="size-4" /></button>
               </div>
               {/* no celular, o valor ao vivo fica numa faixa */}
-              {s && !done && (() => { const e = estimate(s, a); return <div className="flex items-baseline justify-between border-b border-line px-5 py-2.5 lg:hidden"><span className="text-[12.5px] text-mut">{s.kind === 'fixo' ? 'Preço' : 'Faixa média'}</span><span className="text-[15px] font-medium text-ink">{priceText(s, e)}{e.mo > 0 ? <span className="text-[12.5px] font-normal text-mut"> + {brl(e.mo)}/mês</span> : null}</span></div> })()}
+              {s && !done && (() => { const e = estimate(s, a); return <div className="flex items-baseline justify-between border-b border-line px-5 py-2.5 lg:hidden"><span className="text-[12.5px] text-mut">{s.kind === 'fixo' ? 'Preço' : e.aPartir ? 'A partir de' : 'Valor'}</span><span className="text-[15px] font-medium text-ink">{e.aPartir ? brl(e.lo) : priceText(s, e)}{e.mo > 0 ? <span className="text-[12.5px] font-normal text-mut"> + {brl(e.mo)}/mês</span> : null}</span></div> })()}
               <div ref={main} className="relative min-h-0 flex-1 overflow-y-auto px-5 py-8 md:px-10 md:py-12" data-lenis-prevent>
                 <AnimatePresence mode="wait" initial={false} custom={dir}>
                   <motion.div key={`${sid}-${stepKey}`} custom={dir} initial={{ opacity: 0, x: 24 * dir, filter: 'blur(4px)' }} animate={{ opacity: 1, x: 0, filter: 'blur(0px)' }} exit={{ opacity: 0, x: -24 * dir, filter: 'blur(4px)' }} transition={{ duration: 0.35, ease: EASE }} className="flex min-h-full items-start lg:items-center">
@@ -340,7 +340,7 @@ export function OrcChamada({ f, id }: { f: 'tc' | 'pr'; id?: string }) {
             <p className="eyebrow">Raio-X de orçamento</p>
             <h2 id={`h-orc-${f}`} className="mt-4 text-[clamp(32px,4vw,56px)] font-medium leading-[1.02] tracking-[-0.045em] text-ink">Quanto custa <span className="serif text-acc">o seu projeto?</span></h2>
           </div>
-          <p className="max-w-[48ch] text-[16.5px] leading-relaxed text-ink2">{f === 'tc' ? 'Cada aplicativo e cada automação é sob medida. Escolha o porte, conte a ideia com as suas palavras e veja a faixa média de preço e o prazo, antes da primeira conversa.' : 'Escolha o que você precisa, conte sobre o escritório e veja o preço e a mensalidade. O que você escrever vai junto quando falar com a Seven.'}</p>
+          <p className="max-w-[48ch] text-[16.5px] leading-relaxed text-ink2">{f === 'tc' ? 'Cada aplicativo e cada automação é sob medida. Escolha o porte, conte a ideia com as suas palavras e veja o valor de entrada e o prazo, antes da primeira conversa.' : 'Escolha o que você precisa, conte sobre o escritório e veja o preço e a mensalidade. O que você escrever vai junto quando falar com a Seven.'}</p>
         </div>
         <div className="mt-12 grid gap-3 md:grid-cols-3">
           {list.map((s, j) => {

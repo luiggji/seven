@@ -33,19 +33,4 @@ export const useCart = () => useSyncExternalStore(f => { subs.add(f); return () 
 
 export { itP, itM, itT, itName, totals } from '@/data/catalog'
 
-// Checkout da Stripe. No site no ar, VITE_CHECKOUT_URL aponta para a função que cria a sessão (ex.: /api/checkout);
-// sem ela, como nesta prévia, o pedido roda em modo de teste e nada é cobrado.
-export const CHECKOUT_URL = (import.meta.env.VITE_CHECKOUT_URL as string | undefined) || ''
-export type Cliente = { nome: string; email: string; whats: string; escritorio?: string }
-export async function checkout(c: Cliente): Promise<{ url?: string; test?: boolean; error?: string }> {
-  // guarda o pedido para a volta do pagamento mostrar o que foi contratado e o que vamos precisar
-  try { localStorage.setItem('seven-pedido-pago', JSON.stringify({ items: st.items, c, at: Date.now() })) } catch { /* sem armazenamento */ }
-  if (!CHECKOUT_URL) return { test: true }
-  try {
-    const r = await fetch(CHECKOUT_URL, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ items: st.items, cup: st.cup, cliente: c }) })
-    const j = await r.json().catch(() => ({}))
-    if (!r.ok || !j.url) return { error: j.error || 'Não foi possível abrir o pagamento agora. Tente de novo em instantes.' }
-    return { url: j.url }
-  } catch { return { error: 'Sem conexão com o pagamento. Confira a internet e tente de novo.' } }
-}
 export { track }

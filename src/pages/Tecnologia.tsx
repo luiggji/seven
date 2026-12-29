@@ -323,7 +323,7 @@ function Montar() {
           <ul className="mt-6 grid gap-2.5 border-t border-line pt-5">{PK.ia.inc.map(t => <li key={t} className="flex items-start gap-2.5 text-[14px] text-ink"><Check className="mt-0.5 size-4 shrink-0 text-acc" />{t}</li>)}</ul>
           <button type="button" disabled={!areas.length} onClick={() => cart.add('ia', areas)} className="btn-ink mt-auto inline-flex h-12 items-center justify-center gap-2 rounded-full text-[15px] font-medium transition active:scale-[.97] disabled:opacity-40" style={{ marginTop: 28 }}>{inCart ? 'Atualizar na sacola' : 'Adicionar à sacola'}<Plus className="size-4" /></button>
           <button type="button" onClick={() => openOrc('ia')} className="mt-3 text-center text-[13.5px] font-medium text-ink2 underline decoration-line2 underline-offset-4 transition hover:text-ink">Prefere responder umas perguntas? Faça o Raio-X do estagiário</button>
-          <p className="mt-3 text-center text-[12.5px] text-mut">Pagamento pela Stripe. A gente combina o envio dos modelos pelo WhatsApp.</p>
+          <p className="mt-3 text-center text-[12.5px] text-mut">Pix ou cartão em até 12x, pelo link da InfinitePay. A gente combina o envio dos modelos pelo WhatsApp.</p>
         </motion.aside>
       </div>
     </Section>

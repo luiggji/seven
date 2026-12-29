@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { ArrowLeft, ArrowRight, Check, Lock, MessageCircle, Plus, ShoppingBag, Trash2, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, Copy, MessageCircle, Plus, ShoppingBag, Trash2, X } from 'lucide-react'
 import { EASE, Section, SH } from '@/components/ui/kit'
 import { LANC, MAN, PK, SEVEN, TABS, brl, dEnd, lancOn, metodos, nm, today, type Pkg } from '@/data/catalog'
-import { CHECKOUT_URL, cart, checkout, itM, itName, itP, itT, totals, track, useCart, type Item } from '@/data/cart'
+import { cart, itM, itName, itP, itT, totals, track, useCart, type Item } from '@/data/cart'
 
 
 export function PriceCard({ p, feat, i }: { p: Pkg; feat: boolean; i: number }) {
@@ -27,7 +27,7 @@ export function PriceCard({ p, feat, i }: { p: Pkg; feat: boolean; i: number }) 
               <span className="text-[38px] font-medium leading-none tracking-[-0.045em]">{brl(today(p))}</span>
               {!p.nol && lancOn() && <s className="text-[14.5px] text-mut">{brl(p.p)}</s>}
             </p>
-            <p className="mt-1.5 text-[13px] text-mut">{p.pl || (p.nol ? (p.id === 'diag' ? 'diagnóstico' : 'protótipo') : 'pagamento único')}, {metodos(!!p.m)}</p>
+            <p className="mt-1.5 text-[13px] text-mut">{p.pl || (p.nol ? (p.id === 'diag' ? 'diagnóstico' : 'protótipo') : 'pagamento único')}, {metodos()}</p>
           </>
         )}
         {!monthlyOnly && (p.m || p.manV) ? <p className="mt-3 rounded-xl bg-bg px-3 py-2 text-[13.5px] text-ink2">+ {brl(p.m || p.manV || 0)}/mês{p.man === 'opc' ? ' (opcional)' : ''}, {p.manT}</p> : null}
@@ -81,55 +81,53 @@ export function Precos({ only, k = 'Preços', title, id = 'precos' }: { only?: s
 }
 
 /* ───────────────────────── PEDIDO (gaveta) ───────────────────────── */
-// Sacola só com serviços de preço fixo. Ao pagar, abre o checkout da Stripe; na volta, a gaveta mostra o que foi
-// contratado, o que vamos precisar e o botão para começar pelo WhatsApp. Sob medida (app, automações) não entra aqui:
-// vai pelo Raio-X de orçamento.
-type Step = 'pedido' | 'dados' | 'pagamento' | 'pronto'
-const STEPS: [Step, string][] = [['pedido', 'Sua sacola'], ['dados', 'Seus dados'], ['pagamento', 'Pagamento'], ['pronto', 'Pronto']]
+// A sacola junta os serviços de preço fixo e manda o pedido pronto para o WhatsApp da Seven. A equipe confere e
+// responde com o link de pagamento da InfinitePay (Pix ou cartão em até 12x). O site não processa pagamento.
+// Sob medida (aplicativo, automações) não entra aqui: vai pelo Raio-X de orçamento.
+type Step = 'pedido' | 'dados' | 'enviar' | 'pronto'
+const STEPS: [Step, string][] = [['pedido', 'Sua sacola'], ['dados', 'Seus dados'], ['enviar', 'Enviar o pedido'], ['pronto', 'Pedido enviado']]
+type Cli = { nome: string; email: string; whats: string; escritorio: string }
+type Pedido = { n: string; items: Item[]; c: Cli; cup: string; test: boolean }
 const tel = (v: string) => { const d = v.replace(/\D/g, ''); return d.length === 11 ? `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}` : d.length === 10 ? `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}` : v }
-type Pago = { items: Item[]; c: { nome: string; email: string; whats: string; escritorio?: string }; test?: boolean }
-const waPedido = (p: Pago) => {
-  const L = ['Olá! Acabei de contratar pelo site da Seven:', ...p.items.map(x => `- ${itName(x)}${x.areas?.length ? ` (${x.areas.join(', ')})` : ''}`), '', `Nome: ${p.c.nome}`]
+// número do pedido: S7, dia e mês, e quatro letras sem ambiguidade (sem O, 0, I, 1)
+const numero = () => { const d = new Date(), A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let r = ''; for (let k = 0; k < 4; k++) r += A[Math.floor(Math.random() * A.length)]; return `S7-${String(d.getDate()).padStart(2, '0')}${String(d.getMonth() + 1).padStart(2, '0')}-${r}` }
+const texto = (p: Pedido) => {
+  const T = totals(p.items, p.cup)
+  const L = ['Olá! Quero fechar este pedido pelo site da Seven.', '', `Pedido ${p.n}`]
+  p.items.forEach(x => L.push(`- ${itName(x)}${x.areas?.length ? ` (${x.areas.join(', ')})` : ''}: ${itP(x) ? brl(itT(x)) : `${brl(itM(x))}/mês`}${itP(x) && itM(x) ? ` + ${brl(itM(x))}/mês` : ''}`))
+  L.push('', `Total hoje: ${brl(T.pay || T.m)}${T.by === 'lanc' ? ` (com o lançamento de ${LANC.pct}%)` : T.by === 'cup' ? ` (cupom ${p.cup})` : ''}`)
+  if (T.m > 0 && T.once) L.push(`Mensalidades a partir do 2º mês: ${brl(T.m)}/mês`)
+  L.push('', `Nome: ${p.c.nome}`)
   if (p.c.escritorio) L.push(`Escritório: ${p.c.escritorio}`)
-  return `https://wa.me/${SEVEN.wa}?text=${encodeURIComponent(L.join('\n'))}`
+  L.push(`E-mail: ${p.c.email}`, `WhatsApp: ${tel(p.c.whats)}`, '', 'Pode me mandar o link de pagamento?')
+  return L.join('\n')
 }
+const waUrl = (p: Pedido) => `https://wa.me/${SEVEN.wa}?text=${encodeURIComponent(texto(p))}`
 
 export function CartSheet() {
   const { items, open, cup } = useCart()
   const [step, setStep] = useState<Step>('pedido')
-  const [f, setF] = useState({ nome: '', email: '', whats: '', escritorio: '' })
+  const [f, setF] = useState<Cli>({ nome: '', email: '', whats: '', escritorio: '' })
   const [code, setCode] = useState('')
-  const [busy, setBusy] = useState(false), [err, setErr] = useState(''), [volta, setVolta] = useState<'' | 'cancelado'>('')
-  const [pago, setPago] = useState<Pago | null>(null)
+  const [ped, setPed] = useState<Pedido | null>(null), [copiado, setCopiado] = useState(false)
   const T = totals(items, cup)
   useEffect(() => { const g = () => { cart.open(true); setStep('dados') }; addEventListener('seven:checkout', g); return () => removeEventListener('seven:checkout', g) }, [])
-  // a volta da Stripe: ?pedido=ok ou ?pedido=cancelado
-  useEffect(() => {
-    const q = new URLSearchParams(location.search), st = q.get('pedido')
-    if (!st) return
-    history.replaceState(null, '', location.pathname + location.hash)
-    if (st === 'ok') {
-      try { const s = JSON.parse(localStorage.getItem('seven-pedido-pago') || 'null'); if (s?.items?.length) { setPago(s); localStorage.removeItem('seven-pedido-pago') } } catch { /* sem armazenamento */ }
-      cart.clear(); setStep('pronto'); cart.open(true); track('purchase', { sid: q.get('sid') || '' })
-    } else { setVolta('cancelado'); setStep('pedido'); cart.open(true) }
-  }, [])
   useEffect(() => { if (!open) return; document.documentElement.classList.add('lock'); const k = (e: KeyboardEvent) => e.key === 'Escape' && cart.open(false); addEventListener('keydown', k); return () => { document.documentElement.classList.remove('lock'); removeEventListener('keydown', k) } }, [open])
   useEffect(() => { if (!items.length && step !== 'pronto') setStep('pedido') }, [items.length, step])
-  const shown = step === 'pronto' && pago ? pago.items : items
+  const shown = step === 'pronto' && ped ? ped.items : items
   const needs = useMemo(() => [...new Set(shown.flatMap(x => PK[x.id]?.need || []))], [shown])
   const okDados = f.nome.trim().length > 1 && /\S+@\S+\.\S+/.test(f.email) && f.whats.replace(/\D/g, '').length >= 10
   const si = STEPS.findIndex(s => s[0] === step)
-  const pagar = async () => {
-    setBusy(true); setErr('')
-    const r = await checkout({ nome: f.nome.trim(), email: f.email.trim(), whats: f.whats.trim(), escritorio: f.escritorio.trim() || undefined })
-    track('begin_checkout', { value: T.pay })
-    if (r.url) { location.href = r.url; return }
-    setBusy(false)
-    if (r.error) { setErr(r.error); return }
-    // prévia: simula a volta de um pagamento aprovado
-    setPago({ items, c: f, test: true }); cart.clear(); setStep('pronto')
+  const enviar = () => {
+    const p: Pedido = { n: numero(), items, c: { nome: f.nome.trim(), email: f.email.trim(), whats: f.whats.trim(), escritorio: f.escritorio.trim() }, cup, test: !SEVEN.wa }
+    // abre o WhatsApp no mesmo gesto do clique, para o navegador não bloquear a nova aba
+    if (SEVEN.wa) window.open(waUrl(p), '_blank', 'noopener')
+    try { const h = JSON.parse(localStorage.getItem('seven-pedidos') || '[]'); localStorage.setItem('seven-pedidos', JSON.stringify([{ ...p, at: Date.now() }, ...h].slice(0, 10))) } catch { /* sem armazenamento */ }
+    track('generate_lead', { value: T.pay, pedido: p.n, itens: items.map(x => x.id).join(',') })
+    setPed(p); cart.clear(); setStep('pronto')
   }
-  const field = (k: keyof typeof f, label: string, type = 'text', ac = '', req = true) => (
+  const copiar = async () => { if (!ped) return; try { await navigator.clipboard.writeText(texto(ped)); setCopiado(true); setTimeout(() => setCopiado(false), 2200) } catch { /* sem área de transferência */ } }
+  const field = (k: keyof Cli, label: string, type = 'text', ac = '', req = true) => (
     <label className="grid gap-1.5"><span className="text-[13.5px] font-medium text-ink">{label}{!req && <span className="font-normal text-mut"> (opcional)</span>}</span>
       <input type={type} value={f[k]} onChange={e => setF({ ...f, [k]: e.target.value })} autoComplete={ac} required={req} className="h-12 rounded-xl border border-line2 bg-card px-4 text-[15px] text-ink outline-none transition focus:border-[var(--acc)]" /></label>
   )
@@ -161,37 +159,40 @@ export function CartSheet() {
             </div>
             <div className="flex gap-1.5 px-6 pt-4" aria-hidden="true">{STEPS.map((s, j) => <span key={s[0]} className={`h-1 flex-1 rounded-full transition-colors duration-500 ${j <= si ? 'bg-ink' : 'bg-line2'}`} />)}</div>
             <div className="flex-1 overflow-y-auto px-6 py-6" data-lenis-prevent>
-              {step === 'pedido' && volta === 'cancelado' && items.length > 0 && <p className="mb-4 rounded-2xl border border-line bg-card px-4 py-3 text-[14px] text-ink2">O pagamento não foi concluído e nada foi cobrado. O seu pedido continua aqui.</p>}
               {step === 'pedido' && (!items.length ? (
-                <div className="grid place-items-center py-16 text-center"><ShoppingBag className="size-8 text-mut" /><p className="mt-4 text-[16px] font-medium text-ink">A sua sacola está vazia</p><p className="mt-1 max-w-[32ch] text-[14.5px] text-ink2">Junte aqui os serviços de preço fixo e pague tudo de uma vez. Projeto sob medida começa pelo Raio-X de orçamento.</p>
+                <div className="grid place-items-center py-16 text-center"><ShoppingBag className="size-8 text-mut" /><p className="mt-4 text-[16px] font-medium text-ink">A sua sacola está vazia</p><p className="mt-1 max-w-[32ch] text-[14.5px] text-ink2">Junte aqui os serviços de preço fixo e mande tudo num pedido só. Projeto sob medida começa pelo Raio-X de orçamento.</p>
                   <a href="#/precos" onClick={() => cart.open(false)} className="btn-ink mt-6 inline-flex h-11 items-center rounded-full px-5 text-[14.5px] font-medium">Ver preços</a></div>
               ) : <ul className="grid gap-3">{items.map(row)}</ul>)}
               {step === 'dados' && (
-                <form id="fDados" className="grid gap-4" onSubmit={e => { e.preventDefault(); if (okDados) { setStep('pagamento'); track('add_shipping_info') } }}>
-                  <p className="text-[14.5px] text-ink2">Usamos estes dados só para o recibo e para combinar a entrega com você.</p>
+                <form id="fDados" className="grid gap-4" onSubmit={e => { e.preventDefault(); if (okDados) { setStep('enviar'); track('add_shipping_info') } }}>
+                  <p className="text-[14.5px] text-ink2">Os seus dados vão junto no pedido, para a equipe já responder com tudo certo.</p>
                   {field('nome', 'Seu nome', 'text', 'name')}
                   {field('email', 'E-mail', 'email', 'email')}
                   {field('whats', 'WhatsApp com DDD', 'tel', 'tel')}
                   {field('escritorio', 'Nome do escritório', 'text', 'organization', false)}
                 </form>
               )}
-              {step === 'pagamento' && (
-                <div className="grid gap-4">
+              {step === 'enviar' && (
+                <div className="grid gap-5">
                   <ul className="grid gap-2">{items.map(x => <li key={x.id} className="flex items-baseline justify-between gap-3 border-b border-line pb-2 text-[14.5px]"><span className="text-ink">{itName(x)}</span><span className="shrink-0 text-ink2">{itP(x) ? brl(itT(x)) : `${brl(itM(x))}/mês`}</span></li>)}</ul>
-                  <div className="rounded-2xl border border-line bg-card p-4 text-[14px] leading-relaxed text-ink2">
-                    <p className="flex items-center gap-2 font-medium text-ink"><Lock className="size-4" />Pagamento seguro pela Stripe</p>
-                    <p className="mt-1">Você paga {metodos(T.m > 0)} na página da Stripe, que guarda os dados do cartão. A Seven não vê nem armazena o número do seu cartão.{T.m > 0 ? (T.once ? ' A mensalidade é cobrada no mesmo cartão a partir do 2º mês, e dá para cancelar quando quiser.' : ' A mensalidade é cobrada hoje e depois todo mês, e dá para cancelar quando quiser.') : ''}</p>
-                    {!CHECKOUT_URL && <p className="mt-2 text-[13px] text-mut">Nesta prévia o pagamento está em modo de teste: nada é cobrado.</p>}
+                  <div className="rounded-2xl border border-line bg-card p-5">
+                    <p className="text-[14.5px] font-medium text-ink">Como funciona</p>
+                    <ol className="mt-3 grid gap-2.5 text-[14px] leading-relaxed text-ink2">
+                      {['Você manda o pedido pronto no WhatsApp da Seven.', `A equipe confere e responde com o link de pagamento da InfinitePay: ${metodos()}.`, 'Pagou, a gente combina a entrega e o que precisa de você.'].map((t, k) => (
+                        <li key={k} className="grid grid-cols-[22px_1fr] gap-2"><span className="grid size-[22px] place-items-center rounded-full bg-accs text-[12px] font-medium text-acc">{k + 1}</span><span>{t}</span></li>
+                      ))}
+                    </ol>
+                    {!SEVEN.wa && <p className="mt-4 text-[13px] text-mut">Nesta prévia o número da Seven ainda não está configurado: o pedido não sai daqui.</p>}
                   </div>
-                  {err && <p role="alert" className="text-[14px] text-[var(--lv-lo)]">{err}</p>}
                 </div>
               )}
-              {step === 'pronto' && (
+              {step === 'pronto' && ped && (
                 <div>
                   <div className="grid size-12 place-items-center rounded-full bg-[var(--lv-hi)] text-white"><Check className="size-6" /></div>
-                  <p className="mt-5 text-[22px] font-medium tracking-[-0.02em] text-ink">Pagamento confirmado{pago?.c.nome ? `, ${pago.c.nome.split(' ')[0]}` : ''}.</p>
-                  <p className="mt-2 text-[15px] leading-relaxed text-ink2">{pago?.test ? 'Modo de teste: nada foi cobrado e nada foi enviado. ' : 'O recibo chega no seu e-mail. '}O próximo passo é combinar a entrega pelo WhatsApp.</p>
-                  {pago && <ul className="mt-6 grid gap-3">{pago.items.map(row)}</ul>}
+                  <p className="mt-5 text-[22px] font-medium tracking-[-0.02em] text-ink">{ped.test ? 'Pedido pronto' : 'Pedido enviado'}, {ped.c.nome.split(' ')[0]}.</p>
+                  <p className="mt-2 text-[15px] leading-relaxed text-ink2">{ped.test ? 'Na prévia o pedido não foi enviado. ' : 'Se o WhatsApp não abriu, use o botão abaixo. '}A equipe responde no seu WhatsApp, {tel(ped.c.whats)}, com o link de pagamento.</p>
+                  <p className="mt-4 text-[13.5px] text-mut">Número do pedido: <b className="font-medium text-ink">{ped.n}</b></p>
+                  <ul className="mt-4 grid gap-3">{ped.items.map(row)}</ul>
                   {needs.length > 0 && (<><p className="mt-7 eyebrow !text-[11px]">O que vamos precisar de você</p>
                     <ul className="mt-3 grid gap-2">{needs.map(t => <li key={t} className="flex items-start gap-2.5 text-[14.5px] text-ink"><Check className="mt-0.5 size-4 shrink-0 text-acc" />{t}</li>)}</ul></>)}
                 </div>
@@ -213,16 +214,17 @@ export function CartSheet() {
                   {T.m > 0 && T.once && <div className="flex justify-between text-ink2"><dt>Mensalidades a partir do 2º mês</dt><dd>{brl(T.m)}/mês</dd></div>}
                   {T.m > 0 && !T.once && <div className="flex justify-between text-ink2"><dt>Depois, todo mês</dt><dd>{brl(T.m)}/mês</dd></div>}
                 </dl>
+                <p className="mt-2 text-[12.5px] text-mut">Pagamento pela InfinitePay: {metodos()}.</p>
                 {step === 'pedido' && <button type="button" onClick={() => setStep('dados')} className="btn-ink mt-4 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full text-[15px] font-medium">Continuar<ArrowRight className="size-4" /></button>}
-                {step === 'dados' && <button type="submit" form="fDados" disabled={!okDados} className="btn-ink mt-4 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full text-[15px] font-medium disabled:opacity-40">Revisar e pagar<ArrowRight className="size-4" /></button>}
-                {step === 'pagamento' && <button type="button" disabled={busy} onClick={pagar} className="btn-ink mt-4 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full text-[15px] font-medium disabled:opacity-60">{busy ? 'Abrindo o pagamento…' : `Pagar ${brl(T.pay || T.m)} na Stripe${CHECKOUT_URL ? '' : ' (teste)'}`}{!busy && <ArrowRight className="size-4" />}</button>}
+                {step === 'dados' && <button type="submit" form="fDados" disabled={!okDados} className="btn-ink mt-4 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full text-[15px] font-medium disabled:opacity-40">Revisar o pedido<ArrowRight className="size-4" /></button>}
+                {step === 'enviar' && <button type="button" onClick={enviar} className="mt-4 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#25D366] text-[15px] font-medium text-[#05210F] transition hover:brightness-105"><MessageCircle className="size-4" />Enviar o pedido pelo WhatsApp{SEVEN.wa ? '' : ' (prévia)'}</button>}
               </div>
             )}
-            {step === 'pronto' && (
+            {step === 'pronto' && ped && (
               <div className="grid gap-2 border-t border-line px-6 py-5">
-                {SEVEN.wa && pago && <a href={waPedido(pago)} target="_blank" rel="noopener" className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#25D366] text-[15px] font-medium text-[#05210F]"><MessageCircle className="size-4" />Combinar a entrega no WhatsApp</a>}
-                {!SEVEN.wa && <p className="text-center text-[13.5px] text-ink2">A equipe chama você no WhatsApp {pago?.c.whats ? tel(pago.c.whats) : 'informado'}.</p>}
-                <button type="button" onClick={() => { setPago(null); setStep('pedido'); cart.open(false) }} className="btn-ink inline-flex h-12 w-full items-center justify-center rounded-full text-[15px] font-medium">Concluir</button>
+                {SEVEN.wa && <a href={waUrl(ped)} target="_blank" rel="noopener" className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#25D366] text-[15px] font-medium text-[#05210F]"><MessageCircle className="size-4" />Abrir o WhatsApp de novo</a>}
+                <button type="button" onClick={copiar} className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full border border-line2 text-[15px] font-medium text-ink hover:bg-card">{copiado ? <><Check className="size-4" />Pedido copiado</> : <><Copy className="size-4" />Copiar o pedido</>}</button>
+                <button type="button" onClick={() => { setPed(null); setStep('pedido'); cart.open(false) }} className="btn-ink inline-flex h-12 w-full items-center justify-center rounded-full text-[15px] font-medium">Concluir</button>
               </div>
             )}
           </motion.aside>
