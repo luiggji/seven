@@ -116,7 +116,7 @@ export const resposta = (nome: string, n: string, link = 'link da InfinitePay') 
   `${metodos()}. Assim que o pagamento cair, a gente te chama para combinar a entrega e o que vamos precisar de você.`,
 ].join('\n')
 // mostra o texto como o WhatsApp mostra: *negrito* e _itálico_
-const wa = (t: string) => t.split('\n').map((l, i) => (
+export const wa = (t: string) => t.split('\n').map((l, i) => (
   <span key={i} className="block min-h-[1em]">{l.split(/(\*[^*]+\*|_[^_]+_)/g).map((c, j) => c.startsWith('*') && c.endsWith('*') && c.length > 2 ? <b key={j} className="font-semibold">{c.slice(1, -1)}</b> : c.startsWith('_') && c.endsWith('_') && c.length > 2 ? <i key={j}>{c.slice(1, -1)}</i> : c)}</span>
 ))
 // a prévia da conversa: o pedido chegando no WhatsApp da Seven e a resposta da equipe com o link
@@ -125,7 +125,7 @@ function WaPreview({ p }: { p: Pedido }) {
   return (
     <div className="overflow-hidden rounded-[22px] border border-line" data-mode="dark">
       <div className="flex items-center gap-3 bg-[#202C33] px-4 py-2.5 text-white">
-        <span className="grid size-9 place-items-center rounded-full bg-[#15122B]"><img src="assets/seven-symbol.png" alt="" className="w-[58%]" /></span>
+        <span className="grid size-9 place-items-center rounded-full bg-[#15122B]"><img src="assets/seven-symbol.webp" alt="" className="w-[58%]" /></span>
         <span className="min-w-0 flex-1"><span className="block text-[14.5px] font-medium leading-tight">Seven</span><span className="block text-[12px] text-white/55">Conta comercial</span></span>
       </div>
       <div className="grid gap-2 bg-[#0B141A] px-3 py-4 text-[13.5px] leading-[1.42] text-[#E9EDEF]" style={{ backgroundImage: 'radial-gradient(rgba(255,255,255,.035) 1px, transparent 1px)', backgroundSize: '14px 14px' }}>

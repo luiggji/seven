@@ -19,7 +19,8 @@ export const PK: Record<string, Pkg> = Object.fromEntries(PKG.map(p => [p.id, p]
 // Contato e pagamento da Seven.
 // wa: o WhatsApp, só números, com DDI e DDD (ex.: 5543999999999). A sacola manda o pedido pronto para esse número,
 // e a equipe responde com o link de pagamento da InfinitePay (Pix ou cartão em até 12x).
-export const SEVEN = { wa: '' }
+// email: o e-mail de contato da Seven. Vazio, o botão de e-mail não aparece no contato.
+export const SEVEN = { wa: '', email: '' }
 export const metodos = () => 'Pix ou cartão em até 12x'
 export const LANC = { pct: 40, ate: new Date('2027-02-28T23:59:59-03:00') }
 export const CUPONS: Record<string, { pct: number; ate?: string }> = {}

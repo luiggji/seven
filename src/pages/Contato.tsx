@@ -5,6 +5,8 @@ import { EASE } from '@/components/ui/kit'
 import { QS, recommend, rx } from '@/data/quiz'
 import { FR_BY } from '@/components/fronts'
 import { track } from '@/data/cart'
+import { SEVEN } from '@/data/catalog'
+import { wa } from '@/components/Shop'
 
 // Contato em forma de conversa: uma pergunta por vez, com idas e vindas
 type A = { nome: string; momento: string; foco: string[]; detalhe: string; whats: string }
@@ -59,7 +61,9 @@ export function ContatoPage({ done }: { done: number[][] | null }) {
 
   const next = (patch: Partial<A>) => { setA(x => ({ ...x, ...patch })); setTxt(''); setStep(s => s + 1) }
   const back = (to: number) => { setSent(false); setStep(to); const k = STEPS[to]; setTxt(k === 'nome' ? a.nome : k === 'detalhe' ? a.detalhe : k === 'whats' ? a.whats : '') }
-  const msg = useMemo(() => `Olá, Seven! Sou ${a.nome.trim()}.\nMomento: ${a.momento}.\nQuero resolver: ${a.foco.map(k => FOCOS.find(f => f[0] === k)?.[1]).filter(Boolean).join('; ') || 'ainda não sei'}.${a.detalhe.trim() ? `\n${a.detalhe.trim()}` : ''}${R ? `\nMeu Raio-X: ${R.total}/100, travando em ${R.low.n.toLowerCase()}.` : ''}`, [a, R])
+  // a mensagem no formato do WhatsApp, como o pedido da sacola: a equipe sabe na hora que veio do contato
+  const msg = useMemo(() => ['*Contato pelo site da Seven*', '', `Olá! Sou ${a.nome.trim()}.`, `*Momento:* ${a.momento}`, `*Quero resolver:* ${a.foco.map(k => FOCOS.find(f => f[0] === k)?.[1]).filter(Boolean).join(', ') || 'ainda não sei'}`, ...(a.detalhe.trim() ? ['', a.detalhe.trim()] : []), ...(R ? ['', `_Meu Raio-X: ${R.total}/100, travando em ${R.low.n.toLowerCase()}_`] : [])].join('\n'), [a, R])
+  const envia = () => { if (SEVEN.wa) window.open(`https://wa.me/${SEVEN.wa}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener'); setSent(true); track('contato_enviado', { foco: a.foco.join(','), canal: 'whatsapp' }) }
 
   const bots: React.ReactNode[] = [
     <>Oi! Aqui é a equipe da Seven. <b className="font-medium">Como você prefere ser chamado?</b></>,
@@ -101,12 +105,12 @@ export function ContatoPage({ done }: { done: number[][] | null }) {
           <AnimatePresence>{typing && <Typing key="t" />}</AnimatePresence>
           {S === 'fim' && !typing && (
             <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: EASE, delay: 0.1 }} className="ml-10 rounded-2xl border border-line bg-bg p-4">
-              <pre className="whitespace-pre-wrap font-sans text-[14.5px] leading-relaxed text-ink">{msg}</pre>
+              <div className="text-[14.5px] leading-relaxed text-ink">{wa(msg)}</div>
               <p className="mt-2 font-mono text-[12px] text-mut">WhatsApp: {a.whats}</p>
             </motion.div>
           )}
           {sent && (
-            <Bot><span className="flex items-start gap-2"><Check className="mt-1 size-4 shrink-0 text-[var(--lv-hi)]" /><span>Mensagem pronta! <span className="text-ink2">Nesta prévia nada é enviado. No site no ar, este botão abre o WhatsApp da Seven com tudo preenchido.</span></span></span></Bot>
+            <Bot><span className="flex items-start gap-2"><Check className="mt-1 size-4 shrink-0 text-[var(--lv-hi)]" /><span>{SEVEN.wa ? <>Mensagem enviada para o WhatsApp da Seven. <span className="text-ink2">Se ele não abriu, toque em enviar de novo.</span></> : <>Mensagem pronta! <span className="text-ink2">Nesta prévia nada é enviado. Com o número da Seven configurado, este botão abre o WhatsApp com tudo preenchido.</span></>}</span></span></Bot>
           )}
         </div>
 
@@ -147,7 +151,8 @@ export function ContatoPage({ done }: { done: number[][] | null }) {
                   </div>
                 ) : (
                   <div className="flex flex-wrap gap-2">
-                    <button type="button" onClick={() => { setSent(true); track('contato_enviado', { foco: a.foco.join(',') }) }} className="btn-ink inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full px-6 text-[15px] font-medium">Enviar pelo WhatsApp<ArrowUp className="size-4 rotate-45" /></button>
+                    <button type="button" onClick={envia} className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-[#25D366] px-6 text-[15px] font-medium text-[#05210F] transition hover:brightness-105">Enviar pelo WhatsApp<ArrowUp className="size-4 rotate-45" /></button>
+                    {SEVEN.email && <a href={`mailto:${SEVEN.email}?subject=${encodeURIComponent(`Contato pelo site, ${a.nome.trim()}`)}&body=${encodeURIComponent(msg.replace(/[*_]/g, ''))}`} onClick={() => track('contato_enviado', { foco: a.foco.join(','), canal: 'email' })} className="inline-flex h-12 items-center rounded-full border border-line2 px-5 text-[14.5px] font-medium text-ink hover:bg-bg">Prefiro por e-mail</a>}
                     <button type="button" onClick={() => back(0)} className="inline-flex h-12 items-center rounded-full border border-line2 px-5 text-[14.5px] font-medium text-ink hover:bg-bg">Corrigir algo</button>
                   </div>
                 )}

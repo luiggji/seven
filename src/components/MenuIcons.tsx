@@ -1,12 +1,12 @@
 // Ícones próprios de cada item do menu Soluções, desenhados para cada frente (nada de ícone genérico).
-// Cada frente tem o seu azulejo: Educação em vinho e rosado, 7Box em azul-noite com o lilás e o amarelo do 7Box,
+// Cada frente tem o seu azulejo: Educação em vinho e rosado, 7Box no roxo do 7Box, com o lilás e o amarelo da marca,
 // Tecnologia em violeta e Presença em tinta com lilás.
 import type { ReactNode } from 'react'
 import type { Door } from '@/data/quiz'
 
 export const TILE: Record<Door, { bg: string; ink: string; acc: string; hot: string }> = {
   ed: { bg: 'linear-gradient(145deg, #3A2129, #1E1216)', ink: '#F4E4DC', acc: '#E8B9A6', hot: '#F0CDBE' },
-  bx: { bg: 'linear-gradient(145deg, #18254A, #0A1022)', ink: '#E9ECF8', acc: '#C6A1F8', hot: '#F9DB5B' },
+  bx: { bg: 'linear-gradient(145deg, #3B2B92, #130C33)', ink: '#E9ECF8', acc: '#C6A1F8', hot: '#F9DB5B' },
   tc: { bg: 'linear-gradient(145deg, #2E2468, #15102F)', ink: '#ECE7FF', acc: '#B9A3FF', hot: '#E6DCFF' },
   pr: { bg: 'linear-gradient(145deg, #231D45, #0F0C1E)', ink: '#E9E6FA', acc: '#9C8CFF', hot: '#C9BEFF' },
 }
@@ -63,7 +63,7 @@ const FRONT_MARK: Record<string, (big: boolean) => ReactNode> = {
         {[8, 12, 16].map(v => <g key={v} stroke="#B9A3FF" strokeWidth="1.4" strokeLinecap="round"><path d={`M${v} 1.5v3M${v} 19.5v3M1.5 ${v}h3M19.5 ${v}h3`} /></g>)}
         <rect x="4.5" y="4.5" width="15" height="15" rx="3" fill="#1A1440" stroke="#B9A3FF" strokeWidth="1.2" />
       </svg>
-      <img src="assets/seven-symbol.png" alt="" className="relative w-[46%]" />
+      <img src="assets/seven-symbol.webp" alt="" className="relative w-[46%]" />
     </span>
   ),
   pr: big => (

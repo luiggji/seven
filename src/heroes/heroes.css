@@ -232,3 +232,17 @@
 @media(max-aspect-ratio:9/10){.h7 #h7-pres .txt{width:auto;bottom:auto;top:92px;justify-content:flex-start;padding:0}.h7 #h7-pres{height:auto;min-height:100svh}.h7 #h7-pres .b2{display:none}.h7 .busca{left:296px;width:648px;font-size:28.5px;letter-spacing:-.025em;padding-left:28px;gap:16px}.h7 .dica{left:50%;font-size:14.5px;gap:8px}}
 /* só no site: o trecho em destaque do parágrafo (o resultado do Raio-X na hero do início) */
 .h7 p.t b{font-weight:500;color:#fff}
+
+/* ---------- moldura comum (V17): cabeçalho, heroes e seções na mesma coluna (1240 px de conteúdo + 40 px de margem).
+   Em tela grande a hero fica centrada nessa largura e as contas das animações partem dela; o fundo continua de ponta a ponta. */
+.h7{--m:20px;overflow:hidden;background:linear-gradient(180deg,var(--bg) 0,var(--bg) 8%,color-mix(in oklab,var(--cor) 34%,var(--bg)) 52%,color-mix(in oklab,var(--cor) 82%,var(--bg)) 84%,var(--cor) 112%)}
+@media(min-width:768px){.h7{--m:40px}}
+.h7.h7-inicio{--cor:#4A1BE0;--hxf:.70}.h7.h7-h7-tec{--cor:#2C24DE;--hxf:.71}.h7.h7-h7-pres{--cor:#5A1BD8;--hxf:.69}
+.h7 .hero{max-width:1320px;margin-inline:auto;overflow:visible}
+@media(min-aspect-ratio:9/10){.h7 .hero{height:min(100svh,940px)}}
+.h7 .fundo,.h7 #inicio .vincos{left:calc(50% - 50vw);right:calc(50% - 50vw)}
+.h7 .fundo::after{background:radial-gradient(min(42vw,554px) 58% at calc(50vw + (var(--hxf,.7) - .5) * min(100vw,1320px)) 50%,color-mix(in oklab,var(--cor) 70%,#fff 6%) 0,transparent 100%)}
+@media(min-width:1321px){.h7 .malha{-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}}
+/* o mesmo tamanho de título e a mesma largura de texto nas três */
+.h7 h1,.h7 h2{font-size:clamp(40px,min(5.3vw,10vh),72px)}
+@media(min-aspect-ratio:9/10){.h7 #inicio .txt,.h7 #h7-tec .txt{width:min(45%,600px)}.h7 #h7-pres .txt{width:min(36%,500px)}.h7 #h7-pres p.t{max-width:33ch}}

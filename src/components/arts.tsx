@@ -52,45 +52,114 @@ export function TecArt({ className = '' }: P) {
   )
 }
 
-// Presença: o mapa, o seu escritório marcado e a ficha que a pessoa vê no Google
-export function PresArt({ className = '' }: P) {
-  // Presença: alguém pesquisa a sua área, o alfinete cai no mapa e o cartão do seu escritório sobe para a frente da pilha.
-  // Tudo centrado, para funcionar tanto no cartão largo quanto na faixa estreita.
+// Projeção isométrica comum às artes: x para a direita-baixo, y para a esquerda-baixo, z para cima
+const iso = (cx: number, cy: number, k: number) => (x: number, y: number, z = 0) => `${(cx + (x - y) * 0.866 * k).toFixed(1)},${(cy + (x + y) * 0.5 * k - z * k).toFixed(1)}`
+// um bloco (prédio, cartão, caixa): topo, lado esquerdo e lado direito
+function Bloco({ P, x, y, w, d, h, z = 0, top, left, right, stroke }: { P: ReturnType<typeof iso>; x: number; y: number; w: number; d: number; h: number; z?: number; top: string; left: string; right: string; stroke?: string }) {
+  const t = z + h
   return (
-    <svg viewBox="0 0 480 300" preserveAspectRatio="xMidYMid slice" className={`pr2 absolute inset-0 size-full ${className}`} aria-hidden="true">
+    <g>
+      <polygon points={`${P(x, y + d, t)} ${P(x + w, y + d, t)} ${P(x + w, y + d, z)} ${P(x, y + d, z)}`} fill={left} />
+      <polygon points={`${P(x + w, y, t)} ${P(x + w, y + d, t)} ${P(x + w, y + d, z)} ${P(x + w, y, z)}`} fill={right} />
+      <polygon points={`${P(x, y, t)} ${P(x + w, y, t)} ${P(x + w, y + d, t)} ${P(x, y + d, t)}`} fill={top} stroke={stroke} strokeWidth={stroke ? 1 : 0} />
+    </g>
+  )
+}
+
+// Presença: a cidade vista de cima, como na hero da página. Alguém pesquisa a sua área, o alfinete cai no seu prédio
+// e o cartão do escritório aparece ao lado.
+const CIDADE: [number, number, number, number, number][] = [
+  [-3.4, -2.6, 1, 1, 1.4], [-2.1, -2.8, 1.2, 0.9, 2.3], [-0.6, -3, 1, 1, 1], [0.7, -2.9, 0.9, 1.1, 1.8], [2, -2.6, 1.1, 1, 1.2],
+  [-3.6, -1.1, 1.1, 1, 0.8], [-2.2, -1.2, 1, 1.2, 1.6], [1.6, -1.3, 1, 1, 2.6], [2.9, -1.2, 1, 1.1, 1],
+  [-3.2, 0.4, 1, 1, 1.9], [-1.9, 0.6, 1.1, 1, 1.1], [1.2, 0.3, 1.1, 1, 1.4], [2.6, 0.4, 1, 1, 0.7],
+  [-2.6, 1.9, 1.1, 1, 1], [-1.1, 2, 1, 1, 1.7], [0.3, 1.9, 1, 1.1, 0.9], [1.7, 1.9, 1.1, 1, 1.5],
+]
+export function PresArt({ className = '' }: P) {
+  const P = iso(240, 150, 26)
+  const blocos = [...CIDADE.map(b => ({ b, me: false })), { b: [-0.45, -0.9, 1.3, 1.3, 1.25] as [number, number, number, number, number], me: true }]
+    .sort((a, c) => a.b[0] + a.b[1] - (c.b[0] + c.b[1]))
+  return (
+    <svg viewBox="0 0 480 300" preserveAspectRatio="xMidYMid slice" className={`pr3 absolute inset-0 size-full ${className}`} aria-hidden="true">
       <defs>
-        <linearGradient id="pr2pin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#C9B8FF" /><stop offset="1" stopColor="#6A4CF0" /></linearGradient>
-        <radialGradient id="pr2glow" cx=".5" cy=".5" r=".5"><stop offset="0" stopColor="#7C5CFF" stopOpacity=".5" /><stop offset="1" stopColor="#7C5CFF" stopOpacity="0" /></radialGradient>
-        <clipPath id="pr2q"><rect className="pr2-type" x="170" y="30" width="0" height="26" /></clipPath>
-        <linearGradient id="pr2fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#0E0B1D" stopOpacity="0" /><stop offset="1" stopColor="#0E0B1D" stopOpacity=".85" /></linearGradient>
+        <linearGradient id="pr3bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#0E0B1F" /><stop offset=".55" stopColor="#24136B" /><stop offset="1" stopColor="#4A22C8" /></linearGradient>
+        <linearGradient id="pr3pin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#E6DCFF" /><stop offset="1" stopColor="#7C5CFF" /></linearGradient>
+        <radialGradient id="pr3glow" cx=".5" cy=".55" r=".5"><stop offset="0" stopColor="#8B6CFF" stopOpacity=".55" /><stop offset="1" stopColor="#8B6CFF" stopOpacity="0" /></radialGradient>
+        <clipPath id="pr3q"><rect className="pr2-type" x="170" y="22" width="0" height="26" /></clipPath>
       </defs>
-      <rect width="480" height="300" fill="#100C22" />
-      {/* o mapa */}
-      <g stroke="rgba(255,255,255,.055)" fill="none"><path d="M-10 92 H490 M-10 214 H490 M70 -10 V310 M176 -10 V310 M318 -10 V310 M420 -10 V310" strokeWidth="11" /><path d="M-10 150 H490 M-10 262 H490 M120 -10 V310 M250 -10 V310 M370 -10 V310" strokeWidth="3" /></g>
-      <rect x="186" y="100" width="56" height="44" rx="6" fill="rgba(124,92,255,.08)" /><rect x="326" y="160" width="40" height="46" rx="6" fill="rgba(124,92,255,.06)" />
-      <path d="M-20 280 C 90 240, 150 170, 240 150 S 400 90, 500 60" stroke="rgba(124,92,255,.32)" strokeWidth="9" fill="none" strokeLinecap="round" />
-      <ellipse cx="240" cy="150" rx="190" ry="120" fill="url(#pr2glow)" />
-      <rect width="480" height="300" fill="url(#pr2fade)" />
-      {/* o alfinete */}
-      <ellipse className="pr2-ring" cx="240" cy="152" rx="20" ry="7" fill="none" stroke="rgba(185,163,255,.75)" />
-      <ellipse cx="240" cy="152" rx="11" ry="4" fill="rgba(0,0,0,.4)" />
-      <g className="pr2-drop"><path d="M240 151c-1.6-11-22-27-22-46a22 22 0 1 1 44 0c0 19-20.4 35-22 46z" fill="url(#pr2pin)" /><circle cx="240" cy="105" r="8" fill="#100C22" /></g>
+      <rect width="480" height="300" fill="url(#pr3bg)" />
+      <g stroke="rgba(201,184,255,.12)" strokeWidth="1">{[-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5].map(v => <g key={v}><line x1={P(v, -5).split(',')[0]} y1={P(v, -5).split(',')[1]} x2={P(v, 5).split(',')[0]} y2={P(v, 5).split(',')[1]} /><line x1={P(-5, v).split(',')[0]} y1={P(-5, v).split(',')[1]} x2={P(5, v).split(',')[0]} y2={P(5, v).split(',')[1]} /></g>)}</g>
+      <ellipse cx="240" cy="168" rx="200" ry="110" fill="url(#pr3glow)" />
+      <g className="pr3-city">
+        {blocos.map(({ b: [x, y, w, d, h], me }, j) => me
+          ? <g key="me"><Bloco P={P} x={x} y={y} w={w} d={d} h={h} top="#E6DCFF" left="#9C84FF" right="#6A4CF0" />{[0.25, 0.6, 0.95].map(z => <polygon key={z} points={`${P(x + 0.25, y + d, z + 0.18)} ${P(x + 0.55, y + d, z + 0.18)} ${P(x + 0.55, y + d, z)} ${P(x + 0.25, y + d, z)}`} fill="#F9DB5B" opacity=".85" />)}</g>
+          : <Bloco key={j} P={P} x={x} y={y} w={w} d={d} h={h} top="#8E74F5" left="#5B3FE0" right="#3B2B92" />)}
+      </g>
+      {/* o alfinete no seu prédio */}
+      <g transform={`translate(${P(0.2, -0.25, 1.25).split(',')[0]} ${P(0.2, -0.25, 1.25).split(',')[1]})`}>
+        <ellipse className="pr2-ring" cx="0" cy="0" rx="20" ry="8" fill="none" stroke="rgba(230,220,255,.85)" />
+        <g className="pr2-drop"><path d="M0 -2c-1.6-11-20-25-20-42a20 20 0 1 1 40 0c0 17-18.4 31-20 42z" fill="url(#pr3pin)" /><circle cx="0" cy="-44" r="7" fill="#1A1440" /></g>
+      </g>
       {/* a busca */}
-      <rect x="144" y="22" width="192" height="38" rx="19" fill="#1A1533" stroke="rgba(255,255,255,.14)" />
-      <circle cx="161" cy="40" r="5.5" fill="none" stroke="rgba(237,235,250,.7)" strokeWidth="2" /><path d="M165 44l3.6 3.6" stroke="rgba(237,235,250,.7)" strokeWidth="2" strokeLinecap="round" />
-      <text x="175" y="45" fontSize="12.5" fill="#EDEBFA" clipPath="url(#pr2q)">advogada de família</text>
-      <rect className="pr2-caret" x="175" y="32" width="1.6" height="16" fill="#B9A3FF" />
-      {/* a pilha de resultados: o seu sobe para a frente */}
-      <g className="pr2-back2"><rect x="158" y="214" width="164" height="54" rx="12" fill="#1A1533" stroke="rgba(255,255,255,.06)" /></g>
-      <g className="pr2-back1"><rect x="150" y="204" width="180" height="58" rx="13" fill="#1E1840" stroke="rgba(255,255,255,.08)" /><rect x="166" y="220" width="86" height="7" rx="3.5" fill="rgba(237,235,250,.14)" /><rect x="166" y="234" width="120" height="5" rx="2.5" fill="rgba(237,235,250,.08)" /></g>
-      <g className="pr2-me">
-        <rect x="140" y="192" width="200" height="68" rx="14" fill="#241C4D" stroke="rgba(185,163,255,.55)" />
-        <text x="156" y="215" fontSize="12.5" fontWeight="600" fill="#F4F1FF">Seu escritório</text>
-        <g fill="#F9DB5B">{[0, 1, 2, 3, 4].map(j => <path key={j} transform={`translate(${157 + j * 10} 224)`} d="M3.5 0l1 2.3 2.5.2-1.9 1.6.6 2.4L3.5 5.2 1.3 6.5l.6-2.4L0 2.5l2.5-.2z" />)}</g>
-        <text x="210" y="230.5" fontSize="8.5" fill="rgba(237,235,250,.6)">Aberto agora</text>
-        <rect x="156" y="238" width="52" height="14" rx="7" fill="rgba(255,255,255,.07)" /><text x="182" y="248" fontSize="7.5" textAnchor="middle" fill="rgba(237,235,250,.8)">Rotas</text>
-        <rect x="212" y="238" width="52" height="14" rx="7" fill="rgba(255,255,255,.07)" /><text x="238" y="248" fontSize="7.5" textAnchor="middle" fill="rgba(237,235,250,.8)">Site</text>
-        <rect x="268" y="238" width="58" height="14" rx="7" fill="#7C5CFF" /><text x="297" y="248" fontSize="7.5" textAnchor="middle" fill="#fff">WhatsApp</text>
+      <rect x="144" y="16" width="192" height="36" rx="18" fill="#FFFFFF" />
+      <circle cx="161" cy="33" r="5.5" fill="none" stroke="#3B2B92" strokeWidth="2" /><path d="M165 37l3.6 3.6" stroke="#3B2B92" strokeWidth="2" strokeLinecap="round" />
+      <text x="175" y="38" fontSize="12.5" fill="#15122B" clipPath="url(#pr3q)">advogada de família</text>
+      <rect className="pr2-caret" x="175" y="25" width="1.6" height="16" fill="#4A32C8" />
+      {/* o cartão do escritório */}
+      <g className="pr3-card">
+        <rect x="292" y="96" width="132" height="62" rx="12" fill="#FFFFFF" />
+        <rect x="302" y="106" width="22" height="22" rx="6" fill="#E6DCFF" /><path d="M306 124 v-9 l7-4 7 4 v9 z" fill="#7C5CFF" />
+        <text x="330" y="115" fontSize="10" fontWeight="600" fill="#15122B">Seu escritório</text>
+        <text x="330" y="127" fontSize="7.5" fill="#5A5770">Advocacia de família</text>
+        <rect x="302" y="136" width="112" height="14" rx="7" fill="#5B3FE0" /><text x="358" y="146" fontSize="7.5" textAnchor="middle" fill="#fff">Conversar no WhatsApp</text>
+      </g>
+    </svg>
+  )
+}
+
+// 7Box: a caixa do 7Box em perspectiva, com o 7 da marca na tampa, e os cartões do quadro de casos entrando nela
+const BOX7 = 'M1412,123L1394,88L90,88L357,494L478,476L429,287L1089,287L679,1026L777,1199Z', BOXP = 'M819,447L626,447L477,689L572,878Z'
+export function BoxIso({ className = '' }: P) {
+  const P = iso(240, 150, 50)
+  const K = 50, top = `matrix(${0.866 * K} ${0.5 * K} ${-0.866 * K} ${0.5 * K} 240 ${150 - 0.75 * K})`
+  const cards: [number, number, number, string][] = [[-2.3, -0.8, 1.1, '#F9DB5B'], [0.9, -2.3, 1.5, '#C6A1F8'], [-2.0, 1.3, 0.3, '#C6A1F8'], [1.4, 1.1, 0.5, '#F9DB5B']]
+  const traces = ['M 110 112 C 150 120, 180 130, 206 140', 'M 338 62 C 318 86, 300 108, 276 132', 'M 112 222 C 158 214, 190 196, 214 176', 'M 378 206 C 336 204, 300 190, 270 174']
+  return (
+    <svg viewBox="0 0 480 300" preserveAspectRatio="xMidYMid slice" className={`bx3 absolute inset-0 size-full ${className}`} aria-hidden="true">
+      <defs>
+        <linearGradient id="bx3bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#0F0A2A" /><stop offset="1" stopColor="#2B1E6B" /></linearGradient>
+        <radialGradient id="bx3glow" cx=".5" cy=".5" r=".5"><stop offset="0" stopColor="#F9DB5B" stopOpacity=".22" /><stop offset=".5" stopColor="#7C5CFF" stopOpacity=".25" /><stop offset="1" stopColor="#7C5CFF" stopOpacity="0" /></radialGradient>
+        <linearGradient id="bx3L" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#4A32C8" /><stop offset="1" stopColor="#1D1450" /></linearGradient>
+        <linearGradient id="bx3R" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#3B2B92" /><stop offset="1" stopColor="#140E38" /></linearGradient>
+        <linearGradient id="bx3T" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#2E2178" /><stop offset="1" stopColor="#1A1033" /></linearGradient>
+        <pattern id="bx3dots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="1.2" cy="1.2" r=".9" fill="rgba(255,255,255,.07)" /></pattern>
+      </defs>
+      <rect width="480" height="300" fill="url(#bx3bg)" />
+      <rect width="480" height="300" fill="url(#bx3dots)" />
+      <ellipse cx="240" cy="160" rx="200" ry="120" fill="url(#bx3glow)" />
+      <g fill="none" strokeLinecap="round">
+        {traces.map((d, i) => <path key={'r' + i} d={d} stroke="rgba(201,184,255,.2)" strokeWidth="1.6" />)}
+        {traces.map((d, i) => <path key={'f' + i} className="flow" style={{ ['--d' as string]: `${i * 0.5}s` }} d={d} stroke="#F9DB5B" strokeWidth="2" pathLength={1} strokeDasharray=".14 1" />)}
+      </g>
+      {/* os cartões do quadro, flutuando em volta */}
+      {cards.map(([x, y, z, c], i) => (
+        <g key={i} className="bx3-card" style={{ ['--d' as string]: `${-i * 1.3}s` }}>
+          <Bloco P={P} x={x} y={y} w={0.62} d={0.42} h={0.05} z={z} top="#241A5C" left="#16103F" right="#100B30" stroke="rgba(201,184,255,.35)" />
+          <polygon points={`${P(x + 0.08, y + 0.08, z + 0.05)} ${P(x + 0.18, y + 0.08, z + 0.05)} ${P(x + 0.18, y + 0.34, z + 0.05)} ${P(x + 0.08, y + 0.34, z + 0.05)}`} fill={c} />
+          <polygon points={`${P(x + 0.26, y + 0.1, z + 0.05)} ${P(x + 0.54, y + 0.1, z + 0.05)} ${P(x + 0.54, y + 0.15, z + 0.05)} ${P(x + 0.26, y + 0.15, z + 0.05)}`} fill="rgba(230,220,255,.55)" />
+          <polygon points={`${P(x + 0.26, y + 0.22, z + 0.05)} ${P(x + 0.46, y + 0.22, z + 0.05)} ${P(x + 0.46, y + 0.27, z + 0.05)} ${P(x + 0.26, y + 0.27, z + 0.05)}`} fill="rgba(230,220,255,.3)" />
+        </g>
+      ))}
+      {/* a caixa */}
+      <g className="bx3-box">
+        <ellipse cx="240" cy="200" rx="96" ry="22" fill="#05030F" opacity=".5" />
+        <Bloco P={P} x={-0.75} y={-0.75} w={1.5} d={1.5} h={1.2} top="url(#bx3T)" left="url(#bx3L)" right="url(#bx3R)" />
+        <polyline points={`${P(-0.75, 0.75, 1.2)} ${P(-0.75, -0.75, 1.2)} ${P(0.75, -0.75, 1.2)}`} fill="none" stroke="rgba(249,219,91,.55)" strokeWidth="1.4" />
+        <polyline points={`${P(-0.75, 0.75, 1.2)} ${P(0.75, 0.75, 1.2)} ${P(0.75, -0.75, 1.2)}`} fill="none" stroke="rgba(249,219,91,.85)" strokeWidth="1.6" />
+        <line x1={P(0.75, 0.75, 1.2).split(',')[0]} y1={P(0.75, 0.75, 1.2).split(',')[1]} x2={P(0.75, 0.75, 0).split(',')[0]} y2={P(0.75, 0.75, 0).split(',')[1]} stroke="rgba(230,220,255,.35)" strokeWidth="1.2" />
+        {/* o 7 deitado na tampa */}
+        <g transform={`translate(0 ${-1.2 * K + 0.75 * K}) ${top}`}>
+          <g transform="translate(-.62 -.6) scale(.00088)"><path d={BOX7} fill="#F9DB5B" /><path d={BOXP} fill="#C6A1F8" /></g>
+        </g>
       </g>
     </svg>
   )

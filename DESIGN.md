@@ -100,3 +100,11 @@ Valem no lugar das regras de hero das revisões anteriores para estas três pág
 - Mensalidade: "Ajustes" é descrito de forma geral (o site acompanha o escritório), não como lista de trocas. A explicação do que a mensalidade cobre fica só na Presença; a home não repete.
 - Card do Luiggi: sem "Ferramentas" e sem "fecha o preço antes de começar". Termina num convite de destaque: "Tem uma tarefa que se repete toda semana?".
 - Sem números de ordem (01, 02) em itens que não são uma sequência.
+
+## V17 (29/12/2026, revisão do Luiggi)
+- Moldura única: cabeçalho, heroes e seções na mesma coluna (1240 px de conteúdo, 40 px de margem; 20 px no celular). Em tela grande a hero fica centrada nessa largura, com o fundo de ponta a ponta. O logo do cabeçalho fica alinhado com o começo do texto das heroes e das seções.
+- As cinco heroes (início, Educação, 7Box, Tecnologia e Presença) têm o mesmo tamanho de título (até 72 px) e a mesma altura máxima (940 px). O texto das heroes animadas ocupa a mesma largura; a da Presença é mais estreita por causa da cidade.
+- Hero do início: depois do clique no 7, o filme abre em menos de 2 s e dobra de novo em uns 4 s (antes, uns 10 s).
+- Soluções: as artes do 7Box (a caixa com o 7 na tampa e os cartões do quadro entrando nela) e da Presença (a cidade da hero, com a busca, o alfinete e o cartão do escritório) seguem o mesmo estilo isométrico do chip da Tecnologia. O azulejo do 7Box usa o roxo do 7Box.
+- Raio-X do escritório e Raio-X de orçamento abrem no modo claro; o resto do site continua escuro.
+- Contato: a conversa termina numa mensagem no formato do WhatsApp ("Contato pelo site da Seven"), como o pedido da sacola. Com `SEVEN.email` preenchido, aparece também "Prefiro por e-mail".
