@@ -2,6 +2,7 @@
 // Cada uma reage ao hover do cartão (classe group no pai).
 // Escalam para qualquer tamanho (SVG) e reagem ao hover do cartão (classe group no pai).
 
+import { BoxMark } from '@/components/MenuIcons'
 type P = { labels?: boolean; className?: string }
 
 // Tecnologia: o chip de vidro roxo do estagiário, com o 7 gravado no núcleo e trilhas de luz saindo dele.
@@ -171,5 +172,59 @@ export function BoxIso({ className = '' }: P) {
       </g></g>
       <rect y="120" width="480" height="180" fill="url(#bx4fade)" />
     </svg>
+  )
+}
+
+/* ───────── Banners das frentes (V19): pensados para a faixa em pé (estreita) e para o cartão aberto (largo).
+   O desenho principal fica no meio, no alto (a base do cartão tem o texto). Quando o cartão abre, o que estava
+   empilhado se espalha para os lados: a largura do cartão decide (container query em index.css, .fb). ───────── */
+export function BoxBanner() {
+  return (
+    <div className="fb fb-bx absolute inset-0" aria-hidden="true">
+      <span className="absolute inset-0" style={{ background: 'radial-gradient(60% 45% at 50% 30%, rgba(124,92,255,.42), transparent 70%), radial-gradient(40% 30% at 50% 28%, rgba(249,219,91,.16), transparent 70%), #0F0A2A' }} />
+      <span className="fb-dots absolute inset-0" />
+      <span className="fb-ring absolute left-1/2 top-[30%] size-[260px] -translate-x-1/2 -translate-y-1/2 rounded-full" />
+      <span className="fb-ring fb-ring2 absolute left-1/2 top-[30%] size-[400px] -translate-x-1/2 -translate-y-1/2 rounded-full" />
+      {/* o ícone do 7Box */}
+      <span className="fb-icon absolute left-1/2 top-[30%] grid size-[clamp(84px,30cqw,112px)] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-[28%]" style={{ background: 'linear-gradient(150deg,#4A39B4,#1B1250 70%)', boxShadow: '0 0 0 1px rgba(214,204,255,.3), inset 0 1px 0 rgba(255,255,255,.25), 0 30px 60px -20px rgba(0,0,0,.8), 0 0 80px -10px rgba(124,92,255,.7)' }}>
+        <BoxMark className="w-[58%]" />
+      </span>
+      {/* o que o 7Box mostra, em cartões que saem de trás do ícone */}
+      <span className="fb-card fb-c1"><i className="fb-dot" style={{ background: '#F9DB5B' }} /><b>Prazo amanhã</b><small>Contestação, Família</small></span>
+      <span className="fb-card fb-c2"><b>Inventário</b><small>Fase 3 de 5</small><i className="fb-bar"><i style={{ width: '60%' }} /></i></span>
+      <span className="fb-card fb-c3"><b>Recebido no mês</b><span className="fb-bars">{[38, 52, 44, 70, 62, 86].map((h, j) => <i key={j} style={{ height: `${h}%` }} />)}</span></span>
+      <span className="fb-card fb-c4"><i className="fb-dot" style={{ background: '#C6A1F8' }} /><b>Honorário a cobrar</b><small>Avisado no painel</small></span>
+    </div>
+  )
+}
+
+export function PresBanner() {
+  return (
+    <div className="fb fb-pr absolute inset-0" aria-hidden="true">
+      <span className="absolute inset-0" style={{ background: 'radial-gradient(55% 40% at 50% 34%, rgba(124,92,255,.32), transparent 70%), #0E0B1F' }} />
+      {/* o mapa da cidade */}
+      <svg className="absolute inset-0 size-full" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice">
+        <g fill="rgba(156,132,255,.06)">{[[40, 60, 150, 90], [230, 40, 120, 120], [600, 70, 160, 100], [70, 250, 120, 140], [560, 260, 170, 110], [250, 420, 140, 120], [480, 430, 160, 120]].map(([x, y, w, h], j) => <rect key={j} x={x} y={y} width={w} height={h} rx="10" />)}</g>
+        <g fill="none" stroke="rgba(156,132,255,.2)" strokeLinecap="round"><path d="M-20 200 C 200 190, 300 230, 820 210" strokeWidth="14" /><path d="M380 -20 C 395 200, 360 380, 410 620" strokeWidth="12" /></g>
+        <g fill="none" stroke="rgba(156,132,255,.12)" strokeWidth="5"><path d="M-20 380 L 820 400" /><path d="M180 -20 L 210 620" /><path d="M620 -20 L 590 620" /><path d="M-20 520 L 820 500" /></g>
+        {/* o caminho de quem vem até o escritório */}
+        <path className="fb-rota" d="M120 560 C 160 470, 240 420, 300 380 S 380 250, 400 186" fill="none" stroke="#B4A7FF" strokeWidth="3" strokeDasharray="2 9" strokeLinecap="round" />
+        <circle cx="120" cy="560" r="7" fill="#B4A7FF" /><circle cx="120" cy="560" r="16" fill="rgba(180,167,255,.2)" />
+      </svg>
+      {/* outros escritórios no mapa, apagados */}
+      <span className="fb-pin fb-pin-s" style={{ left: '22%', top: '24%' }} /><span className="fb-pin fb-pin-s" style={{ left: '79%', top: '20%' }} /><span className="fb-pin fb-pin-s fb-far" style={{ left: '10%', top: '42%' }} /><span className="fb-pin fb-pin-s fb-far" style={{ left: '90%', top: '44%' }} />
+      {/* o seu escritório */}
+      <span className="fb-glow absolute left-1/2 top-[31%] h-6 w-24 -translate-x-1/2 rounded-[50%]" />
+      <svg className="fb-mainpin absolute left-1/2 top-[31%] w-[clamp(48px,16cqw,64px)] -translate-x-1/2 -translate-y-full" viewBox="0 0 48 62"><defs><linearGradient id="fbpin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#B9A8FF" /><stop offset="1" stopColor="#5B3DF0" /></linearGradient></defs><path d="M24 61C24 61 46 37 46 22.5A22 22 0 0 0 2 22.5C2 37 24 61 24 61Z" fill="url(#fbpin)" stroke="rgba(255,255,255,.55)" strokeWidth="1.2" /><circle cx="24" cy="22" r="8.5" fill="#0E0B1F" /></svg>
+      <span className="fb-tag"><b>Seu Escritório</b><small>Aberto agora</small></span>
+      {/* aberto: a ficha do escritório ao lado do alfinete */}
+      <span className="fb-ficha">
+        <span className="fb-fotos"><i /><i /><i /></span>
+        <b>Seu Escritório Advocacia</b>
+        <small>Advogada de família e inventário</small>
+        <small className="fb-ok">Aberto agora, fecha às 18h</small>
+        <span className="fb-btns">{['Ligar', 'Rotas', 'Site', 'WhatsApp'].map((t, j) => <i key={t} className={j === 3 ? 'on' : ''}>{t}</i>)}</span>
+      </span>
+    </div>
   )
 }

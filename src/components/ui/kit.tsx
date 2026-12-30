@@ -25,6 +25,10 @@ export function Btn({ children, href, onClick, variant = 'ink', className, targe
   return <button type="button" className={cls} onClick={onClick} {...rest}>{children}</button>
 }
 
-export const Section = ({ id, children, className, label }: { id?: string; children: ReactNode; className?: string; label?: string }) => (
-  <section id={id} aria-label={label} className={cn('relative px-5 py-20 md:px-10 md:py-28', className)}><div className="mx-auto max-w-[1240px]">{children}</div></section>
+// tom da seção (V19): o site é sempre escuro; "claro" vira uma ilha lavanda com cantos redondos e "azul" ganha o
+// degradê do preto para o azul-marinho. Sem tom, o fundo da página.
+export type Tom = 'claro' | 'azul'
+export const tomProps = (tone?: Tom) => ({ 'data-mode': tone === 'claro' ? 'light' as const : undefined, 'data-tom': tone })
+export const Section = ({ id, children, className, label, tone }: { id?: string; children: ReactNode; className?: string; label?: string; tone?: Tom }) => (
+  <section id={id} aria-label={label} {...tomProps(tone)} className={cn('relative px-5 py-20 md:px-10 md:py-28', className)}><div className="mx-auto max-w-[1240px]">{children}</div></section>
 )

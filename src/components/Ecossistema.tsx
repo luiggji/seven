@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { motion, useInView } from 'motion/react'
 import { ArrowRight, ArrowUpRight } from 'lucide-react'
-import { AnimatedBeam } from '@/components/ui/beams'
+import { initHub, type HubItem } from '@/components/hub'
+import '@/components/hub.css'
 import { EASE } from '@/components/ui/kit'
-import { useDark } from '@/lib/mode'
 import type { Door } from '@/data/quiz'
 
 // O que sai da Seven, produto por produto. No meio, uma tela de pedrinhas (pixels) que desenha cada produto
@@ -174,7 +174,7 @@ const SCENES: Record<string, (t: number, p: Pen) => void> = {
 }
 
 // Os desenhos da tela grande (30 por 28 casas), um por produto, mais nítidos e fáceis de reconhecer.
-const HDC = 30, HDR = 28
+const HDC = 30
 const SCENES_HD: Record<string, (t: number, p: Pen) => void> = {
   // a aula: a Ellen no quadro, o gráfico do caminho do cliente subindo e a turma assistindo
   mentoria: (t, p) => {
@@ -376,38 +376,6 @@ export function Pixels({ a, dark, rows, entry, items = ITENS, className = '', hd
 
 // o cartão: em cima, a tela de pedrinhas embutida como um visor; embaixo, o produto e a barra de oito partes,
 // uma por produto, com a parte do produto da vez enchendo até trocar. Inclina com o mouse e afunda no clique.
-function Screen({ it, a, dark, hold, setHold, entry, r }: { it: Item; a: number; dark: boolean; hold: boolean; setHold: (b: boolean) => void; entry: [number, number]; r: React.Ref<HTMLAnchorElement> }) {
-  const [tl, setTl] = useState({ rx: 0, ry: 0, gx: 50, gy: 30, on: false })
-  return (
-    <div style={{ perspective: 1100 }} className="relative z-10">
-      <motion.a ref={r} href={it.href} target={it.ext ? '_blank' : undefined} rel={it.ext ? 'noopener' : undefined}
-        onPointerEnter={() => setHold(true)} onPointerLeave={() => { setHold(false); setTl(t => ({ ...t, rx: 0, ry: 0, on: false })) }}
-        onPointerMove={e => { const b = e.currentTarget.getBoundingClientRect(), px = (e.clientX - b.left) / b.width, py = (e.clientY - b.top) / b.height; setTl({ rx: (0.5 - py) * 5, ry: (px - 0.5) * 6, gx: px * 100, gy: py * 100, on: true }) }}
-        whileTap={{ scale: 0.985 }}
-        animate={{ rotateX: tl.rx, rotateY: tl.ry, y: tl.on ? -3 : 0 }} transition={{ type: 'spring', stiffness: 140, damping: 22, mass: 0.9 }}
-        className="group relative flex h-[480px] flex-col overflow-hidden rounded-[24px] border border-line bg-card [transform-style:preserve-3d]"
-        style={{ boxShadow: dark ? '0 40px 100px -50px rgba(124,92,255,.45)' : '0 30px 80px -44px rgba(74,50,200,.35)' }}>
-        {/* o desenho ocupa o cartão de ponta a ponta, sem moldura */}
-        <span className="relative block h-[318px] shrink-0">
-          <Pixels a={a} dark={dark} rows={HDR} entry={entry} hd />
-        </span>
-        <span className="relative flex flex-1 items-end justify-between gap-4 px-6 pb-6" style={{ transform: 'translateZ(20px)' }}>
-          <motion.span key={it.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, ease: EASE, delay: 0.08 }} className="block min-w-0">
-            <span className="block text-[12.5px] text-mut">{it.fn}</span>
-            <span className="mt-1 block text-[22px] font-medium leading-tight tracking-[-0.025em] text-ink">{it.n}</span>
-            <span className="mt-1.5 block max-w-[30ch] text-[13.5px] leading-snug text-ink2">{it.d}</span>
-          </motion.span>
-          <span className="grid size-11 shrink-0 place-items-center rounded-full border border-line2 text-ink transition-colors duration-300 group-hover:border-transparent group-hover:bg-acc group-hover:text-white">{it.ext ? <ArrowUpRight className="size-4" /> : <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />}</span>
-        </span>
-        {/* o tempo até o próximo produto, numa linha só no pé do cartão */}
-        <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-px bg-line">
-          <motion.span key={`p${a}${hold}`} className="block h-full origin-left bg-acc/70" initial={{ scaleX: hold ? 1 : 0 }} animate={{ scaleX: 1 }} transition={{ duration: hold ? 0 : 5, ease: 'linear' }} />
-        </span>
-      </motion.a>
-    </div>
-  )
-}
-
 // o fundo: a seção começa pela curva do horizonte. Acima dela, o fundo da página, sem emenda;
 // abaixo, o céu com estrelas e os feixes de luz saindo de trás da tela. A curva e o recorte usam a mesma elipse.
 function Fundo({ dark }: { dark: boolean }) {
@@ -436,73 +404,52 @@ function Fundo({ dark }: { dark: boolean }) {
   )
 }
 
-const DY = [-140, -46, 46, 140]
+// o que a etiqueta da tela escreve para cada produto: o que acontece no escritório, sem número inventado
+const CHIP: Record<string, string> = {
+  mentoria: 'Do primeiro contato ao contrato', caixa: 'Encontro ao vivo toda semana', '7box': 'O prazo de amanhã no painel',
+  intel: 'Onde o dinheiro escapou no mês', estag: 'Minuta pronta para revisar', auto: 'Consulta marcada sozinha',
+  google: 'Achado por quem busca na cidade', site: 'Mensagem chegando no WhatsApp',
+}
+const HUB: HubItem[] = ITENS.map((x, j) => ({ t: x.n, d: x.d, s: x.id, c: CHIP[x.id] || '', side: j < 4 ? 0 : 1 }))
+
 export function Ecossistema() {
-  const dark = useDark()
-  const box = useRef<HTMLDivElement>(null), card = useRef<HTMLAnchorElement>(null)
-  const names = useRef(ITENS.map(() => ({ current: null as HTMLSpanElement | null })))
-  const [a, setA] = useState(0), [hold, setHold] = useState(false)
-  const inView = useInView(box, { margin: '-15%' })
-  useEffect(() => {
-    if (hold || !inView || matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const t = setTimeout(() => setA(x => (x + 1) % ITENS.length), 5000)
-    return () => clearTimeout(t)
-  }, [a, hold, inView])
-  const it = ITENS[a]
-  // a onda do desenho novo nasce no encaixe do cabo: lado esquerdo para os quatro primeiros, direito para os outros
-  const entry: [number, number] = [a < 4 ? -1 : HDC, clamp((240 + DY[a % 4]) / 318, 0, 1) * (HDR - 1)]
-  const row = (x: Item, j: number, right: boolean) => (
-    <a key={x.id} href={x.href} target={x.ext ? '_blank' : undefined} rel={x.ext ? 'noopener' : undefined}
-      onMouseEnter={() => { setA(j); setHold(true) }} onMouseLeave={() => setHold(false)} onFocus={() => setA(j)}
-      className={`group relative flex h-[92px] flex-col justify-center ${right ? 'items-start text-left' : 'items-end text-right'}`}>
-      <span ref={el => { names.current[j].current = el }} className={`block text-[clamp(24px,2.3vw,34px)] font-medium leading-none tracking-[-0.035em] transition-all duration-500 ease-out-expo ${a === j ? 'text-ink' : 'text-ink/30 group-hover:text-ink/60'} ${a === j ? (right ? 'translate-x-2' : '-translate-x-2') : ''}`}>{x.n}</span>
-      <span className={`mt-1.5 block text-[13px] transition-colors duration-500 ${a === j ? 'text-acc' : 'text-mut/70'}`}>{x.fn}</span>
-    </a>
+  const sec = useRef<HTMLElement>(null)
+  useEffect(() => { if (sec.current) return initHub(sec.current, HUB) }, [])
+  const it = ITENS[0]
+  const nome = (x: Item, j: number) => (
+    <li key={x.id}>
+      <button type="button" className={`cx-n${j === 0 ? ' is-on' : ''}`} aria-pressed={j === 0} aria-controls="cx-info" data-href={x.href} data-ext={x.ext ? '1' : undefined}>
+        <span>{x.n}<small>{x.fn}</small></span><i className="cx-port" aria-hidden="true" />
+      </button>
+    </li>
   )
   return (
-    <section id="ecossistema" aria-labelledby="h-eco" className="relative isolate overflow-hidden px-5 pb-24 pt-32 text-ink md:px-10 md:pb-32 md:pt-44">
-      <Fundo dark={dark} />
-      <div className="mx-auto max-w-[1240px]">
-        <div className="mx-auto max-w-[760px] text-center">
-          <motion.p initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} className="eyebrow">Tudo o que a Seven entrega</motion.p>
-          <motion.h2 id="h-eco" initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.9, ease: EASE }} className="mt-4 text-[clamp(34px,4.6vw,62px)] font-medium leading-[1.02] tracking-[-0.045em]">Oito produtos, <span className="serif text-acc">um caminho só.</span></motion.h2>
-          <p className="mx-auto mt-5 max-w-[52ch] text-[17px] leading-relaxed text-ink2">Passe o mouse num produto para ver o que ele faz. Clique para conhecer.</p>
-        </div>
-
-        {/* computador */}
-        <div ref={box} className="relative mx-auto mt-16 hidden max-w-[1120px] grid-cols-[1fr_340px_1fr] items-center gap-20 text-acc lg:grid">
-          <div className="grid justify-items-end">{ITENS.slice(0, 4).map((x, j) => row(x, j, false))}</div>
-          <div className="relative">
-            <Screen it={it} a={a} dark={dark} hold={hold} setHold={setHold} entry={entry} r={card} />
-            {DY.map((dy, j) => (
-              <span key={j} aria-hidden="true">
-                <span className={`absolute -left-[8px] z-20 h-5 w-[8px] rounded-l-[4px] border border-r-0 transition-all duration-500 ${a === j ? 'border-acc bg-acc shadow-[0_0_14px_2px_var(--acc)]' : 'border-line2 bg-card'}`} style={{ top: `calc(50% + ${dy}px - 10px)` }} />
-                <span className={`absolute -right-[8px] z-20 h-5 w-[8px] rounded-r-[4px] border border-l-0 transition-all duration-500 ${a === j + 4 ? 'border-acc bg-acc shadow-[0_0_14px_2px_var(--acc)]' : 'border-line2 bg-card'}`} style={{ top: `calc(50% + ${dy}px - 10px)` }} />
-              </span>
-            ))}
+    <section ref={sec} id="ecossistema" aria-labelledby="h-eco" className="cx-sec relative isolate overflow-hidden px-5 pb-28 pt-32 text-ink md:px-10 md:pb-36 md:pt-44">
+      <Fundo dark />
+      <svg className="cx-wires" aria-hidden="true"><defs /></svg>
+      <div className="mx-auto max-w-[1100px] text-center">
+        <motion.p initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} className="eyebrow">Tudo o que a Seven entrega</motion.p>
+        <motion.h2 id="h-eco" initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.9, ease: EASE }} className="mt-4 text-[clamp(40px,5.6vw,80px)] font-medium leading-[1] tracking-[-0.05em]">Oito produtos, <span className="serif text-acc">um caminho só.</span></motion.h2>
+        <p className="mx-auto mt-5 max-w-[52ch] text-[17px] leading-relaxed text-ink2">Educação, software, tecnologia e presença ligados num lugar só. Passe o mouse num produto para ver o que ele faz.</p>
+      </div>
+      <div className="cx mt-16 md:mt-24" data-cx>
+        <ul className="cx-side cx-l" aria-label="Educação e software">{ITENS.slice(0, 4).map((x, j) => nome(x, j))}</ul>
+        <article className="cx-card">
+          <i className="cx-plug cx-pl" aria-hidden="true" /><i className="cx-plug cx-pr" aria-hidden="true" />
+          <div className="cx-screen"><canvas className="cx-px" aria-hidden="true" /><span className="cx-chip is-on" aria-hidden="true"><i /><b>{CHIP[it.id]}</b></span></div>
+          <div className="cx-info" id="cx-info" aria-live="polite">
+            <h3 className="cx-t">{it.n}</h3>
+            <p className="cx-d">{it.d}</p>
+            <a className="cx-go" href={it.href} target={it.ext ? '_blank' : undefined} rel={it.ext ? 'noopener' : undefined}>Conhecer<ArrowUpRight aria-hidden="true" /></a>
           </div>
-          <div className="grid justify-items-start">{ITENS.slice(4).map((x, j) => row(x, j + 4, true))}</div>
-          {ITENS.map((_, j) => (
-            <AnimatedBeam key={j} container={box} from={names.current[j]} to={card} fromSide={j < 4 ? 'right' : 'left'} toSide={j < 4 ? 'left' : 'right'} toDy={DY[j % 4]}
-              active={a === j} hot={a === j} duration={2.6} repeatDelay={0} count={2} ease="linear" tail={26} reverse={j >= 4} c1={dark ? '#7C5CFF' : '#4A32C8'} c2={dark ? '#EDE6FF' : '#9C84FF'} width={1.2} dots={false} rail={dark ? 0.12 : 0.16} />
-          ))}
-        </div>
-
-        {/* celular e tablet: a tela em cima, os produtos em duas colunas embaixo */}
-        <div className="mt-12 lg:hidden">
-          <a href={it.href} target={it.ext ? '_blank' : undefined} rel={it.ext ? 'noopener' : undefined} className="mx-auto block max-w-[420px] overflow-hidden rounded-[24px] border border-line2 bg-card" style={{ boxShadow: dark ? '0 40px 90px -40px rgba(124,92,255,.5)' : '0 30px 70px -36px rgba(74,50,200,.4)' }}>
-            <span className="block aspect-[30/28]"><Pixels a={a} dark={dark} rows={HDR} entry={[15, -1]} hd /></span>
-            <span className="block px-5 pb-5 pt-3">
-              <span className="block text-[13px] text-acc">{it.fn}</span><span className="block text-[20px] font-medium text-ink">{it.n}</span><span className="mt-1 block text-[13.5px] text-ink2">{it.d}</span>
-            </span>
-          </a>
-          <div className="mx-auto mt-5 grid max-w-[420px] grid-cols-2 gap-2">
-            {ITENS.map((x, j) => (
-              <button key={x.id} type="button" onClick={() => { setA(j); setHold(true) }} className={`rounded-2xl border px-4 py-3 text-left transition-colors ${a === j ? 'border-acc/50 bg-card' : 'border-line bg-card/40'}`}>
-                <span className="block text-[15px] font-medium">{x.n}</span><span className="text-[12px] text-mut">{x.fn}</span>
-              </button>
-            ))}
-          </div>
+          <i className="cx-bar" aria-hidden="true"><i /></i>
+          <i className="cx-sheen" aria-hidden="true" />
+          <i className="cx-plug cx-pb" aria-hidden="true" />
+        </article>
+        <ul className="cx-side cx-r" aria-label="Tecnologia e presença">{ITENS.slice(4).map((x, j) => nome(x, j + 4))}</ul>
+        <div className="cx-dock">
+          <p className="cx-dk"><b>O seu escritório aqui</b><span>Raio-X grátis: em 1 minuto, por onde começar</span></p>
+          <button type="button" onClick={() => dispatchEvent(new CustomEvent('seven:raiox'))} className="cx-btn btn-ink inline-flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-5 text-[14.5px] font-medium">Fazer o Raio-X<ArrowRight className="size-4" /></button>
         </div>
       </div>
     </section>

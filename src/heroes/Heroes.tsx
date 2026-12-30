@@ -13,7 +13,7 @@ const motorInicio = (): Promise<Motor> => import('./sete')
 const motorEstagiario = (): Promise<Motor> => import('./tec')
 const motorPresenca = (): Promise<Motor> => import('./pres')
 
-function Palco({ id, titulo, motor, ativo = true, children }: { id: string; titulo: string; motor: () => Promise<Motor>; ativo?: boolean; children: ReactNode }) {
+function Palco({ id, titulo, motor, ativo = true, extra, children }: { id: string; titulo: string; motor: () => Promise<Motor>; ativo?: boolean; extra?: ReactNode; children: ReactNode }) {
   const sec = useRef<HTMLElement>(null)
   const esperou = useRef(false)
   useEffect(() => {
@@ -27,6 +27,7 @@ function Palco({ id, titulo, motor, ativo = true, children }: { id: string; titu
     <div className={`h7 h7-${id}`}>
       <section ref={sec} id={id} className="hero" aria-labelledby={titulo}>
         <div className="txt">{children}</div>
+        {extra}
       </section>
     </div>
   )
@@ -44,9 +45,10 @@ export function HeroInicio({ titulo, ativo, children }: Props & { ativo?: boolea
   return <Palco id="inicio" titulo={titulo} motor={motorInicio} ativo={ativo}>{children}</Palco>
 }
 
-/** Hero de Tecnologia. A conversa (pedido, resposta do Seven e sugestões) é preenchida pela animação, logo abaixo dos botões. */
+/** Hero de Tecnologia. A conversa (pedido, resposta do Seven e sugestões) é preenchida pela animação, numa caixa de pedido no meio,
+    embaixo, como a de um assistente: fora da coluna de texto, para o título começar na mesma altura das outras heroes (V19). */
 export function HeroEstagiario({ titulo, children }: Props) {
-  return <Palco id="h7-tec" titulo={titulo} motor={motorEstagiario}>{children}<div className="conv" data-h7="conv" /></Palco>
+  return <Palco id="h7-tec" titulo={titulo} motor={motorEstagiario} extra={<div className="conv" data-h7="conv" />}>{children}</Palco>
 }
 
 /** Hero de Presença digital. */

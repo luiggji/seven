@@ -4,7 +4,7 @@
 @import "@fontsource-variable/fraunces/full-italic.css";
 @import "@fontsource/playfair-display/500-italic.css";
 
-@custom-variant dark (&:where([data-mode=dark], [data-mode=dark] *));
+@custom-variant dark (&:where([data-mode=dark], [data-mode=dark] *:not([data-mode=light], [data-mode=light] *)));
 
 @theme {
   --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
@@ -220,7 +220,7 @@ html.lock { overflow: hidden; }
 .eco-stars-c { -webkit-mask-image: radial-gradient(ellipse 75% 70% at 50% 50%, #000 30%, transparent 85%); mask-image: radial-gradient(ellipse 75% 70% at 50% 50%, #000 30%, transparent 85%); }
 
 /* V13 · Ecossistema: a curva abre a seção. A mesma elipse recorta o céu e desenha a linha do horizonte. */
-.eco-arc, .eco-rim { --arc: 128% 1500px at 50% 1556px; }
+.eco-arc, .eco-rim { --arc: 142% 1720px at 50% 1780px; }
 .eco-arc { -webkit-mask-image: radial-gradient(var(--arc), #000 calc(100% - 1px), transparent 100%); mask-image: radial-gradient(var(--arc), #000 calc(100% - 1px), transparent 100%); }
 .eco-rim { background: radial-gradient(var(--arc), transparent calc(100% - 2px), rgba(206,190,255,.75) calc(100% - 1px), rgba(124,92,255,.2) calc(100% + 1px), rgba(124,92,255,.07) calc(100% + 28px), transparent calc(100% + 90px)); }
 [data-mode=light] .eco-rim { background: radial-gradient(var(--arc), transparent calc(100% - 2px), rgba(74,50,200,.42) calc(100% - 1px), rgba(124,92,255,.14) calc(100% + 1px), rgba(124,92,255,.05) calc(100% + 28px), transparent calc(100% + 90px)); }
@@ -237,16 +237,21 @@ html.lock { overflow: hidden; }
 .bx-logo-l { display: block } .bx-logo-d { display: none }
 [data-mode=dark] .bx-logo-l { display: none } [data-mode=dark] .bx-logo-d { display: block }
 @media (max-width: 767px) { .eco-arc, .eco-rim { --arc: 260% 1500px at 50% 1556px; } }
+/* onde o título das heroes começa (V19): a mesma altura em todas, 30% da altura da hero (que vai até 940 px) */
+:root { --h1t: max(150px, calc(min(100svh, 940px) * .3)); }
+
 /* a moldura do cabeçalho, das heroes e do rodapé: larga, com margem que cresce com a tela (V18) */
 .frame { max-width: 1760px; margin-inline: auto; padding-inline: 20px; }
 @media (min-width: 768px) { .frame { padding-inline: clamp(40px, 3.6vw, 72px); } }
 
-/* troca de peso entre as seções: uma faixa mais clara a cada duas, com as bordas suaves, para a página não ficar
-   um preto só. A hero, o Ecossistema (que tem a curva) e o diagrama do "Como funciona" ficam de fora. */
-:root, [data-mode=light] { --band: #E2DEF4; }
-[data-mode=dark] { --band: #0E0D1C; }
-#conteudo section:nth-of-type(odd):not(:first-child):not(#ecossistema):not(#como) { position: relative; isolation: isolate; }
-#conteudo section:nth-of-type(odd):not(:first-child):not(#ecossistema):not(#como)::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(180deg, transparent, var(--band) 16%, var(--band) 84%, transparent); }
+/* tom das seções (V19): o site é sempre escuro. Umas seções viram ilhas claras (lavanda, cantos redondos, uma margem
+   pequena até a borda da tela) e outras ganham o degradê do preto para o azul-marinho. */
+[data-tom=claro] { background: var(--bg); color: var(--ink); margin-inline: 8px; border-radius: 32px; overflow: clip; }
+@media (min-width: 768px) { [data-tom=claro] { margin-inline: 14px; border-radius: 44px; } }
+[data-tom=claro] + [data-tom=claro] { margin-top: 14px; }
+[data-tom=azul] { isolation: isolate; }
+[data-tom=azul]::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(180deg, var(--bg) 0%, #0A1230 38%, #0C1840 62%, var(--bg) 100%); }
+[data-tom=azul]::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(60% 45% at 50% 55%, rgba(60, 110, 255, .10), transparent 70%); }
 
 /* banners do 7Box e da Presença (V18): a tela do sistema e o celular, que funcionam parados; no hover, um respiro */
 .bx4 .bx4-win, .pr4 .pr4-phone { transition: transform .9s cubic-bezier(.16,1,.3,1); }
@@ -255,3 +260,68 @@ html.lock { overflow: hidden; }
 .pr4 .pr4-pin { animation: pr4pin 4.8s cubic-bezier(.45,0,.25,1) infinite; }
 @keyframes pr4pin { 0%, 100% { transform: translate(150px, 150px) } 50% { transform: translate(150px, 144px) } }
 @media (prefers-reduced-motion: reduce) { .pr4 .pr4-pin { animation: none } }
+
+/* Presença V19: as partes da ficha do Google acendem quando o rótulo delas está ativo; no celular, levam o número */
+.ficha .parte { position: relative; border-radius: 12px; transition: box-shadow .45s cubic-bezier(.16,1,.3,1), background-color .45s; }
+.ficha .parte[data-on] { box-shadow: 0 0 0 2px #7C5CFF, 0 10px 30px -14px rgba(124,92,255,.6); background-color: rgba(124,92,255,.06); }
+@media (max-width: 1023px) { .ficha .parte::after { content: attr(data-n); position: absolute; top: 6px; right: 6px; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: #4A32C8; color: #fff; font-size: 10px; font-weight: 500; } }
+
+/* banners das frentes (V19): container query na largura do cartão. Estreito (faixa em pé): o desenho no meio e
+   os cartões empilhados logo abaixo. Largo (cartão aberto ou celular): os cartões se espalham para os lados. */
+.fb { container-type: size; overflow: hidden; --fb-e: cubic-bezier(.16,1,.3,1); }
+.fb-dots { background-image: radial-gradient(rgba(180,167,255,.16) 1px, transparent 1.2px); background-size: 22px 22px; -webkit-mask-image: radial-gradient(60% 50% at 50% 32%, #000, transparent 75%); mask-image: radial-gradient(60% 50% at 50% 32%, #000, transparent 75%); }
+.fb-ring { border: 1px solid rgba(180,167,255,.16); }
+.fb-ring2 { border-color: rgba(180,167,255,.08); }
+.fb-icon { z-index: 2; transition: transform 1s var(--fb-e); }
+.fb-card { position: absolute; z-index: 3; display: grid; gap: 3px; width: 168px; padding: 11px 13px 12px; border-radius: 14px; background: rgba(20,16,52,.82); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: 0 0 0 1px rgba(214,204,255,.16), 0 18px 40px -18px rgba(0,0,0,.9); color: #F4F2FF; transition: left .9s var(--fb-e), top .9s var(--fb-e), transform .9s var(--fb-e), opacity .6s; }
+.fb-card b { font-size: 12.5px; font-weight: 500; line-height: 1.2; }
+.fb-card small { font-size: 11px; color: rgba(237,235,250,.62); }
+.fb-dot { position: absolute; top: 13px; right: 12px; width: 7px; height: 7px; border-radius: 50%; box-shadow: 0 0 10px currentColor; }
+.fb-bar { display: block; height: 4px; margin-top: 5px; border-radius: 4px; background: rgba(214,204,255,.14); overflow: hidden; }
+.fb-bar i { display: block; height: 100%; border-radius: 4px; background: linear-gradient(90deg,#7C5CFF,#F9DB5B); }
+.fb-bars { display: flex; align-items: flex-end; gap: 4px; height: 30px; margin-top: 4px; }
+.fb-bars i { flex: 1; border-radius: 3px 3px 1px 1px; background: linear-gradient(180deg,#B4A7FF,#5B3DF0); }
+/* estreito: dois cartões empilhados sob o ícone, os outros dois guardados atrás dele */
+.fb-c1 { left: 50%; top: 47%; transform: translate(-58%, 0) rotate(-3deg); }
+.fb-c2 { left: 50%; top: 56%; transform: translate(-42%, 0) rotate(2deg); }
+.fb-c3, .fb-c4 { left: 50%; top: 30%; transform: translate(-50%, -50%) scale(.6); opacity: 0; }
+/* largo: os quatro em volta do ícone */
+@container (min-width: 520px) {
+  .fb-icon { transform: translate(-50%, -50%) scale(1.08); }
+  .fb-c1 { left: calc(50% - 290px); top: 14%; transform: rotate(-4deg); }
+  .fb-c2 { left: calc(50% - 270px); top: 40%; transform: rotate(2deg); }
+  .fb-c3 { left: calc(50% + 112px); top: 12%; transform: rotate(3deg); opacity: 1; }
+  .fb-c4 { left: calc(50% + 126px); top: 41%; transform: rotate(-2deg); opacity: 1; }
+}
+/* Presença */
+.fb-pin { position: absolute; width: 16px; height: 16px; border-radius: 50% 50% 50% 0; transform: translate(-50%, -100%) rotate(-45deg); background: rgba(156,132,255,.35); box-shadow: 0 0 0 1px rgba(214,204,255,.25); transition: opacity .8s; }
+.fb-far { opacity: 0; }
+.fb-glow { background: radial-gradient(closest-side, rgba(124,92,255,.7), transparent); filter: blur(4px); animation: fbglow 2.6s ease-in-out infinite; }
+@keyframes fbglow { 50% { transform: translateX(-50%) scale(1.35); opacity: .55; } }
+.fb-mainpin { z-index: 2; filter: drop-shadow(0 16px 24px rgba(0,0,0,.6)) drop-shadow(0 0 24px rgba(124,92,255,.55)); animation: fbbob 3.2s ease-in-out infinite; }
+@keyframes fbbob { 50% { transform: translate(-50%, calc(-100% - 6px)); } }
+.fb-tag { position: absolute; z-index: 3; left: 50%; top: calc(31% + 18px); display: grid; justify-items: center; gap: 1px; padding: 7px 12px; border-radius: 12px; transform: translateX(-50%); background: rgba(20,16,52,.85); box-shadow: 0 0 0 1px rgba(214,204,255,.18); color: #F4F2FF; white-space: nowrap; transition: opacity .5s, transform .9s var(--fb-e); }
+.fb-tag b { font-size: 12.5px; font-weight: 500; }
+.fb-tag small { font-size: 10.5px; color: #7EE2A8; }
+.fb-ficha { position: absolute; z-index: 3; left: calc(50% + 48px); top: 9%; display: grid; gap: 3px; width: 230px; padding: 0 0 12px; overflow: hidden; border-radius: 16px; background: #FFFFFF; color: #202124; box-shadow: 0 30px 60px -24px rgba(0,0,0,.85); opacity: 0; transform: translateX(-24px) scale(.96); transition: opacity .5s, transform .9s var(--fb-e); }
+.fb-ficha > b, .fb-ficha > small { padding-inline: 13px; }
+.fb-ficha > b { margin-top: 8px; font-size: 13.5px; font-weight: 500; }
+.fb-ficha > small { font-size: 11px; color: #5F6368; }
+.fb-ficha .fb-ok { color: #188038; }
+.fb-fotos { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 2px; height: 64px; }
+.fb-fotos i:nth-child(1) { background: linear-gradient(160deg,#C9BEFF,#5B47D6); }
+.fb-fotos i:nth-child(2) { background: linear-gradient(160deg,#E7E1FF,#9C84FF); }
+.fb-fotos i:nth-child(3) { background: linear-gradient(160deg,#B8C4FF,#3D4FB8); }
+.fb-btns { display: flex; gap: 4px; margin-top: 7px; padding-inline: 13px; }
+.fb-btns i { font-style: normal; flex: 1; padding: 5px 0; border-radius: 99px; background: #ECE8FF; color: #3A2BB0; font-size: 9.5px; text-align: center; }
+.fb-btns i.on { background: #25D366; color: #05210F; }
+@container (min-width: 520px) {
+  .fb-far { opacity: 1; }
+  .fb-tag { opacity: 0; transform: translateX(-50%) translateY(6px); }
+  .fb-ficha { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) { .fb-glow, .fb-mainpin { animation: none; } }
+/* faixa fechada (bem estreita): só o desenho principal */
+@container (max-width: 220px) { .fb-c1, .fb-c2 { opacity: 0; transform: translate(-50%, -30px) scale(.7); } .fb-tag { transform: translateX(-50%) scale(.88); } }
+/* faixa baixa (celular, fechada): só o fundo; o ícone e o nome já estão no cartão */
+@container (max-height: 240px) { .fb-icon, .fb-card, .fb-tag, .fb-ficha, .fb-mainpin, .fb-glow, .fb-ring, .fb-pin { display: none; } }

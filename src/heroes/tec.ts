@@ -22,7 +22,7 @@ const ANTES = `<div class="fundo"></div><canvas class="solto" aria-hidden="true"
   </div>`;
 const DEPOIS = `<p class="sr" aria-live="polite"></p>
   <canvas class="festa" aria-hidden="true"></canvas>`;
-const DENTRO = {conv: `<p class="pedido" aria-hidden="true"><b>Você</b><span class="q"></span><span class="env"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></span></p><p class="resp" aria-hidden="true"><img src="{B}../seven-symbol.png" alt="" width="18" height="18"><b>Seven</b><span></span></p><div class="chips" role="group" aria-label="Pedidos para o estagiário"></div>`};
+const DENTRO = {conv: `<p class="pedido" aria-hidden="true"><b>Você</b><span class="q"></span><span class="ferr"><i class="mais">+</i><i class="modelo"><img src="{B}../seven-symbol.png" alt="" width="14" height="14">Estagiário de IA</i></span><span class="env"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></span></p><p class="resp" aria-hidden="true"><img src="{B}../seven-symbol.png" alt="" width="18" height="18"><b>Seven</b><span></span></p><div class="chips" role="group" aria-label="Pedidos para o estagiário"></div>`};
 
 export function hero(sec, PASTA) {
   const VIDA = vida(sec), {addEventListener, noSec, setTimeout, requestAnimationFrame, IntersectionObserver, naTela} = VIDA;

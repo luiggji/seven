@@ -17,7 +17,7 @@ export function Como() {
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start 75%', 'end 55%'] })
   const w = useSpring(useTransform(scrollYProgress, [0, 1], [0, 1]), { stiffness: 120, damping: 30 })
   return (
-    <Section id="como" label="Como trabalhamos">
+    <Section id="como" label="Como trabalhamos" tone="claro">
       <SH k="Como trabalhamos" title={<>Do primeiro clique <span className="serif text-acc">à entrega.</span></>} lead="Quatro etapas, sempre na mesma ordem. Sem surpresa no preço e sem pedir o que não vamos usar." />
       <div ref={ref} className="relative mt-16">
         <div className="absolute left-0 right-0 top-[22px] hidden h-px bg-line md:block" aria-hidden="true" />
