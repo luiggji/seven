@@ -125,7 +125,7 @@ const MOMENTOS: { k: string; t: string; d: string; trava: string; passos: { f: '
 ]
 function Momentos({ onRaioX }: { onRaioX: () => void }) {
   return (
-    <Section id="por-onde" label="Por onde começar">
+    <Section id="por-onde" label="Por onde começar" tone="claro">
       <SH k="Por onde começar" title={<>O caminho certo depende <span className="serif text-acc">do seu momento.</span></>} lead="Escolha a frase que mais parece com o seu escritório hoje. A rota sai de onde ele trava e mostra por onde começar e o que vem depois." />
       <Rota itens={MOMENTOS} onRaioX={onRaioX} />
     </Section>
@@ -262,7 +262,7 @@ function ComoPaga() {
     { n: 'Site profissional', d: 'Uma página para cada área de atuação', v: brl(lp(PK.site1.p)), s: `+ ${brl(PK.site1.m || 0)}/mês`, r: 'presenca' },
   ]
   return (
-    <Section id="investimento" label="Quanto custa">
+    <Section id="investimento" label="Quanto custa" tone="azul">
       <div className="grid gap-12 lg:grid-cols-[.8fr_1.2fr] lg:items-start">
         <div>
           <SH className="md:grid-cols-1" k="Quanto custa" title={<>Você sabe o valor <span className="serif text-acc">antes de começar.</span></>} lead="Os valores de partida das frentes da Seven, sem “sob consulta”." />

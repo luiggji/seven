@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { ArrowLeft, ArrowRight, Check, CheckCheck, Copy, MessageCircle, Plus, ShoppingBag, Trash2, X } from 'lucide-react'
-import { EASE, Section, SH } from '@/components/ui/kit'
+import { EASE, Section, SH, type Tom } from '@/components/ui/kit'
 import { abreWhats, codigo, fmtTel, guarda, quemAtende, temWhats, waLink } from '@/lib/whats'
 import { LANC, MAN, PK, SEVEN, TABS, brl, dEnd, lancOn, metodos, nm, today, type Pkg } from '@/data/catalog'
 import { cart, itM, itName, itP, itT, totals, track, useCart, type Item } from '@/data/cart'
@@ -52,13 +52,13 @@ export function PriceCard({ p, feat, i }: { p: Pkg; feat: boolean; i: number }) 
   )
 }
 
-export function Precos({ only, k = 'Preços', title, id = 'precos' }: { only?: string[]; k?: string; title?: React.ReactNode; id?: string }) {
+export function Precos({ only, k = 'Preços', title, id = 'precos', tone }: { only?: string[]; k?: string; title?: React.ReactNode; id?: string; tone?: Tom }) {
   const tabs = only ? TABS.filter(t => only.includes(t.k)) : TABS
   const [tab, setTab] = useState(tabs[0].k)
   useEffect(() => { const f = (e: Event) => { const x = (e as CustomEvent).detail; if (tabs.some(t => t.k === x)) setTab(x) }; addEventListener('seven:tab', f); return () => removeEventListener('seven:tab', f) }, [tabs])
   const T = tabs.find(t => t.k === tab) || tabs[0]
   return (
-    <Section id={id} label="Preços">
+    <Section id={id} label="Preços" tone={tone}>
       <SH k={k} title={title || <>Preço na tela. <span className="serif text-acc">Sem “sob consulta”.</span></>}
         lead={lancOn() ? `Os pagamentos únicos estão com ${LANC.pct}% de desconto até ${dEnd()}; o preço riscado é o valor normal. Mensalidades à parte, sempre informadas.` : 'Pagamentos únicos e mensalidades sempre informados antes da compra.'} />
       {tabs.length > 1 && (

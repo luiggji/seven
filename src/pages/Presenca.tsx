@@ -1,12 +1,11 @@
-import { useEffect, useRef, useState } from 'react'
-import { motion, useScroll } from 'motion/react'
-import { DatabaseBackup, MapPin, MessageCircle, PenLine, RefreshCw, Search, Server, ShieldCheck } from 'lucide-react'
+import { motion } from 'motion/react'
+import { DatabaseBackup, PenLine, RefreshCw, Server, ShieldCheck } from 'lucide-react'
 import { Section, SH, reveal } from '@/components/ui/kit'
 import { OrcChamada } from '@/components/Orcamento'
-import { SearchMap } from '@/components/visuals'
 import { Faq } from '@/components/Faq'
 import { OtherFronts } from '@/components/fronts'
-import { AreasPaginas, Arrumacao, Identidade, OAB } from '@/components/presenca'
+import { Identidade, OAB } from '@/components/presenca'
+import { AnatomiaFicha, CaminhoCelular, SitePorArea } from '@/components/presenca2'
 import { Precos } from '@/components/Shop'
 import { href } from '@/lib/router'
 import { PK, brl } from '@/data/catalog'
@@ -27,49 +26,6 @@ function Hero() {
   )
 }
 
-const CAMINHO: [typeof Search, string, string][] = [
-  [Search, 'A pessoa pesquisa', 'Procura um advogado da sua área na cidade, ou pesquisa o seu nome antes de ligar.'],
-  [MapPin, 'Encontra os dados certos', 'A ficha no Google mostra endereço, horário, telefone e o caminho até o seu site.'],
-  [MessageCircle, 'Fala com você', 'A página leva direto ao seu WhatsApp. Sem formulário perdido, sem ligação sem resposta.'],
-]
-// os três passos numa trilha: a linha se preenche com a rolagem e cada passo acende quando ela chega
-function Trilha() {
-  const ref = useRef<HTMLOListElement>(null)
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start 75%', 'end 55%'] })
-  const [p, setP] = useState(0)
-  useEffect(() => scrollYProgress.on('change', v => setP(v)), [scrollYProgress])
-  return (
-    <ol ref={ref} className="relative mt-10 grid gap-2 pl-0">
-      <span aria-hidden="true" className="absolute bottom-10 left-[29px] top-10 w-px bg-line2" />
-      <motion.span aria-hidden="true" className="absolute left-[29px] top-10 w-px origin-top bg-acc" style={{ height: 'calc(100% - 80px)', scaleY: scrollYProgress }} />
-      {CAMINHO.map(([I, t, d], j) => {
-        const on = p >= j * 0.42
-        return (
-          <li key={t} className={`group relative flex gap-5 rounded-2xl p-3 transition-colors duration-500 ${on ? '' : 'opacity-55'}`}>
-            <span className={`relative z-10 grid size-[58px] shrink-0 place-items-center rounded-full border transition-all duration-500 ${on ? 'border-acc/60 bg-card text-acc shadow-[0_0_0_6px_color-mix(in_srgb,var(--acc)_14%,transparent),0_0_30px_color-mix(in_srgb,var(--acc)_40%,transparent)]' : 'border-line bg-card text-mut'}`}><I className="size-[20px]" /></span>
-            <span className="pt-2"><span className="block text-[18px] font-medium text-ink">{t}</span><span className="mt-1 block max-w-[40ch] text-[15px] leading-relaxed text-ink2">{d}</span></span>
-          </li>
-        )
-      })}
-    </ol>
-  )
-}
-function Caminho() {
-  return (
-    <Section id="caminho" label="O caminho de quem procura">
-      <div className="grid gap-12 lg:grid-cols-[.9fr_1.1fr] lg:items-center">
-        <div>
-          <SH className="md:grid-cols-1" k="O caminho de quem procura" title={<>Três passos entre a dúvida <span className="serif text-acc">e a sua conversa.</span></>} />
-          <Trilha />
-        </div>
-        <motion.div {...reveal(0.1)} className="map-scope overflow-hidden rounded-[32px] border border-line" style={{ boxShadow: 'var(--shadow)' }}>
-          <SearchMap className="h-[520px] w-full" />
-        </motion.div>
-      </div>
-    </Section>
-  )
-}
-
 /* ───────── O que a mensalidade cobre ───────── */
 const COBRE: [typeof Server, string, string][] = [
   [Server, 'Hospedagem', 'O site ou a página no ar, rápido no celular.'],
@@ -86,7 +42,7 @@ function Mensalidade() {
     ['Gestão do Perfil no Google, opcional', `${brl(PK.gmb.m || 0)}/mês`],
   ]
   return (
-    <Section id="mensalidade" label="O que a mensalidade cobre">
+    <Section id="mensalidade" label="O que a mensalidade cobre" tone="azul">
       <div className="grid gap-12 lg:grid-cols-[1fr_1fr] lg:items-start">
         <div>
           <SH className="md:grid-cols-1" k="Mensalidade" title={<>O que a mensalidade <span className="serif text-acc">cobre.</span></>} lead="A mensalidade do site e da landing page mantém tudo no ar e em dia. A gestão do Google é outra coisa: é opcional e cuida das postagens, das fotos e das respostas às avaliações." />
@@ -113,11 +69,11 @@ export function PresencaPage() {
   return (
     <div data-mode="dark" className="bg-bg text-ink">
       <Hero />
-      <Caminho />
-      <Arrumacao />
-      <AreasPaginas />
+      <CaminhoCelular />
+      <AnatomiaFicha />
+      <SitePorArea />
       <Identidade />
-      <OrcChamada f="pr" id="orcamento" />
+      <OrcChamada f="pr" id="orcamento" tone="claro" />
       <Precos only={['pres', 'sites', 'marca']} id="pacotes" k="Pacotes de presença digital" title={<>Do Google ao site, <span className="serif text-acc">com preço na tela.</span></>} />
       <Mensalidade />
       <OAB />

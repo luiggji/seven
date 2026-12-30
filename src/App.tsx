@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { flushSync } from 'react-dom'
 import { AnimatePresence, LayoutGroup, motion } from 'motion/react'
 import Lenis from 'lenis'
 import { QS, recommend, rx } from '@/data/quiz'
@@ -27,11 +26,9 @@ export default function App({ initialRoute = '' as Route }: { initialRoute?: Rou
   const [answers, setAnswers] = useState<number[][]>([])
   const [done, setDone] = useState<number[][] | null>(null)
   const [phase, setPhase] = useState<Phase>(initialRoute ? 'site' : 'quiz')
-  const [mode, setMode] = useState<'light' | 'dark'>('dark')
   const lenis = useRef<Lenis | null>(null)
 
   useIso(() => {
-    setMode(document.documentElement.getAttribute('data-mode') === 'dark' ? 'dark' : 'light')
     let saved: unknown = null
     try { saved = JSON.parse(localStorage.getItem(KEY) || 'null') } catch { /* sem armazenamento */ }
     if (valid(saved)) { setDone(saved); setAnswers(saved) }
@@ -101,19 +98,10 @@ export default function App({ initialRoute = '' as Route }: { initialRoute?: Rou
   }, [])
   const onReset = useCallback(() => { setAnswers([]); setDone(null); setPhase('quiz'); try { localStorage.removeItem(KEY) } catch { /* sem armazenamento */ } }, [])
   const openRaioX = useCallback(() => setPhase(done ? 'result' : 'quiz'), [done])
+  // qualquer botão do site pode abrir o Raio-X com o evento seven:raiox
+  useEffect(() => { const f = () => openRaioX(); addEventListener('seven:raiox', f); return () => removeEventListener('seven:raiox', f) }, [openRaioX])
   const toSite = useCallback(() => { setPhase('site'); if (done) track('raiox_continuar') }, [done])
   const onGo = useCallback((h: string) => { setPhase('site'); setTimeout(() => { location.hash = h }, 450) }, [])
-
-  const toggle = useCallback((e: React.MouseEvent) => {
-    const next = mode === 'dark' ? 'light' : 'dark'
-    const apply = () => { document.documentElement.setAttribute('data-mode', next); try { localStorage.setItem('seven-tema', next) } catch { /* sem armazenamento */ } setMode(next) }
-    const d = document as Document & { startViewTransition?: (f: () => void) => { ready: Promise<void> } }
-    if (!d.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return apply()
-    const x = e.clientX || innerWidth - 60, y = e.clientY || 36, r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))
-    d.startViewTransition(() => flushSync(apply)).ready.then(() => {
-      document.documentElement.animate({ clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] }, { duration: 650, easing: 'cubic-bezier(.16,1,.3,1)', pseudoElement: '::view-transition-new(root)' })
-    }).catch(() => {})
-  }, [mode])
 
   const R = useMemo(() => (done ? rx(done) : null), [done])
   const chip = phase === 'site' ? R : null
@@ -123,7 +111,7 @@ export default function App({ initialRoute = '' as Route }: { initialRoute?: Rou
   return (
     <LayoutGroup>
       <a href="#conteudo" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-card focus:px-4 focus:py-2 focus:text-ink">Pular para o conteúdo</a>
-      <Header R={chip} mode={mode} onToggle={toggle} onRaioX={openRaioX} route={route} tone={tone} lock={lock} />
+      <Header R={chip} onRaioX={openRaioX} route={route} tone={tone} lock={lock} />
       <main id="conteudo">
         <AnimatePresence mode="wait" initial={false}>
           <motion.div key={route || 'inicio'} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}>

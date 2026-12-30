@@ -40,7 +40,7 @@ const VIAS: { k: string; t: string; d: string; steps: [string, string][]; cta: [
 ]
 function ComoComprar() {
   return (
-    <Section id="como-comprar" label="Como comprar">
+    <Section id="como-comprar" label="Como comprar" tone="azul">
       <SH k="Como comprar" title={<>Do pedido ao pagamento, <span className="serif text-acc">tudo pelo WhatsApp.</span></>} lead="Sem cadastro e sem cartão no site. O pedido sai pronto daqui, a equipe confere e manda o link de pagamento." />
       <div className="mt-12 grid gap-3 lg:grid-cols-2">
         {VIAS.map((v, j) => (
@@ -97,7 +97,7 @@ export function PrecosPage() {
         </div>
       </Section>
 
-      <Section id="p-7box" label="7Box">
+      <Section id="p-7box" label="7Box" tone="claro">
         <SH k="7Box, software jurídico" title={<>Quatro planos. <span className="serif text-acc">15 dias grátis em todos.</span></>} lead="Mensais, sem fidelidade, com migração assistida em 7 dias e suporte humano. O teste grátis e a assinatura acontecem no site oficial do 7Box." />
         <div className="mt-12 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
           {BX_PLANS.map((p, j) => (
@@ -115,8 +115,8 @@ export function PrecosPage() {
         </div>
       </Section>
 
-      <Precos only={['tec']} id="p-tecnologia" k="Tecnologia" title={<>Estagiário de IA, <span className="serif text-acc">automações e aplicativos.</span></>} />
-      <Precos only={['pres', 'sites', 'marca']} id="p-presenca" k="Presença digital" title={<>Google, sites, marca <span className="serif text-acc">e campanhas.</span></>} />
+      <Precos only={['tec']} tone="azul" id="p-tecnologia" k="Tecnologia" title={<>Estagiário de IA, <span className="serif text-acc">automações e aplicativos.</span></>} />
+      <Precos only={['pres', 'sites', 'marca']} tone="claro" id="p-presenca" k="Presença digital" title={<>Google, sites, marca <span className="serif text-acc">e campanhas.</span></>} />
       <ComoComprar />
       <Faq group="geral" />
     </div>
