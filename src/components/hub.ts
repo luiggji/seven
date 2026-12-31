@@ -23,10 +23,11 @@ const cut = (o: Ctx, fn: () => void) => { o.globalCompositeOperation = 'destinat
 
 // os desenhos de cada produto, num quadro pequeno (98 unidades de largura) e lidos em pixels
 const SH: Record<string, (o: Ctx) => void> = {
-  // a mentora: a cabeça e os ombros
+  // o capelo da formatura: a tampa, um respiro, a faixa e a borla
   mentoria: (o) => {
-    circ(o, 0, -15, 15)
-    o.beginPath(); o.ellipse(0, 36, 32, 30, 0, Math.PI, 0); o.fill()
+    poly(o, [0, -31, 45, -14, 0, 3, -45, -14])
+    o.beginPath(); o.moveTo(-26, 9); o.lineTo(26, 9); o.lineTo(26, 22); o.quadraticCurveTo(0, 32, -26, 22); o.closePath(); o.fill()
+    rr(o, 31, -14, 5, 28, 2); rr(o, 27, 12, 13, 12, 3)
   },
   // o cofre
   caixa: (o) => {
@@ -36,10 +37,11 @@ const SH: Record<string, (o: Ctx) => void> = {
     cut(o, () => { circ(o, -2, -1, 3.5); o.fillRect(22, -16, 6, 30) })
     rr(o, -28, 30, 14, 8, 2); rr(o, 14, 30, 14, 8, 2)
   },
-  // o 7 do Seven, o mesmo símbolo do logo
+  // o 7 do 7Box, com as cores do logo (amarelo e lilás)
   '7box': (o) => {
-    o.save(); o.scale(0.4, 0.4); o.translate(-100, -102)
-    ;[[3, 69, 51, 15, 198, 3, 136, 48], [56, 124, 136, 50, 131, 124, 53, 198], [136, 48, 198, 4, 177, 79, 131, 124]].forEach(q => poly(o, q))
+    o.save(); o.scale(0.052, 0.052); o.translate(-751, -600)
+    o.fillStyle = '#F9DB5B'; o.beginPath(); o.moveTo(1412, 123); o.lineTo(1394, 88); o.lineTo(90, 88); o.lineTo(357, 494); o.lineTo(478, 476); o.lineTo(429, 287); o.lineTo(1089, 287); o.lineTo(679, 1026); o.lineTo(777, 1199); o.closePath(); o.fill()
+    o.fillStyle = '#C6A1F8'; o.beginPath(); o.moveTo(819, 447); o.lineTo(626, 447); o.lineTo(477, 689); o.lineTo(572, 878); o.closePath(); o.fill()
     o.restore()
   },
   // as barras que sobem
@@ -144,15 +146,22 @@ export function initHub(sec: HTMLElement, items: HubItem[]) {
     o.fillStyle = '#fff'
     ;(SH[key] || SH.site)(o)
     const data = o.getImageData(0, 0, offc.width, offc.height).data
-    const m = new Uint8Array(N)
+    const m = new Uint8Array(N), cor = new Uint8Array(N)
     for (let r = 0; r < ROWS; r += 1) for (let c = 0; c < COLS; c += 1) {
-      let sum = 0
-      for (let y = 0; y < 8; y += 1) for (let x = 0; x < 8; x += 1) sum += data[((r * 8 + y) * offc.width + c * 8 + x) * 4 + 3]
-      m[r * COLS + c] = sum / (64 * 255) > 0.42 ? 1 : 0
+      let sum = 0, R = 0, Gs = 0, B = 0
+      for (let y = 0; y < 8; y += 1) for (let x = 0; x < 8; x += 1) { const k = ((r * 8 + y) * offc.width + c * 8 + x) * 4, a2 = data[k + 3]; sum += a2; R += data[k] * a2; Gs += data[k + 1] * a2; B += data[k + 2] * a2 }
+      const i = r * COLS + c
+      m[i] = sum / (64 * 255) > 0.42 ? 1 : 0
+      if (m[i] && Math.min(R, Gs, B) / sum < 225) {
+        // célula colorida (um logo com cores): guarda a cor média
+        cor[i] = 1; const k = (0.78 + jit[i] * 0.22) * (0.55 + 0.45 * fade[i])
+        imgCol[i * 3] = (R / sum) * k; imgCol[i * 3 + 1] = (Gs / sum) * k; imgCol[i * 3 + 2] = (B / sum) * k
+      }
     }
     const ty = new Uint8Array(N)
     for (let i = 0; i < N; i += 1) {
       if (!m[i]) continue
+      if (cor[i]) { ty[i] = 3; continue }
       const c = i % COLS, r = (i / COLS) | 0
       const edge = (c > 0 && !m[i - 1]) || (c < COLS - 1 && !m[i + 1]) || (r > 0 && !m[i - COLS]) || (r < ROWS - 1 && !m[i + COLS])
       ty[i] = edge ? 2 : 1

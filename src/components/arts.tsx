@@ -335,3 +335,18 @@ export function PresArt3({ className = '' }: P) {
     </svg>
   )
 }
+
+/* 7Box, versão 4 (V21): o banner da marca, minimalista. O degradê roxo do 7Box, a luz suave por trás e o logo no
+   meio; numa faixa bem estreita fica só o 7. No hover a luz cresce e passa um brilho pelo logo. */
+export function BoxBrand({ className = '' }: P) {
+  return (
+    <div className={`bxb absolute inset-0 overflow-hidden ${className}`} aria-hidden="true">
+      <span className="absolute inset-0" style={{ background: 'linear-gradient(150deg, #3B2B92 0%, #241A66 42%, #130C33 100%)' }} />
+      <span className="bxb-luz absolute left-1/2 top-[36%] size-[560px] -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ background: 'radial-gradient(closest-side, rgba(198,161,248,.42), rgba(124,92,255,.14) 55%, transparent)' }} />
+      <span className="bxb-grade absolute inset-0" />
+      <img src="assets/7box-logo.svg" alt="" className="bxb-logo absolute left-1/2 top-[36%] w-[min(64%,300px)] -translate-x-1/2 -translate-y-1/2" />
+      <span className="bxb-7 absolute left-1/2 top-[36%] w-[46%] max-w-[64px] -translate-x-1/2 -translate-y-1/2"><BoxMark className="w-full" /></span>
+      <span className="bxb-brilho absolute inset-0" />
+    </div>
+  )
+}

@@ -1,6 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useInView } from 'motion/react'
-import { Check, CheckCheck, ChevronDown, Clock, Globe, MapPin, MessageCircle, Navigation, Phone, Search, Star } from 'lucide-react'
+import { ArrowRight, Check, CheckCheck, ChevronDown, Clock, Globe, MapPin, MessageCircle, Navigation, Phone, Search, Star } from 'lucide-react'
+import { PK, brl } from '@/data/catalog'
+import { openOrc } from '@/components/Orcamento'
 import { EASE, Section, SH, reveal } from '@/components/ui/kit'
 import { Iphone } from '@/components/ui/magic'
 
@@ -103,7 +105,7 @@ export function CaminhoCelular() {
   return (
     <Section id="caminho" label="O caminho de quem procura" className="overflow-x-clip">
       <SH k="O caminho de quem procura" title={<>Do Google ao seu WhatsApp, <span className="serif text-acc">em quatro toques.</span></>} lead="É o caminho que a Seven arruma de ponta a ponta: a ficha, a página da área e a conversa. Cada toque leva ao próximo, sem a pessoa se perder." />
-      <div ref={view} className="mt-14 grid items-center gap-12 [&>*]:min-w-0 lg:grid-cols-[1fr_minmax(0,360px)_1fr] lg:gap-10">
+      <div ref={view} className="mt-14 grid items-center gap-12 [&>*]:min-w-0 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-16">
         <ol className="grid gap-2 lg:col-start-1" onMouseLeave={() => setPin(false)}>
           {PASSOS.map((p, j) => (
             <li key={p.t}>
@@ -115,7 +117,7 @@ export function CaminhoCelular() {
             </li>
           ))}
         </ol>
-        <div className="relative mx-auto w-[min(100%,300px)] lg:col-start-2">
+        <div className="relative mx-auto w-[min(100%,248px)] lg:col-start-2">
           <div aria-hidden="true" className="absolute -inset-16 -z-10 rounded-full opacity-70 blur-3xl" style={{ background: 'radial-gradient(closest-side, rgba(124,92,255,.35), transparent)' }} />
           <Iphone>
             <AnimatePresence mode="popLayout" initial={false}>
@@ -124,7 +126,6 @@ export function CaminhoCelular() {
             {toque && <motion.span key={`t${i}`} aria-hidden="true" className="pointer-events-none absolute z-10 size-9 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#7C5CFF] bg-[#7C5CFF]/25" style={{ left: `${toque[0]}%`, top: `${toque[1]}%` }} initial={{ opacity: 0, scale: 1.6 }} animate={{ opacity: [0, 1, 1, 0], scale: [1.6, 1, 0.85, 1.4] }} transition={{ delay: 2.6, duration: 1, times: [0, 0.3, 0.55, 1] }} />}
           </Iphone>
         </div>
-        <p className="hidden max-w-[34ch] text-[14.5px] leading-relaxed text-ink2 lg:col-start-3 lg:block">Quem procura advogado decide rápido. Se a ficha está pela metade ou o site manda para a página inicial, ela volta para a busca e chama outro escritório.</p>
       </div>
     </Section>
   )
@@ -302,5 +303,57 @@ export function NestaPagina({ base, itens }: { base: string; itens: [string, str
         ))}
       </div>
     </nav>
+  )
+}
+
+/* ───────── V21: do pedido ao ar. Os passos reais da contratação e, por serviço, o que ter em mãos e o prazo médio
+   (só onde ele existe na tabela de orçamento). Entrou no lugar do bloco de orçamento, que repetia os preços. ───────── */
+const ETAPAS: [string, string][] = [
+  ['Você escolhe e envia o pedido', 'Pela sacola, que manda o pedido já escrito para o WhatsApp da Seven.'],
+  ['Paga pelo link', 'A equipe confere e responde com o link da InfinitePay: Pix ou cartão em até 12x.'],
+  ['Manda o material', 'O que cada serviço pede está ao lado. Quanto antes chega, antes fica pronto.'],
+  ['A Seven entrega e liga tudo', 'Ficha, página e WhatsApp conectados, cada um levando ao próximo.'],
+]
+const SERV: { k: string; t: string; need: string[]; prazo?: string; m?: string; orc?: string }[] = [
+  { k: 'google', t: 'Perfil no Google', need: PK.google.need, m: `gestão mensal opcional, ${brl(PK.gmb.m || 0)}/mês` },
+  { k: 'landing', t: 'Landing page', need: PK.landing.need, m: `mensalidade de ${brl(PK.landing.m || 0)}/mês` },
+  { k: 'site', t: 'Site', need: PK.site2.need, prazo: 'Prazo médio: 2 a 3 semanas no Essencial, 3 a 5 no Profissional e 5 a 8 no Avançado.', m: `mensalidade a partir de ${brl(PK.site1.m || 0)}/mês`, orc: 'site' },
+  { k: 'marca', t: 'Identidade visual', need: PK.marca1.need },
+]
+export function DoPedidoAoAr() {
+  const [k, setK] = useState(0)
+  const S = SERV[k]
+  return (
+    <Section id="entrega" label="Do pedido ao ar">
+      <SH k="Do pedido ao ar" title={<>O que acontece <span className="serif text-acc">depois do pedido.</span></>} lead="Quatro passos, com o preço que você viu na tela, e o que cada serviço pede para começar." />
+      <div className="mt-14 grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-16">
+        <ol className="relative grid gap-7 border-l border-line pl-8">
+          {ETAPAS.map(([t, d], j) => (
+            <motion.li key={t} {...reveal(j * 0.06)} className="relative">
+              <span className="absolute -left-[45px] top-0 grid size-[26px] place-items-center rounded-full border border-line2 bg-bg text-[12.5px] font-medium tabular-nums text-ink">{j + 1}</span>
+              <p className="text-[18px] font-medium tracking-[-0.015em] text-ink">{t}</p>
+              <p className="mt-1 max-w-[46ch] text-[15px] leading-relaxed text-ink2">{d}</p>
+            </motion.li>
+          ))}
+        </ol>
+        <div className="rounded-[26px] border border-line bg-card p-6 sm:p-7">
+          <p className="text-[13.5px] text-mut">O que ter em mãos</p>
+          <div role="tablist" aria-label="Serviço" className="mt-3 flex flex-wrap gap-1.5">
+            {SERV.map((x, j) => <button key={x.k} type="button" role="tab" aria-selected={k === j} onClick={() => setK(j)} className={`h-9 rounded-full border px-3.5 text-[13.5px] transition-colors ${k === j ? 'border-ink bg-ink text-bg' : 'border-line2 text-ink2 hover:text-ink'}`}>{x.t}</button>)}
+          </div>
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div key={S.k} role="tabpanel" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.25, ease: EASE }} className="mt-6">
+              <ul className="grid gap-3">{S.need.map(n => <li key={n} className="flex items-start gap-2.5 text-[15.5px] text-ink"><Check className="mt-1 size-4 shrink-0 text-acc" />{n}</li>)}</ul>
+              <div className="mt-6 grid gap-1.5 border-t border-line pt-5 text-[14px] leading-snug text-ink2">
+                {S.prazo && <p className="flex items-start gap-2"><Clock className="mt-0.5 size-4 shrink-0 text-mut" />{S.prazo}</p>}
+                {S.m && <p className="pl-6">{S.m.replace(/^./, c => c.toUpperCase())}.</p>}
+                {!S.prazo && <p className={S.m ? 'pl-6' : ''}>O prazo é combinado no pedido, conforme o material.</p>}
+              </div>
+              {S.orc && <button type="button" onClick={() => openOrc(S.orc)} className="mt-5 inline-flex items-center gap-1.5 text-[14.5px] font-medium text-ink underline decoration-line2 underline-offset-4 hover:decoration-ink">Não sabe qual site? Calcule o orçamento<ArrowRight className="size-4" /></button>}
+            </motion.div>
+          </AnimatePresence>
+        </div>
+      </div>
+    </Section>
   )
 }

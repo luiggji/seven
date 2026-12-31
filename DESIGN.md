@@ -149,3 +149,17 @@ Valem no lugar das regras de hero das revisões anteriores para estas três pág
 - O dia vive só dentro da hero: quando ela sai de tela, o pé escurece até o fundo do site, e a faixa "Continue pela Seven" segue escura, como nas outras páginas (V20).
 - O título começa na mesma altura das outras heroes (`--h1t`), e o texto do dia ocupa exatamente o lugar do texto da noite.
 - **Desfecho (31/12/2026):** com o dia assentado, as rachaduras que brilhavam em roxo no escuro se fecham em ouro, como no kintsugi. O ouro nasce no canto do olho, onde nascia o farol, desce pelo rosto, passa por baixo do lenço e se espalha pelo peito. Depois um reflexo de sol passa pela frase, pelo botão e pelo ouro. Em repouso, só um brilho leve no ouro, de tempos em tempos. Ouro só na pedra e nesse reflexo: não vira cor de botão nem de texto.
+
+## V21 (31/12/2026, revisão do Luiggi)
+- Página do 7Box: só o hero da Justiça (PR #12), os três banners das outras frentes e o rodapé.
+- Banner do 7Box nas frentes da home: só o logo, sobre o degradê roxo da marca. Em faixa baixa (celular e tablet) o logo vai para a direita, centrado na altura.
+- Tailwind v4 posiciona com a propriedade `translate`. Regra de CSS nunca soma `transform: translate(...)` a um elemento que já usa `-translate-*`: no hover usa só `scale`, e para reposicionar troca o `translate`.
+- `id` de gradiente em SVG que aparece mais de uma vez na página vem de `useId`. Um id repetido dentro de um menu escondido apaga o desenho nas outras cópias.
+- Hub: o card da Mentoria é um capelo cheio, e o do 7Box é o símbolo do 7Box nas cores dele.
+- Hero da Tecnologia: a conversa roda em loop sozinha (escreve, pede a assinatura, passa para o próximo pedido). As sugestões continuam escondidas.
+- Redação ("Como funciona" da Tecnologia): nada preso à rolagem. Cartões que ligam e desligam as fontes (modelo, timbrado, dados do caso) e o tipo de peça; a folha se reescreve na hora e mostra lacunas quando falta um dado. Do tablet em diante, cartões e folha ficam lado a lado; o chip com feixes só a partir de 1280 px.
+- Sob medida: dois banners largos alternados, cada um com resultado no título, três ganhos, preço de entrada com o que vem depois, a frase do preço fechado e dois botões (orçamento e sacola). Animação em 7/12 da largura.
+- Presença: celular do caminho com 248 px de largura. O bloco de orçamento, que repetia os preços, deu lugar a "Do pedido ao ar" (os quatro passos reais e o que cada serviço pede, com prazo médio só onde ele existe na tabela).
+- Perguntas frequentes: perguntas como o cliente faz, resposta direta, números vindos do catálogo (nunca digitados à mão).
+- Política de cookies em página própria (`#/cookies`), no mesmo padrão da privacidade e dos termos, com a lista real do que o site guarda no navegador. Hoje não há ferramenta de medição instalada, e a página diz isso.
+- Responsividade conferida sem rolagem lateral em 360, 390, 430, 768, 820, 960, 1024, 1152, 1280, 1440, 1920 e 2560 px (960 e 1152 equivalem ao zoom de 150% e 125% numa tela de 1440).
