@@ -5,7 +5,7 @@ import { OrcChamada } from '@/components/Orcamento'
 import { Faq } from '@/components/Faq'
 import { OtherFronts } from '@/components/fronts'
 import { Identidade, OAB } from '@/components/presenca'
-import { AnatomiaFicha, CaminhoCelular, SitePorArea } from '@/components/presenca2'
+import { AnatomiaFicha, CaminhoCelular, NestaPagina, SitePorArea } from '@/components/presenca2'
 import { Precos } from '@/components/Shop'
 import { href } from '@/lib/router'
 import { PK, brl } from '@/data/catalog'
@@ -42,7 +42,7 @@ function Mensalidade() {
     ['Gestão do Perfil no Google, opcional', `${brl(PK.gmb.m || 0)}/mês`],
   ]
   return (
-    <Section id="mensalidade" label="O que a mensalidade cobre" tone="azul">
+    <Section id="mensalidade" label="O que a mensalidade cobre">
       <div className="grid gap-12 lg:grid-cols-[1fr_1fr] lg:items-start">
         <div>
           <SH className="md:grid-cols-1" k="Mensalidade" title={<>O que a mensalidade <span className="serif text-acc">cobre.</span></>} lead="A mensalidade do site e da landing page mantém tudo no ar e em dia. A gestão do Google é outra coisa: é opcional e cuida das postagens, das fotos e das respostas às avaliações." />
@@ -65,16 +65,20 @@ function Mensalidade() {
   )
 }
 
+const NAV: [string, string][] = [['caminho', 'O caminho'], ['anatomia', 'Google'], ['paginas', 'Site por área'], ['identidade', 'Marca'], ['pacotes', 'Preços'], ['orcamento', 'Orçamento'], ['mensalidade', 'Mensalidade'], ['perguntas', 'Perguntas']]
+
 export function PresencaPage() {
   return (
     <div data-mode="dark" className="bg-bg text-ink">
       <Hero />
+      <NestaPagina base="presenca" itens={NAV} />
       <CaminhoCelular />
       <AnatomiaFicha />
       <SitePorArea />
       <Identidade />
-      <OrcChamada f="pr" id="orcamento" tone="claro" />
+      {/* os preços vêm antes do orçamento: quem já sabe o que quer contrata; quem não sabe, calcula logo abaixo */}
       <Precos only={['pres', 'sites', 'marca']} id="pacotes" k="Pacotes de presença digital" title={<>Do Google ao site, <span className="serif text-acc">com preço na tela.</span></>} />
+      <OrcChamada f="pr" id="orcamento" />
       <Mensalidade />
       <OAB />
       <Faq group="presenca" k="Presença digital, perguntas" title={<>Antes de <span className="serif text-acc">aparecer.</span></>} />

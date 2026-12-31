@@ -410,7 +410,18 @@ const CHIP: Record<string, string> = {
   intel: 'Onde o dinheiro escapou no mês', estag: 'Minuta pronta para revisar', auto: 'Consulta marcada sozinha',
   google: 'Achado por quem busca na cidade', site: 'Mensagem chegando no WhatsApp',
 }
-const HUB: HubItem[] = ITENS.map((x, j) => ({ t: x.n, d: x.d, s: x.id, c: CHIP[x.id] || '', side: j < 4 ? 0 : 1 }))
+// a cara de cada produto no hub: paleta da tela (escuro, meio, claro), borda do desenho e destaque do cartão
+const CARA: Record<string, Pick<HubItem, 'a' | 'p' | 'e' | 'img' | 'solid'>> = {
+  mentoria: { a: '#E8B49A', p: [[92, 30, 52], [168, 86, 106], [226, 172, 142]], e: [255, 236, 226], img: 'assets/ellen-avatar.webp' },
+  caixa: { a: '#F2C14E', p: [[74, 50, 14], [176, 128, 40], [246, 214, 130]], e: [255, 244, 220] },
+  '7box': { a: '#F9DB5B', p: [[40, 26, 110], [98, 72, 210], [198, 161, 248]], e: [249, 219, 91], solid: true },
+  intel: { a: '#5EE0C8', p: [[10, 56, 66], [28, 146, 156], [140, 230, 210]], e: [226, 255, 248] },
+  estag: { a: '#B4A7FF', p: [[58, 40, 168], [128, 104, 255], [116, 168, 255]], e: [236, 232, 255] },
+  auto: { a: '#6CC4FF', p: [[14, 48, 118], [40, 120, 230], [110, 220, 255]], e: [228, 246, 255] },
+  google: { a: '#6EE7A0', p: [[14, 66, 46], [38, 156, 98], [150, 230, 170]], e: [232, 255, 240] },
+  site: { a: '#FF9E8A', p: [[98, 28, 48], [226, 88, 108], [255, 180, 150]], e: [255, 238, 232] },
+}
+const HUB: HubItem[] = ITENS.map((x, j) => ({ t: x.n, d: x.d, s: x.id, c: CHIP[x.id] || '', side: j < 4 ? 0 : 1, f: x.fn, fk: x.f, ...CARA[x.id] }))
 
 export function Ecossistema() {
   const sec = useRef<HTMLElement>(null)
@@ -432,12 +443,13 @@ export function Ecossistema() {
         <motion.h2 id="h-eco" initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.9, ease: EASE }} className="mt-4 text-[clamp(40px,5.6vw,80px)] font-medium leading-[1] tracking-[-0.05em]">Oito produtos, <span className="serif text-acc">um caminho só.</span></motion.h2>
         <p className="mx-auto mt-5 max-w-[52ch] text-[17px] leading-relaxed text-ink2">Educação, software, tecnologia e presença ligados num lugar só. Passe o mouse num produto para ver o que ele faz.</p>
       </div>
-      <div className="cx mt-16 md:mt-24" data-cx>
+      <div className="cx mt-16 md:mt-24" data-cx style={{ ['--cx-a' as string]: CARA[it.id].a }}>
         <ul className="cx-side cx-l" aria-label="Educação e software">{ITENS.slice(0, 4).map((x, j) => nome(x, j))}</ul>
-        <article className="cx-card">
+        <article className="cx-card" data-f={it.f}>
           <i className="cx-plug cx-pl" aria-hidden="true" /><i className="cx-plug cx-pr" aria-hidden="true" />
           <div className="cx-screen"><canvas className="cx-px" aria-hidden="true" /><span className="cx-chip is-on" aria-hidden="true"><i /><b>{CHIP[it.id]}</b></span></div>
           <div className="cx-info" id="cx-info" aria-live="polite">
+            <p className="cx-f">{it.fn}</p>
             <h3 className="cx-t">{it.n}</h3>
             <p className="cx-d">{it.d}</p>
             <a className="cx-go" href={it.href} target={it.ext ? '_blank' : undefined} rel={it.ext ? 'noopener' : undefined}>Conhecer<ArrowUpRight aria-hidden="true" /></a>

@@ -37,7 +37,7 @@ export function Arrumacao() {
   const pct = Math.round(30 + n * 14)
   const ok = (j: number) => n > j
   return (
-    <Section id="anatomia" label="O que a gente arruma" tone="claro">
+    <Section id="anatomia" label="O que a gente arruma">
       <div ref={view} className="grid gap-12 lg:grid-cols-[1fr_minmax(0,460px)] lg:items-center lg:gap-20">
         <div>
           <SH className="md:grid-cols-1" k="O que a gente arruma" title={<>Da ficha esquecida <span className="serif text-acc">à ficha completa.</span></>} lead="A mesma ficha do Google, antes e depois. Cada linha é uma coisa que a Seven arruma, e a ficha muda na hora." />
@@ -257,7 +257,7 @@ export function Identidade() {
   }, [inView, touched])
   const spring = { type: 'spring' as const, stiffness: touched ? 900 : 80, damping: touched ? 60 : 20 }
   return (
-    <Section id="identidade" label="Identidade visual" tone="azul">
+    <Section id="identidade" label="Identidade visual">
       <SH k="Identidade visual" title={<>Uma marca que se reconhece <span className="serif text-acc">de longe.</span></>} lead="Monograma, cores e letras pensados para o seu escritório e aplicados no site, no cartão, no WhatsApp e no Google. Arraste para comparar." />
       <motion.div {...reveal(0.06)} ref={box} className="relative mt-12 overflow-hidden rounded-[30px] border border-line" style={{ boxShadow: 'var(--shadow)' }}>
         <div className="relative h-[900px] md:h-[520px]">

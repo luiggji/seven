@@ -244,14 +244,6 @@ html.lock { overflow: hidden; }
 .frame { max-width: 1760px; margin-inline: auto; padding-inline: 20px; }
 @media (min-width: 768px) { .frame { padding-inline: clamp(40px, 3.6vw, 72px); } }
 
-/* tom das seções (V19): o site é sempre escuro. Umas seções viram ilhas claras (lavanda, cantos redondos, uma margem
-   pequena até a borda da tela) e outras ganham o degradê do preto para o azul-marinho. */
-[data-tom=claro] { background: var(--bg); color: var(--ink); margin-inline: 8px; border-radius: 32px; overflow: clip; }
-@media (min-width: 768px) { [data-tom=claro] { margin-inline: 14px; border-radius: 44px; } }
-[data-tom=claro] + [data-tom=claro] { margin-top: 14px; }
-[data-tom=azul] { isolation: isolate; }
-[data-tom=azul]::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(180deg, var(--bg) 0%, #0A1230 38%, #0C1840 62%, var(--bg) 100%); }
-[data-tom=azul]::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(60% 45% at 50% 55%, rgba(60, 110, 255, .10), transparent 70%); }
 
 /* banners do 7Box e da Presença (V18): a tela do sistema e o celular, que funcionam parados; no hover, um respiro */
 .bx4 .bx4-win, .pr4 .pr4-phone { transition: transform .9s cubic-bezier(.16,1,.3,1); }
@@ -325,3 +317,33 @@ html.lock { overflow: hidden; }
 @container (max-width: 220px) { .fb-c1, .fb-c2 { opacity: 0; transform: translate(-50%, -30px) scale(.7); } .fb-tag { transform: translateX(-50%) scale(.88); } }
 /* faixa baixa (celular, fechada): só o fundo; o ícone e o nome já estão no cartão */
 @container (max-height: 240px) { .fb-icon, .fb-card, .fb-tag, .fb-ficha, .fb-mainpin, .fb-glow, .fb-ring, .fb-pin { display: none; } }
+/* banners 3D (V20): a tampa do 7Box e as plaquinhas sobem no hover; o alfinete flutua e o anel do chão pulsa */
+.bx3d .bx-lid, .bx3d .bx-card, .bx3d .bx-sun, .bx3d .bx-beam { transition: transform .9s cubic-bezier(.16,1,.3,1), opacity .7s; }
+.bx3d .bx-card { opacity: .0; transform: translateY(14px); }
+.group:hover .bx3d .bx-lid { transform: translate(34px, -22px) rotate(4deg); transform-origin: 240px 80px; }
+.group:hover .bx3d .bx-card { opacity: 1; transform: translateY(-6px); transition-delay: var(--d, 0s); }
+.group:hover .bx3d .bx-beam { opacity: .8; }
+.bx3d .bx-sun { animation: bxsun 3s ease-in-out infinite; transform-origin: center; transform-box: fill-box; }
+@keyframes bxsun { 50% { opacity: .65; } }
+.pr3d .pr-pin { animation: prpin 3.2s ease-in-out infinite; }
+@keyframes prpin { 50% { transform: translateY(-6px); } }
+.pr3d .pr-ring { transform-box: fill-box; transform-origin: center; animation: prring 2.6s ease-out infinite; }
+@keyframes prring { 0% { transform: scale(.6); opacity: .9; } 100% { transform: scale(1.5); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .bx3d .bx-sun, .pr3d .pr-pin, .pr3d .pr-ring { animation: none; } }
+
+/* páginas de privacidade e termos (V20): texto longo e legível */
+.lg-doc section { scroll-margin-top: 110px; padding-top: 8px; }
+.lg-doc section + section { margin-top: 44px; padding-top: 36px; border-top: 1px solid var(--line); }
+.lg-doc h2 { font-size: clamp(22px, 2.2vw, 28px); font-weight: 500; letter-spacing: -.025em; line-height: 1.15; color: var(--ink); }
+.lg-doc p, .lg-doc li { font-size: 16px; line-height: 1.7; color: var(--ink2); }
+.lg-doc p { margin-top: 14px; }
+.lg-doc b { font-weight: 500; color: var(--ink); }
+.lg-doc ul, .lg-doc ol { margin-top: 14px; display: grid; gap: 10px; padding-left: 1.2em; }
+.lg-doc ul { list-style: disc; }
+.lg-doc ol { list-style: decimal; }
+.lg-doc li::marker { color: var(--acc); }
+.lg-tab { margin-top: 16px; display: grid; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+.lg-tab p { margin: 0; display: grid; grid-template-columns: 120px 1fr; gap: 16px; padding: 14px 18px; }
+.lg-tab p + p { border-top: 1px solid var(--line); }
+.lg-tab p span { color: var(--ink2); }
+@media (max-width: 560px) { .lg-tab p { grid-template-columns: 1fr; gap: 4px; } }
