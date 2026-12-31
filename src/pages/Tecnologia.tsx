@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useDark } from '@/lib/mode'
 import { AnimatePresence, LayoutGroup, motion, useInView, useMotionValueEvent, useScroll } from 'motion/react'
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, CalendarDays, Check, CheckCheck, FileSpreadsheet, FileText, Globe, Mail, MessageCircle, Plus, Smartphone, Stamp, UserRound, Workflow } from 'lucide-react'
-import { BR, Mono } from '@/components/presenca'
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, BarChart3, CalendarDays, Check, CheckCheck, FileSpreadsheet, FileText, Globe, Mail, MessageCircle, Plus, Smartphone, Stamp, UserRound, Wallet, Workflow } from 'lucide-react'
 import { EASE, Section, SH, reveal } from '@/components/ui/kit'
 import { Spot } from '@/components/ui/fx'
 import { AnimatedBeam } from '@/components/ui/beams'
@@ -236,8 +235,19 @@ function Montar() {
   const n = Math.max(1, areas.length), full = iaFull(n), now = lp(full), mo = iaMo(n)
   const { items } = useCart()
   const inCart = items.some(x => x.id === 'ia')
-  const tog = (a: string) => setAreas(s => (s.includes(a) ? s.filter(x => x !== a) : [...s, a]))
+  const [auto, setAuto] = useState(true)
+  const tog = (a: string) => { setAuto(false); setAreas(s => (s.includes(a) ? s.filter(x => x !== a) : [...s, a])) }
   const box = useRef<HTMLDivElement>(null), hub = useRef<HTMLDivElement>(null)
+  const stage = useRef<HTMLDivElement>(null)
+  const vivo = useInView(stage, { margin: '-20%' })
+  // sozinho, o estagiário vai ligando uma área por vez (e o preço sobe junto); com tudo ligado, espera e recomeça.
+  // O primeiro clique numa área para a demonstração e deixa a pessoa montar o dela.
+  useEffect(() => {
+    if (!auto || !vivo || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const cheio = areas.length >= AREAS.length
+    const t = setTimeout(() => setAreas(s => (s.length >= AREAS.length ? [AREAS[0]] : [...s, AREAS.find(x => !s.includes(x)) as string])), cheio ? 2800 : 1500)
+    return () => clearTimeout(t)
+  }, [areas, auto, vivo])
   const dark = useDark()
   const refs = useRef(AREAS.map(() => ({ current: null as HTMLButtonElement | null })))
   // cada área liga num pino do chip, no lado que fica de frente para ela
@@ -258,7 +268,7 @@ function Montar() {
     <Section id="montar" label="Monte o seu Estagiário de IA">
       <SH k="Monte o seu" title={<>Escolha as áreas. <span className="serif text-acc">Ele liga na hora.</span></>} lead={`Cada área a mais soma ${brl(IA.extra)} na implantação e ${brl(IA.mExtra)} na manutenção.`} />
       <div className="mt-14 grid gap-3 lg:grid-cols-[1.45fr_.55fr]">
-        <motion.div {...reveal()} className="stage stage-c relative overflow-hidden rounded-[30px] border border-line">
+        <motion.div ref={stage} {...reveal()} className="stage stage-c relative overflow-hidden rounded-[30px] border border-line">
           {/* fundo vivo: um sol de feixes atrás do núcleo, girando devagar, e estrelas */}
           <span aria-hidden="true" className="eco-stars eco-stars-c absolute inset-0 opacity-70" />
           <svg aria-hidden="true" viewBox="-500 -500 1000 1000" className="mt-sun pointer-events-none absolute left-1/2 top-1/2 h-[160%] w-[160%] -translate-x-1/2 -translate-y-1/2">
@@ -286,12 +296,12 @@ function Montar() {
             <div ref={hub} className="absolute left-1/2 top-1/2 z-10 w-[25%] -translate-x-1/2 -translate-y-1/2">
               <Chip pins={pins} anchors={anchors} live={areas.length > 0} pulseKey={areas.join('|')} label={<Rolling v={`${areas.length} ${areas.length === 1 ? 'área' : 'áreas'}`} />} />
             </div>
-            {AREAS.map((a, i) => <AnimatedBeam key={a} container={box} from={refs.current[i]} to={pinRefs.current[i]} toSide="center" duration={1.5} delay={i * 0.26} repeatDelay={CYCM - 1.5} active={areas.includes(a)} hot={areas.includes(a)} dots={false} rail={dark ? 0.1 : 0.16} c1="#7C5CFF" c2={dark ? '#F1ECFF' : '#8B6CFF'} width={1.5} />)}
+            {AREAS.map((a, i) => <AnimatedBeam key={a} container={box} from={refs.current[i]} to={pinRefs.current[i]} toSide="center" duration={1.5} delay={i * 0.26} repeatDelay={CYCM - 1.5} active={vivo} hot={areas.includes(a)} dots={false} rail={dark ? 0.1 : 0.16} c1="#7C5CFF" c2={dark ? '#F1ECFF' : '#8B6CFF'} width={1.5} />)}
           </div>
           <div className="relative grid grid-cols-2 gap-2 p-5 md:hidden">
             {AREAS.map(a => { const on = areas.includes(a); return <button key={a} type="button" onClick={() => tog(a)} aria-pressed={on} className={`flex h-11 items-center gap-2 rounded-full border px-3 text-left text-[13px] font-medium ${on ? 'border-acc bg-acc/15 text-ink' : 'border-line text-ink2'}`}>{on ? <Check className="size-3.5 shrink-0 text-acc" /> : <Plus className="size-3.5 shrink-0 text-mut" />}<span className="truncate">{a}</span></button> })}
           </div>
-          <p className="relative pb-5 text-center text-[12.5px] text-mut md:absolute md:inset-x-0 md:bottom-4 md:pb-0">Clique numa área para ligar ou desligar.</p>
+          <p className="relative pb-5 text-center text-[12.5px] text-mut md:absolute md:inset-x-0 md:bottom-4 md:pb-0">{auto ? 'Cada área que liga soma no preço ao lado. Clique numa área para montar o seu.' : 'Clique numa área para ligar ou desligar.'}</p>
         </motion.div>
         <motion.aside {...reveal(0.06)} className="flex flex-col rounded-[30px] border border-line bg-card p-7" style={{ boxShadow: 'var(--shadow)' }}>
           <p className="text-[13.5px] text-mut">Implantação, pagamento único</p>
@@ -406,104 +416,79 @@ function Fluxo() {
   )
 }
 
-/* o aplicativo do cliente do escritório, com a marca do escritório (Prado Advocacia, fictício):
-   o aviso de novidade, a fase do processo e o envio de documento pela câmera. */
-const CENAS = ['Aviso de novidade', 'Fase do processo', 'Envio de documento']
-const FASES: [string, string][] = [['Documentos reunidos', '02/01'], ['Petição protocolada', '09/01'], ['Audiência marcada', '12/02, 14h'], ['Acordo homologado', ''], ['Processo encerrado', '']]
+/* o aplicativo sob medida: o escritório escolhe as partes e o app se monta na tela, uma de cada vez,
+   com o nome do escritório no topo. Quando fica pronto, recomeça. Nomes fictícios. */
+const MODULOS: { t: string; d: string; I: typeof Mail; c: string }[] = [
+  { t: 'Agenda', d: 'Consultas e audiências', I: CalendarDays, c: '#F2B705' },
+  { t: 'Clientes', d: 'Ficha de cada caso', I: UserRound, c: '#9C84FF' },
+  { t: 'Documentos', d: 'Enviados pela câmera', I: FileText, c: '#4C9BFF' },
+  { t: 'Pagamentos', d: 'Parcelas e recibos', I: Wallet, c: '#34C77B' },
+  { t: 'Conversa', d: 'Com a equipe', I: MessageCircle, c: '#FF8A65' },
+  { t: 'Relatórios', d: 'O mês num painel', I: BarChart3, c: '#C084FC' },
+]
 function AppMock() {
-  const [c, setC] = useState(0), [sub, setSub] = useState(0), [touched, setTouched] = useState(false)
+  const [n, setN] = useState(0)
   const view = useRef<HTMLDivElement>(null)
   const inView = useInView(view, { margin: '-10%' })
   useEffect(() => {
     if (!inView) return
-    setSub(0)
-    const T = [700, 1600].map((ms, j) => setTimeout(() => setSub(j + 1), ms))
-    const next = touched ? 0 : setTimeout(() => setC(x => (x + 1) % CENAS.length), 4200)
-    return () => { T.forEach(clearTimeout); if (next) clearTimeout(next) }
-  }, [c, inView, touched])
-  const ink = BR.ink, paper = BR.paper, brass = BR.brass
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { setN(MODULOS.length); return }
+    const t = setTimeout(() => setN(x => (x > MODULOS.length ? 0 : x + 1)), n === 0 ? 700 : n >= MODULOS.length ? 3200 : 950)
+    return () => clearTimeout(t)
+  }, [n, inView])
+  const pronto = n >= MODULOS.length
+  const lado = (ini: number) => (
+    <ul className="hidden w-[150px] shrink-0 gap-2 self-center sm:grid">
+      {MODULOS.slice(ini, ini + 3).map((m, k) => {
+        const j = ini + k, foi = n > j, agora = n === j + 1
+        return (
+          <li key={m.t} className={`flex items-center gap-2.5 rounded-xl px-2.5 py-2 transition-all duration-500 ${agora ? 'bg-card shadow-[0_0_0_1px_var(--line2)]' : ''} ${foi ? 'opacity-100' : 'opacity-45'}`}>
+            <span className="grid size-7 shrink-0 place-items-center rounded-lg" style={{ background: `${m.c}22`, color: m.c }}><m.I className="size-3.5" /></span>
+            <span className="min-w-0"><span className="block text-[12.5px] font-medium text-ink">{m.t}</span><span className="block truncate text-[10.5px] text-mut">{m.d}</span></span>
+            {foi && <Check className="ml-auto size-3.5 shrink-0 text-acc" />}
+          </li>
+        )
+      })}
+    </ul>
+  )
   return (
-    <div ref={view} className="relative flex h-full items-start justify-center gap-7">
-      <ol className="hidden w-[176px] shrink-0 gap-1.5 self-center sm:grid" aria-label="O que o aplicativo faz">
-        {CENAS.map((t, j) => (
-          <li key={t}><button type="button" aria-pressed={c === j} onClick={() => { setTouched(true); setC(j) }} className={`flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-[12.5px] transition ${c === j ? 'bg-card text-ink shadow-[0_0_0_1px_var(--line)]' : 'text-ink2 hover:text-ink'}`}>
-            <span className={`grid size-6 shrink-0 place-items-center rounded-full text-[11px] font-medium ${c === j ? 'bg-ink text-[var(--btn-ink)]' : 'border border-line2'}`}>{j + 1}</span>{t}</button></li>
-        ))}
-      </ol>
-      <div className="relative h-[322px] w-[228px] shrink-0 overflow-hidden" style={{ maskImage: 'linear-gradient(180deg, #000 80%, transparent)' }}>
+    <div ref={view} className="relative flex h-full items-start justify-center gap-5">
+      {lado(0)}
+      <div className="relative h-[322px] w-[212px] shrink-0 overflow-hidden sm:h-[330px]" style={{ maskImage: 'linear-gradient(180deg, #000 82%, transparent)' }}>
         <motion.div initial={{ y: 40 }} whileInView={{ y: 0 }} viewport={{ once: true }} transition={{ duration: 1.2, ease: EASE }}>
           <Iphone>
-            <div className="relative size-full overflow-hidden" style={{ background: paper, color: ink }}>
-              <div className="flex items-center gap-2 px-4 pb-3 pt-10" style={{ background: ink, color: paper }}>
-                <Mono s={22} line={brass} /><span className="text-[11px] font-medium tracking-[0.16em]">PRADO</span>
-                <span className="ml-auto grid size-6 place-items-center rounded-full text-[9px] font-medium" style={{ background: brass, color: ink }}>MS</span>
+            <div className="relative size-full overflow-hidden bg-[#0E0C24] text-[#F4F2FF]">
+              <div className="flex items-center gap-2 px-4 pb-3 pt-10">
+                <span className="grid size-7 place-items-center rounded-[9px] text-[10px] font-semibold" style={{ background: 'linear-gradient(150deg,#7C5CFF,#3A28A8)' }}>SE</span>
+                <span className="min-w-0"><span className="block text-[11.5px] font-medium leading-tight">Seu Escritório</span><span className="block text-[9px] text-[#A9A6C9]">{pronto ? 'App pronto' : 'Montando o app…'}</span></span>
+                <span className={`ml-auto grid size-5 place-items-center rounded-full transition-colors duration-500 ${pronto ? 'bg-[#34C77B] text-[#05210F]' : 'bg-white/10'}`}>{pronto && <Check className="size-3" strokeWidth={3} />}</span>
               </div>
-              <AnimatePresence mode="wait">
-                {c === 0 && (
-                  <motion.div key="home" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }} className="px-4 pt-4">
-                    <p className="text-[10px] opacity-60">Olá, Maria</p>
-                    <p className="text-[15px] font-medium leading-tight" style={{ fontFamily: 'var(--font-serif)' }}>Seu processo</p>
-                    <div className="mt-3 rounded-2xl p-3" style={{ background: '#fff', boxShadow: '0 1px 0 rgba(15,42,37,.08)' }}>
-                      <p className="text-[11px] font-medium">Divórcio consensual</p>
-                      <p className="mt-0.5 text-[9.5px] opacity-60">Fase 3 de 5, audiência marcada</p>
-                      <div className="mt-2 flex gap-1">{FASES.map((_, j) => <span key={j} className="h-1 flex-1 rounded-full" style={{ background: j < 3 ? brass : 'rgba(15,42,37,.12)' }} />)}</div>
-                    </div>
-                    <div className="mt-2 grid grid-cols-2 gap-2 text-[9.5px]">
-                      <div className="rounded-xl p-2.5" style={{ background: '#fff' }}><FileText className="size-3.5" style={{ color: brass }} /><p className="mt-1.5 font-medium">Documentos</p><p className="opacity-60">1 pendente</p></div>
-                      <div className="rounded-xl p-2.5" style={{ background: '#fff' }}><MessageCircle className="size-3.5" style={{ color: brass }} /><p className="mt-1.5 font-medium">Conversa</p><p className="opacity-60">com a equipe</p></div>
-                    </div>
-                    <AnimatePresence>{sub >= 1 && (
-                      <motion.div initial={{ y: -90, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -90, opacity: 0 }} transition={{ type: 'spring', stiffness: 360, damping: 28 }}
-                        className="absolute inset-x-2 top-8 z-20 flex items-start gap-2 rounded-2xl p-2.5 text-white shadow-xl" style={{ background: 'rgba(23,32,30,.94)' }}>
-                        <span className="grid size-6 shrink-0 place-items-center rounded-lg" style={{ background: ink, boxShadow: `inset 0 0 0 1px ${brass}` }}><Mono s={16} line={brass} /></span>
-                        <span className="min-w-0"><span className="flex justify-between text-[9px] opacity-70"><span>Prado Advocacia</span><span>agora</span></span><span className="block text-[10px] font-medium leading-snug">Seu processo teve uma novidade</span><span className="block text-[9px] leading-snug opacity-70">A audiência foi marcada para 12/02, às 14h.</span></span>
-                      </motion.div>
-                    )}</AnimatePresence>
-                  </motion.div>
-                )}
-                {c === 1 && (
-                  <motion.div key="fase" initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -16 }} transition={{ duration: 0.35, ease: EASE }} className="px-4 pt-4">
-                    <p className="text-[15px] font-medium leading-tight" style={{ fontFamily: 'var(--font-serif)' }}>Divórcio consensual</p>
-                    <p className="text-[9.5px] opacity-60">Vara de Família, atualizado hoje</p>
-                    <ol className="mt-3 grid">{FASES.map(([t, d], j) => {
-                      const done = j < 2 || (j === 2 && sub >= 1), cur = j === 2
-                      return (
-                        <li key={t} className="relative grid grid-cols-[18px_1fr] gap-2 pb-2.5">
-                          {j < FASES.length - 1 && <span className="absolute bottom-0 left-[8.5px] top-[18px] w-px" style={{ background: j < 2 ? brass : 'rgba(15,42,37,.15)' }} />}
-                          <span className="relative grid size-[18px] place-items-center rounded-full" style={{ background: done ? brass : 'transparent', boxShadow: done ? undefined : 'inset 0 0 0 1.5px rgba(15,42,37,.25)' }}>
-                            {done && <Check className="size-2.5" style={{ color: ink }} strokeWidth={3} />}
-                            {cur && sub >= 1 && <motion.span initial={{ scale: 1, opacity: 0.6 }} animate={{ scale: 2.1, opacity: 0 }} transition={{ duration: 1.4, repeat: Infinity }} className="absolute inset-0 rounded-full" style={{ background: brass }} />}
-                          </span>
-                          <span className="text-[10.5px] leading-tight"><span className={`block ${cur ? 'font-medium' : ''}`} style={{ opacity: j > 2 ? 0.45 : 1 }}>{t}</span>{d && <span className="block text-[9px] opacity-60">{d}</span>}</span>
-                        </li>
-                      )
-                    })}</ol>
-                  </motion.div>
-                )}
-                {c === 2 && (
-                  <motion.div key="doc" initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -16 }} transition={{ duration: 0.35, ease: EASE }} className="px-4 pt-4">
-                    <p className="text-[15px] font-medium leading-tight" style={{ fontFamily: 'var(--font-serif)' }}>Enviar documento</p>
-                    <p className="text-[9.5px] opacity-60">Comprovante de renda</p>
-                    <div className="relative mt-2.5 grid h-[104px] place-items-center overflow-hidden rounded-2xl" style={{ background: '#1B2422' }}>
-                      <div className="h-[76px] w-[58px] rounded-[4px] bg-[#EDE9DF] p-2">{[1, 0.8, 0.9, 0.6, 0.85, 0.5].map((w, j) => <span key={j} className="mb-1.5 block h-[3px] rounded-full bg-[#0F2A25]/25" style={{ width: `${w * 100}%` }} />)}</div>
-                      {['left-5 top-3 border-l-2 border-t-2', 'right-5 top-3 border-r-2 border-t-2', 'bottom-3 left-5 border-b-2 border-l-2', 'bottom-3 right-5 border-b-2 border-r-2'].map(p => <span key={p} className={`absolute size-4 rounded-[3px] ${p}`} style={{ borderColor: brass }} />)}
-                      <AnimatePresence>{sub === 1 && <motion.span initial={{ opacity: 0.9 }} animate={{ opacity: 0 }} transition={{ duration: 0.5 }} className="absolute inset-0 bg-white" />}</AnimatePresence>
-                    </div>
-                    <AnimatePresence mode="wait">{sub < 2 ? (
-                      <motion.div key="cam" exit={{ opacity: 0 }} className="mt-2.5 flex justify-center"><span className="grid size-10 place-items-center rounded-full" style={{ boxShadow: `inset 0 0 0 2px ${ink}` }}><span className="size-7 rounded-full" style={{ background: ink }} /></span></motion.div>
-                    ) : (
-                      <motion.div key="ok" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="mt-2.5 flex items-center gap-2 rounded-xl p-2.5 text-[10px]" style={{ background: '#fff' }}>
-                        <span className="grid size-6 place-items-center rounded-full" style={{ background: brass }}><Check className="size-3" style={{ color: ink }} strokeWidth={3} /></span>
-                        <span><span className="block font-medium">Enviado para a equipe</span><span className="block opacity-60">Falta: certidão de casamento</span></span>
-                      </motion.div>
-                    )}</AnimatePresence>
-                  </motion.div>
-                )}
-              </AnimatePresence>
+              <div className="grid grid-cols-2 gap-2 px-3">
+                {MODULOS.map((m, j) => (
+                  <div key={m.t} className="relative h-[66px] rounded-[14px] border border-dashed border-white/12">
+                    <AnimatePresence>
+                      {n > j && (
+                        <motion.div initial={{ opacity: 0, scale: 0.6, x: j % 2 ? 46 : -46, y: 10 }} animate={{ opacity: 1, scale: 1, x: 0, y: 0 }} exit={{ opacity: 0, scale: 0.9, transition: { duration: 0.25 } }} transition={{ type: 'spring', stiffness: 320, damping: 24 }}
+                          className="absolute inset-0 flex flex-col justify-between rounded-[14px] p-2.5" style={{ background: `linear-gradient(150deg, ${m.c}33, rgba(255,255,255,.04))`, boxShadow: `inset 0 0 0 1px ${m.c}55` }}>
+                          <m.I className="size-4" style={{ color: m.c }} />
+                          <span className="text-[10.5px] font-medium leading-none">{m.t}</span>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                ))}
+              </div>
+              <AnimatePresence>{pronto && (
+                <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.45, ease: EASE }} className="mx-3 mt-2.5 flex items-center gap-2 rounded-xl bg-white/[.07] p-2.5 text-[10px]">
+                  <span className="grid size-6 shrink-0 place-items-center rounded-full" style={{ background: 'linear-gradient(150deg,#7C5CFF,#3A28A8)' }}><Check className="size-3" strokeWidth={3} /></span>
+                  <span><span className="block font-medium">Com a sua marca</span><span className="block text-[#A9A6C9]">Só as partes que o escritório usa</span></span>
+                </motion.div>
+              )}</AnimatePresence>
             </div>
           </Iphone>
         </motion.div>
       </div>
+      {lado(3)}
     </div>
   )
 }
@@ -511,7 +496,7 @@ function AppMock() {
 function SobMedida() {
   const cards = [
     { id: 'diag', I: Workflow, t: 'Automações sob medida', price: brl(PK.diag.p), sub: `diagnóstico, projetos a partir de ${brl(PK.diag.proj || 0)}`, vis: <Fluxo />, cap: 'Escolha por onde o contato chega e veja o resto acontecer sozinho. Nomes fictícios.' },
-    { id: 'proto', I: Smartphone, t: 'Aplicativo sob medida', price: brl(PK.proto.p), sub: `protótipo, projetos a partir de ${brl(PK.proto.proj || 0)}`, vis: <AppMock />, cap: 'O aplicativo do seu cliente, com a marca do seu escritório. Exemplo fictício.' },
+    { id: 'proto', I: Smartphone, t: 'Aplicativo sob medida', price: brl(PK.proto.p), sub: `protótipo, projetos a partir de ${brl(PK.proto.proj || 0)}`, vis: <AppMock />, cap: 'O escritório escolhe as partes e o app se monta com a marca dele. Exemplo fictício.' },
   ]
   return (
     <Section id="sob-medida" label="Sob medida">

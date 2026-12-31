@@ -1,0 +1,132 @@
+/* O hub de "Tudo o que a Seven entrega" (V19), no molde do #fluxo da landing da Horélia, nas cores da Seven.
+   O código que mexe nos fios, nos feixes e na tela está em hub.ts. */
+.cx-sec { --cx-ease: cubic-bezier(.16, 1, .3, 1); --arc-rx: 1.42; --arc-ry: 1720; --arc-cy: 1780; }
+.cx-wires { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.cx { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; column-gap: clamp(64px, 8.4vw, 136px); width: min(1180px, 100%); margin: 0 auto; }
+.cx-side { display: grid; gap: clamp(22px, 3.6vh, 40px); margin: 0; padding: 0; list-style: none; }
+.cx-l { justify-items: end; }
+.cx-r { justify-items: start; }
+.cx-n { display: inline-flex; align-items: center; gap: 18px; min-height: 48px; padding: 0; border: 0; background: none; color: rgba(237, 235, 250, .36); font: 500 clamp(24px, 2.15vw, 32px)/1.05 var(--font-sans, inherit); letter-spacing: -.035em; text-align: right; cursor: pointer; transition: color .6s var(--cx-ease), text-shadow .7s var(--cx-ease); }
+.cx-r .cx-n { flex-direction: row-reverse; text-align: left; }
+.cx-n:hover { color: rgba(237, 235, 250, .78); }
+.cx-n.is-on { color: #F4F2FF; text-shadow: 0 0 26px rgba(156, 132, 255, .45); }
+.cx-n:focus-visible { outline: 2px solid #B4A7FF; outline-offset: 6px; border-radius: 8px; }
+.cx-n span { display: inline-block; white-space: nowrap; transition: transform .7s var(--cx-ease); }
+.cx-n small { display: block; margin-top: 6px; font-size: 12.5px; font-weight: 400; letter-spacing: 0; color: rgba(180, 167, 255, 0); transition: color .5s; }
+.cx-n.is-on small { color: #B4A7FF; }
+.cx-l .cx-n.is-on span { transform: translateX(-4px); }
+.cx-r .cx-n.is-on span { transform: translateX(4px); }
+.cx-port { position: relative; flex: none; width: 10px; height: 10px; border: 1.5px solid rgba(156, 132, 255, .55); border-radius: 50%; background: #0C0B1E; transition: background .4s, border-color .4s, box-shadow .5s; }
+.cx-n.is-on .cx-port { border-color: #EDE8FF; background: #9C84FF; box-shadow: 0 0 0 5px rgba(156, 132, 255, .14), 0 0 16px rgba(156, 132, 255, .9); }
+.cx-port::after { content: ""; position: absolute; inset: -2px; border-radius: 50%; border: 1px solid rgba(220, 212, 255, .9); opacity: 0; }
+.cx-n.is-on .cx-port::after { animation: cxping 1.2s var(--cx-ease) both; }
+@keyframes cxping { 0% { opacity: .9; transform: scale(1); } 100% { opacity: 0; transform: scale(3.6); } }
+.cx-n:hover .cx-port { border-color: #EDE8FF; box-shadow: 0 0 12px rgba(156, 132, 255, .7); }
+
+.cx-card { position: relative; z-index: 2; width: clamp(256px, 21vw, 304px); padding: 12px 12px 22px; border-radius: 24px; background: linear-gradient(180deg, #16133A 0%, #0D0B22 100%); box-shadow: 0 0 0 1px rgba(205, 196, 255, .16), 0 0 0 7px rgba(205, 196, 255, .025), 0 50px 100px -46px rgba(0, 0, 0, .95), 0 0 90px -30px rgba(106, 76, 240, .6); transform-style: preserve-3d; will-change: transform; }
+.cx-card::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; background: linear-gradient(180deg, rgba(214, 204, 255, .55), rgba(214, 204, 255, 0) 38%, rgba(214, 204, 255, 0) 70%, rgba(156, 132, 255, .35)); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); pointer-events: none; }
+.cx-card.is-hit { animation: cxhit .9s var(--cx-ease); }
+@keyframes cxhit { 30% { box-shadow: 0 0 0 1px rgba(220, 212, 255, .5), 0 0 0 7px rgba(205, 196, 255, .06), 0 50px 100px -46px rgba(0, 0, 0, .95), 0 0 120px -20px rgba(124, 92, 255, .85); } }
+.cx-screen { position: relative; overflow: hidden; border-radius: 14px; background: #0A0918; }
+.cx-px { display: block; width: 100%; aspect-ratio: 20 / 21; }
+.cx-info { min-height: 150px; padding: 16px 8px 0; }
+.cx-f { font-size: 12px; color: #B4A7FF; }
+.cx-t { margin-top: 2px; font-size: 23px; font-weight: 500; line-height: 1.12; letter-spacing: -.03em; color: #F4F2FF; }
+.cx-d { margin-top: 8px; font-size: 13.5px; line-height: 1.55; color: rgba(237, 235, 250, .66); }
+.cx-go { display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; font-size: 13.5px; font-weight: 500; color: #F4F2FF; }
+.cx-go svg { width: 15px; height: 15px; transition: transform .45s var(--cx-ease); }
+.cx-go:hover svg { transform: translate(2px, -2px); }
+.cx-bar { position: absolute; right: 20px; bottom: 10px; left: 20px; height: 2px; overflow: hidden; border-radius: 2px; background: rgba(205, 196, 255, .1); }
+.cx-bar i { display: block; width: 100%; height: 100%; background: linear-gradient(90deg, #4A32C8, #B4A7FF); transform: scaleX(0); transform-origin: left; }
+.cx-plug { position: absolute; z-index: 3; display: block; border-radius: 5px; background: linear-gradient(180deg, #2C2470, #17134A); box-shadow: 0 0 0 1px rgba(205, 196, 255, .28), inset 0 1px 0 rgba(255, 255, 255, .12); }
+.cx-plug::after { content: ""; position: absolute; top: 50%; left: 50%; width: 4px; height: 4px; margin: -2px 0 0 -2px; border-radius: 50%; background: #B4A7FF; box-shadow: 0 0 8px 2px rgba(156, 132, 255, .75); }
+.cx-pl, .cx-pr { top: calc(50% - 8px); width: 22px; height: 16px; }
+.cx-pl { left: -17px; }
+.cx-pr { right: -17px; }
+.cx-pb { bottom: -18px; left: calc(50% - 8px); width: 16px; height: 22px; }
+.cx-plug.is-in { animation: cxplug .9s var(--cx-ease); }
+@keyframes cxplug { 25% { box-shadow: 0 0 0 1px rgba(230, 224, 255, .9), 0 0 18px 6px rgba(156, 132, 255, .55), inset 0 1px 0 rgba(255, 255, 255, .2); } }
+.cx-plug.is-in::after { animation: cxplugd .9s var(--cx-ease); }
+@keyframes cxplugd { 25% { background: #fff; box-shadow: 0 0 12px 5px rgba(214, 204, 255, .95); } }
+.cx-chip { position: absolute; right: 10px; bottom: 10px; left: 10px; display: flex; align-items: center; gap: 9px; min-height: 36px; padding: 7px 12px 7px 8px; border-radius: 12px; background: rgba(10, 9, 26, .8); box-shadow: 0 0 0 1px rgba(205, 196, 255, .18), 0 12px 24px -12px rgba(0, 0, 0, .9); backdrop-filter: blur(8px); opacity: 0; transform: translateY(8px) scale(.97); transition: opacity .35s var(--cx-ease), transform .55s var(--cx-ease); }
+.cx-chip.is-on { opacity: 1; transform: none; }
+.cx-chip i { position: relative; flex: none; width: 20px; height: 20px; border-radius: 50%; background: linear-gradient(180deg, #B4A7FF, #4A32C8); box-shadow: 0 0 12px rgba(156, 132, 255, .6); }
+.cx-chip i::after { content: ""; position: absolute; top: 5px; left: 7.5px; width: 4px; height: 7px; border: solid #fff; border-width: 0 1.6px 1.6px 0; transform: rotate(45deg) scale(0); transition: transform .35s .25s var(--cx-ease); }
+.cx-chip.is-on i::after { transform: rotate(45deg) scale(1); }
+.cx-chip b { min-width: 0; overflow: hidden; font-size: 12px; font-weight: 500; line-height: 1.3; color: #F4F2FF; white-space: nowrap; }
+.cx-chip b::after { content: ""; display: inline-block; width: 1px; height: 1em; margin-left: 2px; vertical-align: -2px; background: #B4A7FF; animation: cxcaret 1s steps(1) infinite; }
+@keyframes cxcaret { 50% { opacity: 0; } }
+.cx-sheen { position: absolute; inset: 0; z-index: 3; border-radius: inherit; pointer-events: none; background: radial-gradient(240px circle at var(--sx, 50%) var(--sy, 0%), rgba(220, 212, 255, .16), rgba(220, 212, 255, 0) 60%); opacity: 0; transition: opacity .5s; mix-blend-mode: screen; }
+.cx-card:hover .cx-sheen { opacity: 1; }
+
+.cx-dock { grid-column: 1 / -1; justify-self: center; position: relative; display: flex; align-items: center; gap: clamp(20px, 3vw, 40px); width: min(560px, 100%); margin-top: 78px; padding: 14px 14px 14px 22px; border-radius: 18px; background: rgba(12, 10, 32, .8); box-shadow: 0 30px 60px -40px rgba(0, 0, 0, .9); }
+.cx-dock::before { content: ""; position: absolute; inset: 0; border-radius: inherit; border: 1px dashed rgba(156, 132, 255, .5); pointer-events: none; }
+.cx-dk { display: grid; gap: 4px; flex: 1; min-width: 0; margin: 0; }
+.cx-dk b { font-size: 16px; font-weight: 600; line-height: 1.2; color: #F4F2FF; }
+.cx-dk span { display: flex; align-items: center; gap: 8px; font-size: 12.5px; line-height: 1.35; color: rgba(237, 235, 250, .62); }
+.cx-dk span::before { content: ""; flex: none; width: 6px; height: 6px; border-radius: 50%; background: #9C84FF; box-shadow: 0 0 8px rgba(156, 132, 255, .9); animation: cxblink 2.4s ease-in-out infinite; }
+@keyframes cxblink { 50% { opacity: .35; } }
+
+.cx-w { fill: none; stroke: rgba(156, 132, 255, .2); stroke-width: 1.2; transition: stroke .5s, stroke-width .5s; }
+.cx-w.is-on { stroke: rgba(220, 212, 255, .92); stroke-width: 1.7; }
+.cx-wh { fill: none; stroke: rgba(156, 132, 255, 0); stroke-width: 7; stroke-linecap: round; transition: stroke .5s; }
+.cx-wh.is-on { stroke: rgba(156, 132, 255, .16); }
+.cx-cable { fill: none; stroke-width: 2.2; stroke-linecap: round; }
+.cx-cable-glow { fill: none; stroke-width: 9; stroke-linecap: round; opacity: .14; }
+.cx-down { fill: none; stroke: rgba(156, 132, 255, .45); stroke-width: 1.4; }
+.cx-beam { fill: none; stroke-width: 2.4; stroke-linecap: round; opacity: 0; }
+.cx-beam-g { stroke-width: 9; }
+
+@media (max-width: 1100px) {
+  .cx { column-gap: 56px; }
+  .cx-n { font-size: 23px; gap: 14px; }
+  .cx-chip b { font-size: 11px; }
+}
+@media (min-width: 761px) and (max-width: 1000px) {
+  .cx { column-gap: 36px; }
+  .cx-n { font-size: clamp(16px, 2.15vw, 20px); gap: 10px; }
+}
+/* celular: os nomes numa coluna à esquerda e a central à direita, o "seu escritório" embaixo */
+@media (max-width: 760px) {
+  .cx { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); grid-template-rows: auto auto auto; column-gap: 22px; }
+  .cx-l { grid-column: 1; grid-row: 1; align-self: end; }
+  .cx-r { grid-column: 1; grid-row: 2; align-self: start; margin-top: 4px; }
+  .cx-side { gap: 2px; justify-items: stretch; }
+  .cx-n, .cx-r .cx-n { flex-direction: row; justify-content: space-between; width: 100%; min-height: 44px; font-size: clamp(15px, 4.3vw, 18px); text-align: left; gap: 8px; }
+  .cx-n small { display: none; }
+  .cx-l .cx-n.is-on span, .cx-r .cx-n.is-on span { transform: translateX(3px); }
+  .cx-card { grid-column: 2; grid-row: 1 / span 2; justify-self: end; width: 100%; max-width: 220px; padding: 8px 8px 18px; border-radius: 20px; }
+  .cx-pl, .cx-pr { display: none; }
+  .cx-info { min-height: 0; padding: 12px 4px 4px; }
+  .cx-t { font-size: 18px; }
+  .cx-d { font-size: 12px; }
+  .cx-go { margin-top: 8px; font-size: 12.5px; }
+  .cx-bar { right: 14px; left: 14px; bottom: 8px; }
+  .cx-chip { right: 6px; bottom: 6px; left: 6px; min-height: 30px; gap: 6px; padding: 5px 8px 5px 5px; border-radius: 10px; }
+  .cx-chip i { width: 16px; height: 16px; }
+  .cx-chip i::after { top: 3.5px; left: 5.8px; width: 3.5px; height: 6px; }
+  .cx-dock { grid-row: 3; margin-top: 56px; flex-wrap: wrap; gap: 14px; padding: 16px; }
+  .cx-dock .cx-btn { width: 100%; justify-content: center; }
+}
+@media (max-width: 560px) { .cx-chip { display: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .cx-plug.is-in, .cx-plug.is-in::after, .cx-dk span::before, .cx-n.is-on .cx-port::after { animation: none; }
+}
+
+/* V20: cada produto com a sua cor. --cx-a (destaque) troca devagar quando o produto muda */
+@property --cx-a { syntax: '<color>'; inherits: true; initial-value: #B4A7FF; }
+.cx { transition: --cx-a .9s var(--cx-ease); }
+.cx-n.is-on { text-shadow: 0 0 26px color-mix(in srgb, var(--cx-a) 55%, transparent); }
+.cx-n.is-on small, .cx-f { color: var(--cx-a); }
+.cx-n.is-on .cx-port { border-color: #fff; background: var(--cx-a); box-shadow: 0 0 0 5px color-mix(in srgb, var(--cx-a) 16%, transparent), 0 0 16px color-mix(in srgb, var(--cx-a) 90%, transparent); }
+.cx-card { box-shadow: 0 0 0 1px color-mix(in srgb, var(--cx-a) 26%, transparent), 0 0 0 7px rgba(205, 196, 255, .025), 0 50px 100px -46px rgba(0, 0, 0, .95), 0 0 90px -30px color-mix(in srgb, var(--cx-a) 60%, transparent); background: linear-gradient(180deg, color-mix(in srgb, var(--cx-a) 12%, #12102E) 0%, #0D0B22 100%); }
+.cx-card::before { background: linear-gradient(180deg, color-mix(in srgb, var(--cx-a) 60%, transparent), transparent 38%, transparent 70%, color-mix(in srgb, var(--cx-a) 35%, transparent)); }
+.cx-chip i { background: linear-gradient(180deg, color-mix(in srgb, var(--cx-a) 70%, #fff), color-mix(in srgb, var(--cx-a) 70%, #000)); box-shadow: 0 0 12px color-mix(in srgb, var(--cx-a) 60%, transparent); }
+.cx-chip b::after { background: var(--cx-a); }
+.cx-bar i { background: linear-gradient(90deg, color-mix(in srgb, var(--cx-a) 45%, #000), var(--cx-a)); }
+.cx-plug::after { background: var(--cx-a); box-shadow: 0 0 8px 2px color-mix(in srgb, var(--cx-a) 75%, transparent); }
+.cx-w.is-on { stroke: color-mix(in srgb, var(--cx-a) 70%, #fff); }
+.cx-wh.is-on { stroke: color-mix(in srgb, var(--cx-a) 18%, transparent); }
+.cx-dk span::before { background: var(--cx-a); box-shadow: 0 0 8px var(--cx-a); }
+/* a Educação usa a letra da Ellen no título do cartão */
+.cx-card[data-f=ed] .cx-t { font-family: var(--font-ellen); font-style: italic; font-weight: 500; letter-spacing: -.01em; }

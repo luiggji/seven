@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { ArrowRight, ArrowUpRight, Check, ChevronDown, ChevronRight, Moon, ShoppingBag, Sun, X } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Check, ChevronDown, ChevronRight, ShoppingBag, X } from 'lucide-react'
 import { MenuIcon } from '@/components/MenuIcons'
 import { Logo } from '@/components/Logo'
 import { EASE } from '@/components/ui/kit'
@@ -44,7 +44,7 @@ const MENU: Record<'ed' | 'bx' | 'tc' | 'pr', { t: string; sub: string; d: strin
 }
 
 // Cabeçalho no estilo de um site de produto: Soluções abre um painel com as quatro frentes
-export function Header({ R, mode, onToggle, onRaioX, route, tone, lock }: { R: R; mode: 'light' | 'dark'; onToggle: (e: React.MouseEvent) => void; onRaioX: () => void; route: Route; tone?: 'light' | 'dark'; lock?: boolean }) {
+export function Header({ R, onRaioX, route, tone, lock }: { R: R; onRaioX: () => void; route: Route; tone?: 'light' | 'dark'; lock?: boolean }) {
   const [solid, setSolid] = useState(false)
   const [open, setOpen] = useState(false)
   const [mob, setMob] = useState(false)
@@ -83,9 +83,6 @@ export function Header({ R, mode, onToggle, onRaioX, route, tone, lock }: { R: R
           <span className="flex items-center gap-2">{link('precos', 'Preços')}{link('contato', 'Contato')}</span>
         </nav>
         <div className="flex items-center gap-1.5 md:gap-3">
-          <button type="button" onClick={onToggle} aria-label={mode === 'dark' ? 'Mudar para o modo claro' : 'Mudar para o modo escuro'} className="grid size-10 place-items-center rounded-full text-ink transition hover:bg-card">
-            <AnimatePresence mode="wait" initial={false}><motion.span key={mode} initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 90, opacity: 0 }} transition={{ duration: 0.25 }}>{mode === 'dark' ? <Sun className="size-[18px]" /> : <Moon className="size-[18px]" />}</motion.span></AnimatePresence>
-          </button>
           <motion.button key={bump} type="button" onClick={() => cart.open(true)} aria-label={`Sacola, ${items.length} ${items.length === 1 ? 'item' : 'itens'}`}
             animate={bump ? { scale: [1, 1.22, 1], rotate: [0, -8, 0] } : undefined} transition={{ duration: 0.5 }}
             className="relative grid size-10 place-items-center rounded-full text-ink transition hover:bg-card">

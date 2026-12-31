@@ -177,11 +177,13 @@ function Peca({ com }: { com: boolean }) {
   const sans = com ? undefined : 'Arial, Helvetica, sans-serif'
   const box = (extra = '') => `overflow-hidden rounded-2xl ${extra}`
   return (
-    <div className="absolute inset-0 grid gap-3 p-4 pb-9 md:grid-cols-[1.55fr_1fr] md:grid-rows-[1fr_auto] md:p-6 md:pb-9" style={{ background: com ? 'radial-gradient(90% 80% at 15% 0%, #1D4A41, #0B1F1B 70%)' : '#1A1A1F', fontFamily: sans }}>
+    <div className="absolute inset-0 grid gap-3 p-4 pb-9 md:grid-cols-[1.55fr_1fr] md:grid-rows-[1fr_auto] md:p-6 md:pb-9" style={{ background: com ? 'radial-gradient(70% 60% at 82% 8%, rgba(198,161,91,.28), transparent 60%), radial-gradient(120% 100% at 10% 0%, #24584C 0%, #123A32 45%, #081A16 85%)' : 'repeating-linear-gradient(0deg, rgba(0,0,0,.035) 0 1px, transparent 1px 28px), repeating-linear-gradient(90deg, rgba(0,0,0,.035) 0 1px, transparent 1px 28px), #E6E6EA', fontFamily: sans }}>
+      {com && <span aria-hidden="true" className="pointer-events-none absolute -bottom-24 -right-16 opacity-[.09]"><Mono s={420} line={BR.brass} /></span>}
+      {com && <span aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-[.18] mix-blend-overlay" style={{ backgroundImage: 'repeating-linear-gradient(115deg, rgba(255,255,255,.06) 0 2px, transparent 2px 7px)' }} />}
       {/* o site */}
-      <div className={box('relative flex flex-col p-5 md:row-span-1')} style={{ background: com ? BR.paper : '#232329', color: com ? BR.ink : '#C9C9CF', border: com ? 'none' : '1px solid #2E2E35' }}>
+      <div className={box('relative flex flex-col p-5 md:row-span-1')} style={{ background: com ? BR.paper : '#FFFFFF', color: com ? BR.ink : '#4A4A52', border: com ? 'none' : '1px solid #D3D3D9' }}>
         <div className="flex items-center justify-between gap-3">
-          <span className="flex items-center gap-2">{com ? <Mono s={28} line={BR.ink} /> : <span className="grid size-7 place-items-center rounded-full bg-[#3A3A42] text-[10px] text-[#9A9AA3]">PA</span>}<span className={com ? 'text-[13px] font-medium tracking-[0.14em]' : 'text-[13px]'}>{com ? 'PRADO' : 'Prado Advocacia'}</span></span>
+          <span className="flex items-center gap-2">{com ? <Mono s={28} line={BR.ink} /> : <span className="grid size-7 place-items-center rounded-full bg-[#DADADF] text-[10px] text-[#9A9AA3]">PA</span>}<span className={com ? 'text-[13px] font-medium tracking-[0.14em]' : 'text-[13px]'}>{com ? 'PRADO' : 'Prado Advocacia'}</span></span>
           <span className="hidden text-[11.5px] sm:block" style={{ opacity: 0.6 }}>{com ? 'Família   Herança   Contato' : 'Home | Quem somos | Contato'}</span>
         </div>
         <div className="mt-4 grid flex-1 items-center gap-4 sm:grid-cols-[1.3fr_1fr]">
@@ -199,38 +201,38 @@ function Peca({ com }: { com: boolean }) {
                 <span className="absolute bottom-3 left-3"><Mono s={30} line={BR.paper} /></span>
               </div>
             ) : (
-              <div className="absolute inset-0 grid place-items-center rounded-md bg-[#2E2E35]"><Scale className="size-10 text-[#55555E]" /></div>
+              <div className="absolute inset-0 grid place-items-center rounded-md bg-[#D3D3D9]"><Scale className="size-10 text-[#55555E]" /></div>
             )}
           </div>
         </div>
       </div>
       {/* coluna da direita: cartão, WhatsApp e Google */}
       <div className="grid content-start gap-3 md:row-span-2">
-        <div className={box('relative flex h-[128px] flex-col justify-between p-4')} style={com ? { background: `linear-gradient(135deg, ${BR.deep}, ${BR.ink})`, color: BR.paper, boxShadow: '0 18px 40px -18px rgba(0,0,0,.6)', transform: 'perspective(900px) rotateX(3deg) rotateY(-5deg)' } : { background: '#2A2A30', color: '#C9C9CF', border: '1px solid #34343B' }}>
+        <div className={box('relative flex h-[128px] flex-col justify-between p-4')} style={com ? { background: `linear-gradient(135deg, ${BR.deep}, ${BR.ink})`, color: BR.paper, boxShadow: '0 18px 40px -18px rgba(0,0,0,.6)', transform: 'perspective(900px) rotateX(3deg) rotateY(-5deg)' } : { background: '#F6F6F8', color: '#4A4A52', border: '1px solid #D3D3D9' }}>
           <div className="flex items-start justify-between">{com ? <Mono s={34} line={BR.brass} draw /> : <Scale className="size-6 text-[#6A6A72]" />}<span className="text-[10px]" style={{ opacity: 0.55, letterSpacing: com ? '0.18em' : 0 }}>{com ? 'ADVOCACIA' : 'advogada'}</span></div>
           <div><p className={com ? 'text-[17px]' : 'text-[14px]'} style={com ? { fontFamily: 'var(--font-serif)' } : undefined}>Helena Prado</p><p className="text-[10.5px]" style={{ opacity: 0.6 }}>OAB/UF 00.000</p></div>
         </div>
-        <div className={box('flex items-center gap-3 p-3.5')} style={{ background: com ? 'rgba(246,240,228,.07)' : '#232329', border: `1px solid ${com ? 'rgba(198,161,91,.25)' : '#2E2E35'}`, color: com ? BR.paper : '#C9C9CF' }}>
-          {com ? <span className="grid size-10 shrink-0 place-items-center rounded-full" style={{ background: BR.ink, boxShadow: `inset 0 0 0 1px ${BR.brass}` }}><Mono s={26} line={BR.brass} /></span> : <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[#3A3A42] text-[11px] text-[#9A9AA3]">PA</span>}
+        <div className={box('flex items-center gap-3 p-3.5')} style={{ background: com ? 'rgba(246,240,228,.07)' : '#FFFFFF', border: `1px solid ${com ? 'rgba(198,161,91,.25)' : '#D3D3D9'}`, color: com ? BR.paper : '#4A4A52' }}>
+          {com ? <span className="grid size-10 shrink-0 place-items-center rounded-full" style={{ background: BR.ink, boxShadow: `inset 0 0 0 1px ${BR.brass}` }}><Mono s={26} line={BR.brass} /></span> : <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[#DADADF] text-[11px] text-[#9A9AA3]">PA</span>}
           <div className="min-w-0"><p className="truncate text-[13.5px] font-medium">Prado Advocacia</p><p className="truncate text-[11.5px]" style={{ opacity: 0.6 }}>{com ? 'Olá! Como podemos ajudar?' : 'Disponível'}</p></div>
         </div>
-        <div className={box('p-3.5')} style={{ background: com ? 'rgba(246,240,228,.07)' : '#232329', border: `1px solid ${com ? 'rgba(198,161,91,.25)' : '#2E2E35'}`, color: com ? BR.paper : '#C9C9CF' }}>
-          <div className="relative h-10 overflow-hidden rounded-lg" style={{ background: com ? `linear-gradient(100deg, ${BR.deep}, ${BR.sage})` : '#2E2E35' }}>
+        <div className={box('p-3.5')} style={{ background: com ? 'rgba(246,240,228,.07)' : '#FFFFFF', border: `1px solid ${com ? 'rgba(198,161,91,.25)' : '#D3D3D9'}`, color: com ? BR.paper : '#4A4A52' }}>
+          <div className="relative h-10 overflow-hidden rounded-lg" style={{ background: com ? `linear-gradient(100deg, ${BR.deep}, ${BR.sage})` : '#D3D3D9' }}>
             {com && <svg viewBox="0 0 200 40" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 size-full opacity-40"><g fill="none" stroke={BR.paper} strokeWidth=".6">{[0, 1, 2, 3, 4, 5, 6, 7].map(k => <path key={k} d={`M${k * 28} 40 V26 A12 12 0 0 1 ${k * 28 + 24} 26 V40`} />)}</g></svg>}
           </div>
           <p className="mt-2 truncate text-[13px] font-medium">Prado Advocacia</p><p className="truncate text-[11.5px]" style={{ opacity: 0.6 }}>{com ? 'Advogada de família e herança' : 'Advogado'}</p>
         </div>
         {/* o papel timbrado */}
-        <div className={box('hidden p-3.5 md:block')} style={{ background: com ? BR.paper : '#2A2A30', color: com ? BR.ink : '#9A9AA3', border: com ? 'none' : '1px solid #34343B' }}>
-          <div className="flex items-center justify-between border-b pb-2" style={{ borderColor: com ? 'rgba(15,42,37,.15)' : '#3A3A42' }}>
+        <div className={box('hidden p-3.5 md:block')} style={{ background: com ? BR.paper : '#F6F6F8', color: com ? BR.ink : '#9A9AA3', border: com ? 'none' : '1px solid #D3D3D9' }}>
+          <div className="flex items-center justify-between border-b pb-2" style={{ borderColor: com ? 'rgba(15,42,37,.15)' : '#DADADF' }}>
             <span className="flex items-center gap-1.5">{com ? <Mono s={18} line={BR.ink} /> : null}<span className={com ? 'text-[9.5px] font-medium tracking-[0.18em]' : 'text-[11px]'}>{com ? 'PRADO ADVOCACIA' : 'PRADO ADVOCACIA LTDA'}</span></span>
             <span className="text-[8.5px]" style={{ opacity: 0.55 }}>{com ? 'Papel timbrado' : 'Documento'}</span>
           </div>
-          <div className="mt-2 grid gap-1">{[92, 80, 86, 60].map((w, k) => <span key={k} className="h-1 rounded" style={{ width: `${w}%`, background: com ? 'rgba(15,42,37,.18)' : '#3A3A42' }} />)}</div>
+          <div className="mt-2 grid gap-1">{[92, 80, 86, 60].map((w, k) => <span key={k} className="h-1 rounded" style={{ width: `${w}%`, background: com ? 'rgba(15,42,37,.18)' : '#DADADF' }} />)}</div>
         </div>
       </div>
       {/* a marca em si: cores e letras */}
-      <div className={box('flex flex-wrap items-center justify-between gap-4 px-5 py-4')} style={{ background: com ? 'rgba(246,240,228,.06)' : '#232329', border: `1px solid ${com ? 'rgba(198,161,91,.22)' : '#2E2E35'}`, color: com ? BR.paper : '#C9C9CF' }}>
+      <div className={box('flex flex-wrap items-center justify-between gap-4 px-5 py-4')} style={{ background: com ? 'rgba(246,240,228,.06)' : '#FFFFFF', border: `1px solid ${com ? 'rgba(198,161,91,.22)' : '#D3D3D9'}`, color: com ? BR.paper : '#4A4A52' }}>
         <div className="flex items-center gap-2">
           {(com ? [BR.ink, BR.deep, BR.sage, BR.brass, BR.paper] : ['#2F6FDE', '#3CB043', '#E53935', '#FFC107', '#9C27B0']).map(c => <span key={c} className="size-7 rounded-full" style={{ background: c, boxShadow: 'inset 0 0 0 1px rgba(255,255,255,.12)' }} />)}
           <span className="ml-2 text-[11.5px]" style={{ opacity: 0.6 }}>{com ? 'Paleta da marca' : 'Cores sem padrão'}</span>
@@ -264,7 +266,7 @@ export function Identidade() {
           <motion.div aria-hidden="true" className="pointer-events-none absolute inset-y-0 w-px bg-white/80" animate={{ left: `${x}%` }} transition={spring}>
             <span className="absolute left-1/2 top-1/2 grid size-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white text-[#15122B] shadow-[0_8px_24px_rgba(0,0,0,.4)]"><MoveHorizontal className="size-4" /></span>
           </motion.div>
-          <span className="pointer-events-none absolute bottom-2 left-5 text-[12.5px] font-medium text-white/55 [text-shadow:0_1px_6px_rgba(0,0,0,.7)]">Sem identidade</span>
+          <span className="pointer-events-none absolute bottom-2 left-5 text-[12.5px] font-medium text-[#55555E]">Sem identidade</span>
           <span className="pointer-events-none absolute bottom-2 right-5 text-[12.5px] font-medium text-white/90 [text-shadow:0_1px_6px_rgba(0,0,0,.7)]">Com identidade</span>
           <input type="range" min={0} max={100} value={x} onChange={e => { setTouched(true); setX(Number(e.target.value)) }} aria-label="Comparar sem e com identidade visual" className="absolute inset-0 size-full cursor-ew-resize opacity-0" />
         </div>

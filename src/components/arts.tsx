@@ -2,6 +2,7 @@
 // Cada uma reage ao hover do cartão (classe group no pai).
 // Escalam para qualquer tamanho (SVG) e reagem ao hover do cartão (classe group no pai).
 
+import { BoxMark } from '@/components/MenuIcons'
 type P = { labels?: boolean; className?: string }
 
 // Tecnologia: o chip de vidro roxo do estagiário, com o 7 gravado no núcleo e trilhas de luz saindo dele.
@@ -170,6 +171,167 @@ export function BoxIso({ className = '' }: P) {
         </g>
       </g></g>
       <rect y="120" width="480" height="180" fill="url(#bx4fade)" />
+    </svg>
+  )
+}
+
+/* ───────── Banners das frentes (V19): pensados para a faixa em pé (estreita) e para o cartão aberto (largo).
+   O desenho principal fica no meio, no alto (a base do cartão tem o texto). Quando o cartão abre, o que estava
+   empilhado se espalha para os lados: a largura do cartão decide (container query em index.css, .fb). ───────── */
+export function BoxBanner() {
+  return (
+    <div className="fb fb-bx absolute inset-0" aria-hidden="true">
+      <span className="absolute inset-0" style={{ background: 'radial-gradient(60% 45% at 50% 30%, rgba(124,92,255,.42), transparent 70%), radial-gradient(40% 30% at 50% 28%, rgba(249,219,91,.16), transparent 70%), #0F0A2A' }} />
+      <span className="fb-dots absolute inset-0" />
+      <span className="fb-ring absolute left-1/2 top-[30%] size-[260px] -translate-x-1/2 -translate-y-1/2 rounded-full" />
+      <span className="fb-ring fb-ring2 absolute left-1/2 top-[30%] size-[400px] -translate-x-1/2 -translate-y-1/2 rounded-full" />
+      {/* o ícone do 7Box */}
+      <span className="fb-icon absolute left-1/2 top-[30%] grid size-[clamp(84px,30cqw,112px)] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-[28%]" style={{ background: 'linear-gradient(150deg,#4A39B4,#1B1250 70%)', boxShadow: '0 0 0 1px rgba(214,204,255,.3), inset 0 1px 0 rgba(255,255,255,.25), 0 30px 60px -20px rgba(0,0,0,.8), 0 0 80px -10px rgba(124,92,255,.7)' }}>
+        <BoxMark className="w-[58%]" />
+      </span>
+      {/* o que o 7Box mostra, em cartões que saem de trás do ícone */}
+      <span className="fb-card fb-c1"><i className="fb-dot" style={{ background: '#F9DB5B' }} /><b>Prazo amanhã</b><small>Contestação, Família</small></span>
+      <span className="fb-card fb-c2"><b>Inventário</b><small>Fase 3 de 5</small><i className="fb-bar"><i style={{ width: '60%' }} /></i></span>
+      <span className="fb-card fb-c3"><b>Recebido no mês</b><span className="fb-bars">{[38, 52, 44, 70, 62, 86].map((h, j) => <i key={j} style={{ height: `${h}%` }} />)}</span></span>
+      <span className="fb-card fb-c4"><i className="fb-dot" style={{ background: '#C6A1F8' }} /><b>Honorário a cobrar</b><small>Avisado no painel</small></span>
+    </div>
+  )
+}
+
+export function PresBanner() {
+  return (
+    <div className="fb fb-pr absolute inset-0" aria-hidden="true">
+      <span className="absolute inset-0" style={{ background: 'radial-gradient(55% 40% at 50% 34%, rgba(124,92,255,.32), transparent 70%), #0E0B1F' }} />
+      {/* o mapa da cidade */}
+      <svg className="absolute inset-0 size-full" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice">
+        <g fill="rgba(156,132,255,.06)">{[[40, 60, 150, 90], [230, 40, 120, 120], [600, 70, 160, 100], [70, 250, 120, 140], [560, 260, 170, 110], [250, 420, 140, 120], [480, 430, 160, 120]].map(([x, y, w, h], j) => <rect key={j} x={x} y={y} width={w} height={h} rx="10" />)}</g>
+        <g fill="none" stroke="rgba(156,132,255,.2)" strokeLinecap="round"><path d="M-20 200 C 200 190, 300 230, 820 210" strokeWidth="14" /><path d="M380 -20 C 395 200, 360 380, 410 620" strokeWidth="12" /></g>
+        <g fill="none" stroke="rgba(156,132,255,.12)" strokeWidth="5"><path d="M-20 380 L 820 400" /><path d="M180 -20 L 210 620" /><path d="M620 -20 L 590 620" /><path d="M-20 520 L 820 500" /></g>
+        {/* o caminho de quem vem até o escritório */}
+        <path className="fb-rota" d="M120 560 C 160 470, 240 420, 300 380 S 380 250, 400 186" fill="none" stroke="#B4A7FF" strokeWidth="3" strokeDasharray="2 9" strokeLinecap="round" />
+        <circle cx="120" cy="560" r="7" fill="#B4A7FF" /><circle cx="120" cy="560" r="16" fill="rgba(180,167,255,.2)" />
+      </svg>
+      {/* outros escritórios no mapa, apagados */}
+      <span className="fb-pin fb-pin-s" style={{ left: '22%', top: '24%' }} /><span className="fb-pin fb-pin-s" style={{ left: '79%', top: '20%' }} /><span className="fb-pin fb-pin-s fb-far" style={{ left: '10%', top: '42%' }} /><span className="fb-pin fb-pin-s fb-far" style={{ left: '90%', top: '44%' }} />
+      {/* o seu escritório */}
+      <span className="fb-glow absolute left-1/2 top-[31%] h-6 w-24 -translate-x-1/2 rounded-[50%]" />
+      <svg className="fb-mainpin absolute left-1/2 top-[31%] w-[clamp(48px,16cqw,64px)] -translate-x-1/2 -translate-y-full" viewBox="0 0 48 62"><defs><linearGradient id="fbpin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#B9A8FF" /><stop offset="1" stopColor="#5B3DF0" /></linearGradient></defs><path d="M24 61C24 61 46 37 46 22.5A22 22 0 0 0 2 22.5C2 37 24 61 24 61Z" fill="url(#fbpin)" stroke="rgba(255,255,255,.55)" strokeWidth="1.2" /><circle cx="24" cy="22" r="8.5" fill="#0E0B1F" /></svg>
+      <span className="fb-tag"><b>Seu Escritório</b><small>Aberto agora</small></span>
+      {/* aberto: a ficha do escritório ao lado do alfinete */}
+      <span className="fb-ficha">
+        <span className="fb-fotos"><i /><i /><i /></span>
+        <b>Seu Escritório Advocacia</b>
+        <small>Advogada de família e inventário</small>
+        <small className="fb-ok">Aberto agora, fecha às 18h</small>
+        <span className="fb-btns">{['Ligar', 'Rotas', 'Site', 'WhatsApp'].map((t, j) => <i key={t} className={j === 3 ? 'on' : ''}>{t}</i>)}</span>
+      </span>
+    </div>
+  )
+}
+
+/* ───────── Banners das frentes, versão 3 (V20): o mesmo estilo do chip da Tecnologia (um objeto só, isométrico,
+   de vidro roxo, no meio e no alto), para o cartão em pé e para o aberto. No hover o objeto sobe e acende. ───────── */
+// projeção isométrica em px da tela: x e y no chão, z para cima
+const iso = (x: number, y: number, z = 0, cx = CX, cy = CY) => [cx + (x - y) * 0.707 * K, cy + (x + y) * 0.41 * K - z] as const
+const pts = (...p: (readonly [number, number])[]) => p.map(q => `${q[0].toFixed(1)},${q[1].toFixed(1)}`).join(' ')
+// um bloco (prédio, caixa) com topo, lado esquerdo e lado direito
+function Bloco({ x, y, w, d, h, top, l, r, cx, cy, stroke }: { x: number; y: number; w: number; d: number; h: number; top: string; l: string; r: string; cx?: number; cy?: number; stroke?: string }) {
+  const P = (a: number, b: number, z: number) => iso(a, b, z, cx, cy)
+  return (
+    <g>
+      <polygon points={pts(P(x, y + d, 0), P(x + w, y + d, 0), P(x + w, y + d, h), P(x, y + d, h))} fill={l} />
+      <polygon points={pts(P(x + w, y, 0), P(x + w, y + d, 0), P(x + w, y + d, h), P(x + w, y, h))} fill={r} />
+      <polygon points={pts(P(x, y, h), P(x + w, y, h), P(x + w, y + d, h), P(x, y + d, h))} fill={top} stroke={stroke} strokeWidth={stroke ? 1 : 0} />
+    </g>
+  )
+}
+
+// 7Box: a caixa de vidro com o 7 do 7Box na tampa; a tampa se abre um pouco e a luz amarela escapa
+export function BoxArt3({ className = '' }: P) {
+  const S = 0.78, H = 44
+  const cards = [[-0.5, -0.1, 112], [-0.05, -0.45, 140], [0.38, 0.05, 124]] as const
+  return (
+    <svg viewBox="0 0 480 300" preserveAspectRatio="xMidYMid slice" className={`tc3 bx3d absolute inset-0 size-full ${className}`} aria-hidden="true">
+      <defs>
+        <linearGradient id="b3bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#120E2B" /><stop offset="1" stopColor="#2A1F66" /></linearGradient>
+        <radialGradient id="b3glow" cx=".5" cy=".44" r=".46"><stop offset="0" stopColor="#8B6BFF" stopOpacity=".55" /><stop offset="1" stopColor="#8B6BFF" stopOpacity="0" /></radialGradient>
+        <radialGradient id="b3sun" cx=".5" cy=".5" r=".5"><stop offset="0" stopColor="#FFE58A" stopOpacity=".85" /><stop offset="1" stopColor="#FFE58A" stopOpacity="0" /></radialGradient>
+        <linearGradient id="b3beam" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stopColor="#F9DB5B" stopOpacity=".5" /><stop offset="1" stopColor="#F9DB5B" stopOpacity="0" /></linearGradient>
+        <linearGradient id="b3top" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#B9A3FF" stopOpacity=".95" /><stop offset=".55" stopColor="#7C5CFF" stopOpacity=".88" /><stop offset="1" stopColor="#4A32C8" stopOpacity=".92" /></linearGradient>
+        <linearGradient id="b3L" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#5B3FE0" /><stop offset="1" stopColor="#24195A" /></linearGradient>
+        <linearGradient id="b3R" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#3B2B92" /><stop offset="1" stopColor="#160F3A" /></linearGradient>
+        <pattern id="b3dots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="1.2" cy="1.2" r=".9" fill="rgba(255,255,255,.07)" /></pattern>
+      </defs>
+      <rect width="480" height="300" fill="url(#b3bg)" />
+      <rect width="480" height="300" fill="url(#b3dots)" />
+      <ellipse cx="240" cy="132" rx="210" ry="125" fill="url(#b3glow)" />
+      {/* o chão quadriculado */}
+      <g stroke="rgba(201,184,255,.1)" strokeWidth="1">{[-1.6, -0.8, 0, 0.8, 1.6].map(v => <g key={v}><line x1={iso(v, -1.8)[0]} y1={iso(v, -1.8)[1]} x2={iso(v, 1.8)[0]} y2={iso(v, 1.8)[1]} /><line x1={iso(-1.8, v)[0]} y1={iso(-1.8, v)[1]} x2={iso(1.8, v)[0]} y2={iso(1.8, v)[1]} /></g>)}</g>
+      <g transform="translate(240 158) scale(.8) translate(-240 -136)">
+      <ellipse cx="240" cy={CY + 14} rx="104" ry="26" fill="#05030F" opacity=".5" />
+      <g className="chip">
+        {/* a caixa */}
+        <Bloco x={-S} y={-S} w={2 * S} d={2 * S} h={H} top="#1A1440" l="url(#b3L)" r="url(#b3R)" />
+        {/* a luz que sobe de dentro */}
+        <ellipse className="bx-sun" cx={iso(0, 0, H)[0]} cy={iso(0, 0, H)[1]} rx="86" ry="30" fill="url(#b3sun)" />
+        <polygon className="bx-beam" points={pts(iso(-S * 0.8, 0, H), iso(0, -S * 0.8, H), iso(0, -S * 0.8, H + 120), iso(-S * 0.8, 0, H + 120))} fill="url(#b3beam)" opacity=".5" />
+        <polygon className="bx-beam" points={pts(iso(0, -S * 0.8, H), iso(S * 0.8, 0, H), iso(S * 0.8, 0, H + 120), iso(0, -S * 0.8, H + 120))} fill="url(#b3beam)" opacity=".35" />
+        {/* a tampa, um pouco aberta, com o 7 do 7Box */}
+        <g className="bx-lid">
+          <Bloco x={-S - 0.04} y={-S - 0.04} w={2 * S + 0.08} d={2 * S + 0.08} h={10} top="url(#b3top)" l="#4A32C8" r="#2E2270" cy={CY - H - 12} stroke="rgba(230,220,255,.7)" />
+          <g transform={`matrix(${0.707 * K} ${0.41 * K} ${-0.707 * K} ${0.41 * K} ${CX} ${CY - H - 22})`}>
+            <g transform="translate(-.5 -.43) scale(.00071) translate(-48 -39)"><path fill="#F9DB5B" d="M1412,123L1394,88L90,88L357,494L478,476L429,287L1089,287L679,1026L777,1199Z" /><path fill="#C6A1F8" d="M819,447L626,447L477,689L572,878Z" /></g>
+            <path d="M-.82 -.82 L.82 -.82 L-.2 .2 Z" fill="#fff" opacity=".1" />
+          </g>
+        </g>
+        {/* o que sai da caixa: prazo, processo e recebimento, em plaquinhas de luz */}
+        {cards.map(([x, y, z], i) => (
+          <g key={i} className="bx-card" style={{ ['--d' as string]: `${i * 0.12}s` }}>
+            <polygon points={pts(iso(x - 0.22, y - 0.16, z), iso(x + 0.22, y - 0.16, z), iso(x + 0.22, y + 0.16, z), iso(x - 0.22, y + 0.16, z))} fill="rgba(230,220,255,.9)" stroke="#fff" strokeWidth=".8" />
+            <polygon points={pts(iso(x - 0.15, y - 0.08, z + 0.5), iso(x + 0.06, y - 0.08, z + 0.5), iso(x + 0.06, y - 0.03, z + 0.5), iso(x - 0.15, y - 0.03, z + 0.5))} fill={['#F9DB5B', '#7C5CFF', '#34C77B'][i]} />
+            <polygon points={pts(iso(x - 0.15, y + 0.02, z + 0.5), iso(x + 0.14, y + 0.02, z + 0.5), iso(x + 0.14, y + 0.06, z + 0.5), iso(x - 0.15, y + 0.06, z + 0.5))} fill="rgba(42,31,102,.35)" />
+          </g>
+        ))}
+      </g>
+      </g>
+    </svg>
+  )
+}
+
+// Presença: o alfinete 3D do escritório de pé no mapa da cidade, com o caminho de quem chega até ele
+export function PresArt3({ className = '' }: P) {
+  const blocos: [number, number, number, number, number][] = [
+    [-1.55, -1.5, 0.5, 0.42, 30], [-0.95, -1.55, 0.42, 0.5, 44], [0.55, -1.6, 0.5, 0.46, 52], [1.1, -1.4, 0.44, 0.4, 26],
+    [-1.6, 0.5, 0.46, 0.5, 38], [-1.55, 1.1, 0.5, 0.42, 22], [0.7, 0.6, 0.5, 0.5, 34], [1.15, 1.05, 0.42, 0.46, 48], [0.55, 1.2, 0.4, 0.44, 20],
+  ]
+  return (
+    <svg viewBox="0 0 480 300" preserveAspectRatio="xMidYMid slice" className={`tc3 pr3d absolute inset-0 size-full ${className}`} aria-hidden="true">
+      <defs>
+        <linearGradient id="p3bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#100C26" /><stop offset="1" stopColor="#251B5C" /></linearGradient>
+        <radialGradient id="p3glow" cx=".5" cy=".44" r=".42"><stop offset="0" stopColor="#8B6BFF" stopOpacity=".5" /><stop offset="1" stopColor="#8B6BFF" stopOpacity="0" /></radialGradient>
+        <linearGradient id="p3L" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#3E2CA0" /><stop offset="1" stopColor="#1C1448" /></linearGradient>
+        <linearGradient id="p3R" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#2A1F72" /><stop offset="1" stopColor="#130E33" /></linearGradient>
+        <pattern id="p3dots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="1.2" cy="1.2" r=".9" fill="rgba(255,255,255,.06)" /></pattern>
+      </defs>
+      <rect width="480" height="300" fill="url(#p3bg)" />
+      <rect width="480" height="300" fill="url(#p3dots)" />
+      <ellipse cx="240" cy="140" rx="220" ry="130" fill="url(#p3glow)" />
+      {/* o chão da cidade, com as duas avenidas */}
+      <polygon points={pts(iso(-2, -2), iso(2, -2), iso(2, 2), iso(-2, 2))} fill="rgba(124,92,255,.07)" stroke="rgba(201,184,255,.12)" />
+      <polygon points={pts(iso(-2, -0.14), iso(2, -0.14), iso(2, 0.14), iso(-2, 0.14))} fill="rgba(201,184,255,.1)" />
+      <polygon points={pts(iso(-0.14, -2), iso(0.14, -2), iso(0.14, 2), iso(-0.14, 2))} fill="rgba(201,184,255,.1)" />
+      <g stroke="rgba(201,184,255,.07)">{[-1.2, 1.2].map(v => <g key={v}><line x1={iso(v, -2)[0]} y1={iso(v, -2)[1]} x2={iso(v, 2)[0]} y2={iso(v, 2)[1]} /><line x1={iso(-2, v)[0]} y1={iso(-2, v)[1]} x2={iso(2, v)[0]} y2={iso(2, v)[1]} /></g>)}</g>
+      {/* o caminho de quem vem até o escritório */}
+      <path className="flow" style={{ ['--d' as string]: '0s' }} d={`M${iso(-1.9, 1.2).join(' ')} L${iso(-0.5, 1.2).join(' ')} L${iso(-0.5, 0).join(' ')} L${iso(0, 0).join(' ')}`} fill="none" stroke="#E6DCFF" strokeWidth="2.2" pathLength={1} strokeDasharray=".14 1" strokeLinecap="round" />
+      <path d={`M${iso(-1.9, 1.2).join(' ')} L${iso(-0.5, 1.2).join(' ')} L${iso(-0.5, 0).join(' ')} L${iso(0, 0).join(' ')}`} fill="none" stroke="rgba(201,184,255,.3)" strokeWidth="1.4" strokeDasharray="2 5" />
+      {blocos.map(([x, y, w, d, h], i) => <Bloco key={i} x={x} y={y} w={w} d={d} h={h} top="rgba(185,163,255,.22)" l="url(#p3L)" r="url(#p3R)" />)}
+      {/* o alfinete */}
+      <g className="chip">
+        <ellipse className="pr-ring" cx={CX} cy={CY} rx="54" ry="22" fill="none" stroke="#B4A7FF" strokeWidth="1.6" />
+        <ellipse cx={CX} cy={CY} rx="34" ry="13" fill="rgba(124,92,255,.45)" />
+        <ellipse cx={CX} cy={CY} rx="18" ry="7" fill="#05030F" opacity=".55" />
+        <image className="pr-pin" href="assets/heroes/pres/pino.webp" x={CX - 38} y={CY - 104} width="76" height="100" />
+      </g>
     </svg>
   )
 }

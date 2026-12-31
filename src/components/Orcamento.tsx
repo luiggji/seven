@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion, useMotionValueEvent, useSpring } from 'motion/react'
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Download, FileText, Globe, MapPin, Percent, MessageCircle, PanelsTopLeft, RotateCcw, Smartphone, Workflow, X, type LucideIcon } from 'lucide-react'
-import { EASE } from '@/components/ui/kit'
+import { EASE, tomProps, type Tom } from '@/components/ui/kit'
 import { Logo } from '@/components/Logo'
 import { LANC, PK, brl, dEnd, lancOn, lp } from '@/data/catalog'
 import { SVC, SVCS, answerText, estimate, moText, porteNow, priceLabel, priceText, summary, type Ans, type Svc } from '@/data/orcamento'
@@ -354,10 +354,10 @@ export function OrcLayer() {
 }
 
 /* a chamada nas páginas: um cartão por serviço da frente */
-export function OrcChamada({ f, id }: { f: 'tc' | 'pr'; id?: string }) {
+export function OrcChamada({ f, id, tone }: { f: 'tc' | 'pr'; id?: string; tone?: Tom }) {
   const list = SVCS.filter(s => s.f === f)
   return (
-    <section id={id} aria-labelledby={`h-orc-${f}`} className="px-5 py-20 md:px-10 md:py-28">
+    <section id={id} aria-labelledby={`h-orc-${f}`} {...tomProps(tone)} className="relative px-5 py-20 md:px-10 md:py-28">
       <div className="mx-auto max-w-[1240px]">
         <div className="grid gap-6 md:grid-cols-[1fr_1fr] md:items-end">
           <div>

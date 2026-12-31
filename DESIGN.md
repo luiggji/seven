@@ -120,6 +120,24 @@ Valem no lugar das regras de hero das revisões anteriores para estas três pág
 - Raio-X de orçamento: o botão principal agora é "Enviar pelo WhatsApp", com código ORC e o mesmo molde da mensagem do pedido. O texto falso "o resumo chega para a equipe na hora" saiu.
 - Preços: seção "Como comprar" com os dois caminhos (sacola e Raio-X), passo a passo. A arquitetura completa e as respostas rápidas da equipe estão em `docs/ARQUITETURA-DE-PEDIDOS.md`.
 
+## V19 (30/12/2026, revisão do Luiggi)
+- **Sem troca de tema.** O site é sempre escuro; o Raio-X continua claro. O contraste vem das seções: algumas viram ilhas claras (lavanda, cantos redondos, margem pequena até a borda) e outras ganham o degradê do preto para o azul-marinho. Use `tone="claro"` ou `tone="azul"` no `Section` (ou `tomProps` em seções próprias). No máximo duas ilhas claras por página, sem duas iguais em sequência.
+- **Títulos das heroes começam na mesma altura** em todas as páginas (`--h1t`, 30% da altura da hero). Pode terminar em alturas diferentes; começar, nunca.
+- **Hero da Tecnologia:** a conversa com o estagiário saiu da coluna de texto e virou uma caixa de pedido flutuando embaixo, como a de um assistente (pedido em cima, "+" e "Estagiário de IA" embaixo, botão de enviar). A resposta do Seven aparece num balão logo acima.
+- **"Tudo o que a Seven entrega"** segue o hub da landing da Horélia (`luiggji/landing_app-horelia`, seção #fluxo): os oito produtos dos lados, fios até a central com tela de pixels, feixes de luz com cauda, etiqueta que se escreve sozinha, cabo até "O seu escritório aqui" e o Raio-X. Fundo (globo com estrelas) e título da Seven, um pouco maiores. Código em `hub.ts` e `hub.css`.
+- **Banners das frentes na home:** desenhados para a faixa em pé e para o cartão aberto. O desenho principal fica no meio, no alto; com o cartão largo, os cartões se espalham para os lados (container query `.fb`). 7Box: o ícone do 7 com prazo, fase do inventário, recebido no mês e honorário a cobrar. Presença: o mapa com o caminho até o alfinete do escritório e, aberto, a ficha do Google ao lado.
+- **Presença:** "O caminho de quem procura" virou o celular passando pelos quatro toques (busca, ficha, página da área, WhatsApp). "O que a gente arruma" é a ficha do Google com as partes apontadas por linhas, uma de cada vez. "Site por área" mostra a busca e a página certa abrindo no navegador. Na Identidade, o lado sem marca é um modelo pronto e claro; o lado com marca tem luz, textura e o monograma ao fundo.
+- **Tecnologia:** o "Monte o seu" anda sozinho (liga uma área por vez e o preço acompanha) até a pessoa clicar. O banner do aplicativo mostra o app se montando, uma parte de cada vez, com o nome do escritório no topo.
+- Sem avaliação, nota ou número inventado nas ilustrações; escritórios e pessoas fictícios.
+
+## V20 (31/12/2026, revisão do Luiggi)
+- A divisão em ilhas claras e faixas azuis da V19 saiu: o Luiggi não gostou. O site volta a ser escuro e contínuo, sem troca de tema. Não dividir o site trocando a cor de fundo de cada seção.
+- Hero da Tecnologia: só a caixa de pedido com a mensagem (sem o balão "Seven escrevendo" e sem as sugestões), no meio e embaixo, longe da assinatura do papel.
+- Banners das frentes: o mesmo estilo do chip da Tecnologia, que foi aprovado. Um objeto isométrico de vidro roxo no meio, que sobe e acende no hover: a caixa do 7Box (a tampa abre, sai luz e sobem plaquinhas) e o alfinete 3D da Presença de pé no mapa da cidade, com o caminho até ele.
+- Hub "Tudo o que a Seven entrega": a animação da Horélia fica, mas cada produto tem a sua cara (paleta da tela, cor de destaque, borda do desenho). Mentoria com a foto da Ellen em pixels e o título na letra dela; o 7Box com o 7 do símbolo da Seven, sólido e amarelo.
+- Presença: barra "Nesta página" presa embaixo do cabeçalho, com a seção atual marcada; os preços vêm antes do Raio-X de orçamento.
+- Páginas de política de privacidade (com cookies) e termos de uso, com os dados da empresa marcados "a preencher" em destaque até alguém preencher `EMPRESA`. Links no rodapé e no aviso de cookies; "Preferências de cookies" reabre o aviso.
+
 ## Hero do 7Box: a Justiça (30/12/2026, Luiggi)
 - A página do 7Box abre com a estátua da Justiça vendada, no escuro, e a frase "Pare de operar no escuro. *Opere no claro.*". O clique ou a rolagem soltam a venda; a luz sai dos dois olhos e acende o texto inteiro de uma vez, sem ler linha por linha; o farol largo fica aceso sobre ele. Daí em diante a rolagem conduz, sem disparar sozinha: o farol esquenta, a frase troca dentro da luz e o facho se abre em leque a partir dos olhos, até a noite sumir. A estátua, o texto e o botão ficam no mesmo lugar ("Agora o seu escritório *opera no claro.*").
 - Câmera, luz, frase e cabeçalho andam no mesmo ponteiro da rolagem: a aproximação começa no primeiro movimento e nunca vira uma etapa separada, nem num arremesso da roda. O cabeçalho clareia por onde a luz passa.
@@ -128,4 +146,5 @@ Valem no lugar das regras de hero das revisões anteriores para estas três pág
 - Continua sendo só uma porta de entrada: sem logo do 7Box na cena, sem painel e sem preço. Substitui a hero antiga e o quadro dos módulos.
 - Um farol só, que nasce dentro dos olhos. Nada de íris com bolinha, de olho arregalado ou de estátua branca de olho azul no final.
 - Fundo sem quadriculado, mouse sutil, a mesma venda na ida e na volta, a estátua nunca atrás do cabeçalho. Mesma moldura e mesmo tamanho de título das outras heroes.
-- A noite é igual nos dois temas do site. A faixa seguinte ("Continue pela Seven") fica clara nos dois.
+- O dia vive só dentro da hero: quando ela sai de tela, o pé escurece até o fundo do site, e a faixa "Continue pela Seven" segue escura, como nas outras páginas (V20).
+- O título fica centralizado na altura da hero, como na prévia aprovada, e não em `--h1t`: o texto da noite e o do dia ocupam o mesmo lugar. Para alinhar com as outras heroes, é a primeira regra `@media` de `box.css`, mudando junto `.manha .mt`.

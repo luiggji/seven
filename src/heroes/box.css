@@ -7,8 +7,10 @@ html.vira:not(.fora) header[data-mode]{background:color-mix(in srgb,var(--bg) 86
 html.corta:not(.fora) header[data-mode]{background:linear-gradient(var(--corte-a,90deg),rgba(221,216,236,.86) calc(var(--corte,0px) - 30px),rgba(var(--corte-b,58,42,150),.86) calc(var(--corte,0px) + 6px),rgba(var(--corte-n,7,7,13),.86) calc(var(--corte,0px) + 46px))!important;transition:none}
 html.corta header>:first-child [data-mode]{transition:color .2s,background-color .2s}html.corta header .btn-ink[data-mode]{color:var(--btn-ink)}html.corta header .text-ink2[data-mode]:not(:hover){color:var(--ink2)}
 #h7-box .fundo{left:0;right:0}#h7-box .fundo::after{background:radial-gradient(42% 58% at var(--hx,71%) 50%,color-mix(in oklab,var(--cor) 70%,#fff 6%) 0,transparent 100%)}
-/* quando a hero começa a sair da tela, o pé do dia se desfaz na cor da faixa seguinte (clara), sem emenda. Com ela parada, a estátua aparece inteira */
-.h7-box .manha::after{content:"";position:absolute;left:0;right:0;bottom:0;height:20%;pointer-events:none;background:linear-gradient(180deg,rgba(236,234,248,0),rgba(236,234,248,.72) 62%,#ECEAF8);opacity:var(--sai,0)}
+/* a coluna de texto fica no meio, como na prévia aprovada: aqui o texto da noite e o do dia ocupam o mesmo lugar (as outras heroes seguem --h1t) */
+@media(min-aspect-ratio:9/10){#h7-box .txt{justify-content:center;padding-top:0}}
+/* quando a hero começa a sair da tela, o pé dela escurece até o fundo do site, sem emenda. Com ela parada, a estátua aparece inteira */
+.h7-box :is(.hero,.manha)::after{content:"";position:absolute;z-index:1;left:0;right:0;bottom:-1px;height:30%;pointer-events:none;background:linear-gradient(180deg,rgba(58,42,150,0) 0,rgba(58,42,150,.10) 18%,rgba(44,31,124,.36) 40%,rgba(24,17,70,.74) 64%,rgba(10,9,26,.96) 84%,#07070D);opacity:var(--sai,0)}.h7-box .manha::after{z-index:0}@media(max-aspect-ratio:9/10){.h7-box :is(.hero,.manha)::after{height:17%}}
 @media(max-height:660px) and (min-width:821px){.h7-box h1,.h7-box h2{margin-top:10px}.h7-box p.t{margin-top:12px;font-size:16px;line-height:1.5}.h7-box .acoes{margin-top:18px}.h7-box .btn{height:50px;font-size:15.5px;padding-left:22px}.h7-box .btn span{width:38px;height:38px}}
 @media(max-aspect-ratio:9/10){.h7-box .txt{right:var(--m)}.h7-box h1,.h7-box h2{font-size:clamp(38px,11vw,64px);margin-top:10px}.h7-box .acoes{width:100%;margin-top:20px}.h7-box .acoes .btn{height:54px;flex:1 1 auto;max-width:440px;justify-content:space-between}}
 /* ---- hero do 7Box ---- */

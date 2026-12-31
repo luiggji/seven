@@ -19,8 +19,7 @@ export function SeteBoxPage() {
         <p className="t frases"><span className="a">A Justiça é cega. O seu escritório não precisa ser.</span> <span className="b">Processos, prazos, clientes e financeiro num só painel.</span></p>
         <div className="acoes"><a className="btn" href={SITE} target="_blank" rel="noopener">Conhecer o 7Box<Seta /></a></div>
       </HeroBox>
-      {/* a página já chegou ao claro: a faixa seguinte continua clara nos dois temas */}
-      <div data-mode="light" className="bg-bg pt-10 text-ink md:pt-16"><OtherFronts current="bx" /></div>
+      <div className="pt-10 md:pt-16"><OtherFronts current="bx" /></div>
     </div>
   )
 }

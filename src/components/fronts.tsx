@@ -5,7 +5,7 @@ import { EASE } from '@/components/ui/kit'
 import { Spot } from '@/components/ui/fx'
 import { href, type Route } from '@/lib/router'
 import type { Door } from '@/data/quiz'
-import { BoxIso, PresArt, TecArt } from '@/components/arts'
+import { BoxArt3, PresArt3, TecArt } from '@/components/arts'
 import { MenuIcon } from '@/components/MenuIcons'
 
 export type Front = { k: Door; r: Route; n: string; tag: string; line: string; cta: string; pts: string[] }
@@ -28,7 +28,7 @@ export function FrontArt({ k, zoom = false, small = false }: { k: Door; zoom?: b
   )
   return (
     <span className="pointer-events-none absolute inset-0 overflow-hidden" style={{ background: ART_BG[k] }} aria-hidden="true">
-      <span className={`absolute inset-0 ${z}`}>{k === 'tc' ? <TecArt /> : k === 'bx' ? <BoxIso /> : <PresArt />}</span>
+      <span className={`absolute inset-0 ${z}`}>{k === 'tc' ? <TecArt /> : k === 'bx' ? <BoxArt3 /> : <PresArt3 />}</span>
     </span>
   )
 }

@@ -93,7 +93,11 @@ export function Footer({ onRaioX }: { onRaioX: () => void }) {
         </div>
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line py-5 text-[13.5px] text-ink2">
           <span>© 2026 Seven, aceleradora de negócios jurídicos, desde 2025</span>
-          <span>Pix ou cartão em até 12x</span>
+          <span className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            <a href="#/privacidade" className="hover:text-ink">Privacidade</a>
+            <a href="#/termos" className="hover:text-ink">Termos de uso</a>
+            <button type="button" onClick={() => dispatchEvent(new CustomEvent('seven:cookies'))} className="hover:text-ink">Preferências de cookies</button>
+          </span>
         </div>
         <FooterWordmark />
       </div>
