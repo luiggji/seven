@@ -1,0 +1,89 @@
+/* A hero do 7Box: a Justiça vendada. Clique ou rolagem soltam a venda e o farol dos olhos acende o texto inteiro de uma vez; daí em diante a rolagem conduz: o farol troca a frase e se abre em leque até virar o dia, para a frente e para trás.
+   Vale só dentro de #h7-box (a base comum das heroes está em heroes.css). */
+#h7-box{overflow:visible;background:#07070D}#h7-box .hero{max-width:none;margin:0;overflow:hidden}
+/* durante a virada o cabeçalho ganha fundo mesmo no topo da página: metade da tela é dia e metade é noite */
+html.vira:not(.fora) header[data-mode]{background:color-mix(in srgb,var(--bg) 86%,transparent)!important;-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px)}html.vira:not(.fora) header[data-mode=light]{background:rgba(221,216,236,.86)!important}html.sem-vidro header[data-mode]{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+/* e clareia por onde a borda da luz passa: o corte (--corte) acompanha o leque, e cada item do menu ganha o seu data-mode quando a luz chega nele */
+html.corta:not(.fora) header[data-mode]{background:linear-gradient(var(--corte-a,90deg),rgba(221,216,236,.86) calc(var(--corte,0px) - 30px),rgba(var(--corte-b,58,42,150),.86) calc(var(--corte,0px) + 6px),rgba(var(--corte-n,7,7,13),.86) calc(var(--corte,0px) + 46px))!important;transition:none}
+html.corta header>:first-child [data-mode]{transition:color .2s,background-color .2s}html.corta header .btn-ink[data-mode]{color:var(--btn-ink)}html.corta header .text-ink2[data-mode]:not(:hover){color:var(--ink2)}
+#h7-box .fundo{left:0;right:0}#h7-box .fundo::after{background:radial-gradient(42% 58% at var(--hx,71%) 50%,color-mix(in oklab,var(--cor) 70%,#fff 6%) 0,transparent 100%)}
+/* quando a hero começa a sair da tela, o pé dela escurece até o fundo do site, sem emenda. Com ela parada, a estátua aparece inteira */
+.h7-box :is(.hero,.manha)::after{content:"";position:absolute;z-index:1;left:0;right:0;bottom:-1px;height:30%;pointer-events:none;background:linear-gradient(180deg,rgba(58,42,150,0) 0,rgba(58,42,150,.10) 18%,rgba(44,31,124,.36) 40%,rgba(24,17,70,.74) 64%,rgba(10,9,26,.96) 84%,#07070D);opacity:var(--sai,0)}.h7-box .manha::after{z-index:0}@media(max-aspect-ratio:9/10){.h7-box :is(.hero,.manha)::after{height:17%}}
+@media(max-height:660px) and (min-width:821px){.h7-box h1,.h7-box h2{margin-top:10px}.h7-box p.t{margin-top:12px;font-size:16px;line-height:1.5}.h7-box .acoes{margin-top:18px}.h7-box .btn{height:50px;font-size:15.5px;padding-left:22px}.h7-box .btn span{width:38px;height:38px}}
+@media(max-aspect-ratio:9/10){.h7-box .txt{right:var(--m)}.h7-box h1,.h7-box h2{font-size:clamp(38px,11vw,64px);margin-top:10px}.h7-box .acoes{width:100%;margin-top:20px}.h7-box .acoes .btn{height:54px;flex:1 1 auto;max-width:440px;justify-content:space-between}}
+/* ---- hero do 7Box ---- */
+#h7-box{--cor:#2F20E2;--hx:72%;position:relative}
+#h7-box .hero{position:sticky;top:0}
+#h7-box .cena{position:absolute;inset:0;width:100%;height:100%;z-index:0;display:block;opacity:0;transition:opacity 1.1s;pointer-events:none}#h7-box .vivo .cena{opacity:1}
+/* o fundo fica escuro do começo ao fim: quem clareia é a luz */
+#h7-box .fundo{opacity:.17}#h7-box .fundo.luz{opacity:var(--clar,0)}
+#h7-box .nevoa{position:absolute;inset:0;width:100%;height:100%;z-index:-1;display:block;pointer-events:none;opacity:0;transition:opacity 1.6s}#h7-box .vivo .nevoa{opacity:1}#h7-box .contra{position:absolute;z-index:-1;pointer-events:none;opacity:var(--contra,0);will-change:opacity;background:radial-gradient(circle at 50% 50%,rgba(84,58,224,0.200) 0.0%,rgba(84,58,224,0.181) 7.5%,rgba(84,58,224,0.134) 15.0%,rgba(84,58,224,0.080) 22.5%,rgba(84,58,224,0.038) 30.0%,rgba(84,58,224,0.013) 37.5%,rgba(84,58,224,0.002) 45.0%,rgba(84,58,224,0.000) 50.0%)}
+#h7-box .tira{position:absolute;z-index:3;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}#h7-box .tira:focus-visible{outline-offset:-10px;border-radius:40px}
+#h7-box{--m:20px;background:#0A1022}#h7-box .txt{width:min(45%,600px);translate:0 var(--sobe,0px)}@media(min-width:768px){#h7-box{--m:clamp(40px,3.6vw,72px)}}@media(min-aspect-ratio:9/10){#h7-box .hero{height:min(100svh,940px)}#h7-box .txt{left:calc(max(0px,50vw - 880px) + var(--m));right:auto}}#h7-box :is(h1,h2){font-size:clamp(40px,min(5.3vw,10vh),72px)}
+/* "Opere no claro.": no escuro é só um contorno fino. Quando o farol bate, a letra enche de luz e assenta no lilás */
+#h7-box :is(h1,h2) .claro{position:relative;width:max-content;max-width:100%;padding:.02em 0 .12em}
+.h7-box .neon{position:relative;display:inline-block;width:4.7505em;height:.966em;vertical-align:-.2425em}.h7-box .neon svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#h7-box .sobre i{transition:color 1s}#h7-box .hero:not(.chegou) .sobre i{color:#9B8FC4}
+.h7-box .frases{display:grid}.h7-box .frases span{grid-area:1/1;transition:opacity .35s,translate .5s var(--curva),filter .35s;text-wrap:pretty}.h7-box .frases .b{opacity:0;translate:0 9px;filter:blur(7px)}
+/* botão: dois feixes correm pela borda, a luz enche o botão a partir da seta, e depois ele continua respirando */
+#h7-box .ir{position:relative;isolation:isolate;background:rgba(237,237,243,.08);color:var(--ink);box-shadow:inset 0 0 0 1px rgba(255,255,255,.20),0 0 calc(var(--gz,0)*60px) rgba(176,150,255,calc(var(--gz,0)*.55));translate:var(--mx,0px) var(--my,0px);transition:box-shadow .5s,translate .6s var(--curva),transform .4s var(--curva)}#h7-box .ir>span{background:rgba(237,237,243,.14)}
+.h7-box .enche{position:absolute;inset:0;border-radius:inherit;display:flex;align-items:center;justify-content:inherit;gap:inherit;padding:inherit;font-style:normal;color:var(--btn-ink);background:var(--btn);overflow:hidden;clip-path:circle(calc(var(--k,0)*130%) at calc(100% - 29px) 50%);transition:clip-path .5s cubic-bezier(.5,0,.75,0)}.h7-box .enche>span{margin-left:0}
+.h7-box .rege .enche{transition:none}#h7-box .ir:hover .enche,#h7-box .ir:focus-visible .enche{clip-path:circle(130% at calc(100% - 29px) 50%);transition:clip-path .7s cubic-bezier(.3,.1,.2,1)}
+.h7-box .enche::after{content:"";position:absolute;inset:-20% -60%;background:linear-gradient(105deg,transparent 42%,rgba(139,99,255,.34) 50%,transparent 58%);translate:-60% 0}.h7-box .aceso .enche::after{animation:bx-brilha 6s 3.6s cubic-bezier(.45,0,.3,1) infinite}@keyframes bx-brilha{0%{translate:-60% 0}34%,100%{translate:60% 0}}
+.h7-box .volta,.h7-box .rastro{position:absolute;border-radius:40px;pointer-events:none;opacity:0;transition:opacity .4s}.h7-box .volta,.h7-box .rastro{opacity:var(--k,0)}.h7-box .rege :is(.volta,.rastro){transition:none}#h7-box .virando :is(.volta,.rastro){opacity:0}
+.h7-box .volta{inset:0;padding:2px;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}.h7-box .rastro{inset:-3px;z-index:-1;filter:blur(11px)}
+.h7-box .volta::before,.h7-box .volta::after,.h7-box .rastro::before,.h7-box .rastro::after{content:"";position:absolute;width:92px;height:92px;offset-path:rect(0 auto auto 0 round 40px);background:linear-gradient(to left,#E2D6FF,#A583FF 22%,#6A35FF 60%,transparent);opacity:0}.h7-box .rastro::before,.h7-box .rastro::after{width:78px;height:78px;background:radial-gradient(closest-side,rgba(150,116,255,.62),transparent)}
+.h7-box .aceso .volta::before,.h7-box .aceso .rastro::before{animation:bx-volta 2.1s .75s cubic-bezier(.45,.05,.35,1) both,bx-ronda 6s 3.4s linear infinite}.h7-box .aceso .volta::after,.h7-box .aceso .rastro::after{animation:bx-volta2 2.1s .75s cubic-bezier(.45,.05,.35,1) both,bx-ronda2 6s 3.4s linear infinite}
+@keyframes bx-volta{0%{offset-distance:50%;opacity:0}10%,88%{opacity:1}100%{offset-distance:250%;opacity:0}}@keyframes bx-volta2{0%{offset-distance:0%;opacity:0}10%,88%{opacity:1}100%{offset-distance:200%;opacity:0}}
+@keyframes bx-ronda{0%{offset-distance:50%;opacity:0}8%,50%{opacity:1}62%,100%{offset-distance:150%;opacity:0}}@keyframes bx-ronda2{0%{offset-distance:0%;opacity:0}8%,50%{opacity:1}62%,100%{offset-distance:100%;opacity:0}}
+@supports not (offset-path:rect(0 auto auto 0 round 40px)){.h7-box .volta,.h7-box .rastro{display:none}}
+#h7-box .ir:hover svg{animation:bx-seta .55s var(--curva)}@keyframes bx-seta{0%{translate:0 0;opacity:1}45%{translate:14px 0;opacity:0}46%{translate:-14px 0;opacity:0}100%{translate:0 0;opacity:1}}
+.h7-box .dica{position:absolute;z-index:6;bottom:clamp(14px,3vh,30px);left:var(--hx);translate:-50% 0;margin:0;display:flex;align-items:center;gap:10px;font-size:15.5px;line-height:1.3;color:#EDE7FF;white-space:nowrap;opacity:0;transition:opacity .6s;pointer-events:none}.h7-box .dica svg{animation:bx-toca 2.6s infinite var(--curva)}@keyframes bx-toca{0%,60%,100%{translate:0 0}72%{translate:-2px -3px}84%{translate:0 0}}
+.h7-box .dica .mais{display:none;align-items:center;gap:8px}.h7-box .dica.segue>:not(.mais){display:none!important}.h7-box .dica.segue .mais{display:inline-flex}.h7-box .dica .mais svg{animation-name:bx-desce}@keyframes bx-desce{0%,60%,100%{translate:0 0}78%{translate:0 5px}}
+.h7-box .dica .td{display:none}@media(pointer:coarse){.h7-box .dica .td{display:inline}.h7-box .dica .md{display:none}}
+@media(max-aspect-ratio:9/10){.h7-box .con{stroke-width:32}#h7-box .hero{min-height:600px}#h7-box .txt{width:auto;justify-content:flex-end;padding-bottom:58px}.h7-box .dica{left:50%;bottom:14px;font-size:14.5px}}
+/* título: cada palavra acorda quando a luz chega nela, e o brilho acompanha o farol e o pulso das veias */
+#h7-box .olho{transition:color .4s;text-shadow:0 0 calc(var(--foco,0)*14px) rgba(180,160,255,calc(var(--foco,0)*.5))}#h7-box .hero:not(.chegou) .olho{color:#9B8FC4}
+/* "Opere no claro.": o contorno tremula enquanto ela acorda; quando a luz bate, as letras acendem como néon (piscam e firmam) e depois pulsam com as veias */
+/* a segunda frase entra palavra por palavra */
+#h7-box .frases .b{opacity:1;translate:none;filter:none}#h7-box .frases .b .w{display:inline-block;transition:none;opacity:var(--k,0);translate:0 calc((1 - var(--k,0))*.45em);filter:blur(calc((1 - var(--k,0))*5px))}#h7-box .frases .a{transition:none;opacity:calc(1 - var(--k,0));translate:0 calc(var(--k,0)*-7px);filter:blur(calc(var(--k,0)*6px))}
+#h7-box .aceso .frases .b{color:color-mix(in oklab,#fff calc(var(--foco,0)*40%),#D9D5EC);text-shadow:0 0 calc(var(--foco,0)*14px) rgba(180,160,255,calc(var(--foco,0)*.45))}
+/* botão: a luz do farol e o pulso das veias chegam nele; no hover a seta sai e volta, e um brilho segue o mouse por dentro */
+#h7-box .ir{box-shadow:inset 0 0 0 1px rgba(255,255,255,.20),0 0 calc(max(var(--gz,0),var(--foco,0)*.75)*60px) rgba(176,150,255,calc(max(var(--gz,0),var(--foco,0)*.75)*.55))}#h7-box .ir:active{transform:scale(.97)}
+.h7-box .enche::before{content:"";position:absolute;inset:0;background:radial-gradient(130px circle at var(--bx,50%) var(--by,50%),rgba(139,99,255,.30),transparent 72%);opacity:0;transition:opacity .35s}#h7-box .ir:hover .enche::before{opacity:1}
+.h7-box .aceso .enche span svg{animation:bx-cutuca 6s 3.6s cubic-bezier(.45,0,.3,1) infinite}@keyframes bx-cutuca{0%,36%,100%{transform:translateX(0)}18%{transform:translateX(4px)}}
+#h7-box .ir:hover>span svg,#h7-box .ir:hover .enche span svg{animation:bx-passa .62s cubic-bezier(.5,0,.2,1)}@keyframes bx-passa{0%{transform:translateX(0)}44%{transform:translateX(160%)}45%{transform:translateX(-160%)}100%{transform:translateX(0)}}
+.h7-box .aceso .rastro{filter:blur(11px) brightness(calc(1 + var(--bat,0)*1.4))}
+/* computador sem folga: o texto acende do mesmo jeito, só sem os desfoques, que são o que mais pesa */
+#h7-box .leve .frases .b .w,#h7-box .leve .frases .a{filter:none}#h7-box .leve .rastro{display:none}
+/* ---- o texto recebe a luz: a cor, o tranco e a sombra de cada letra vêm do motor ---- */
+.h7-box .raios{position:absolute;z-index:5;pointer-events:none;display:block}#h7-box :is(h1,h2) .l1{display:block;color:#76718F}.h7-box .pa,.h7-box .tx{display:inline-block;position:relative;white-space:nowrap}.h7-box .lt{display:inline-block;transform-origin:50% 60%}#h7-box .txt :is(h1,h2){cursor:pointer;user-select:none;-webkit-user-select:none}
+.h7-box .con{fill:none;stroke:#C4B2FF;stroke-opacity:.42;stroke-width:19}.h7-box .che{fill:#A996F0;fill-opacity:0}
+/* ---- a cena continua na rolagem ---- */
+#h7-box .hero{height:100vh;height:100svh}.h7-box .percurso{height:215vh;height:215svh}
+/* a altura do título é a do site (--h1t, em index.css); o texto do dia ocupa o mesmo lugar do da noite */
+@media(min-aspect-ratio:9/10){#h7-box .txt{bottom:auto;height:min(100svh,940px);justify-content:flex-start;padding-top:calc(var(--h1t) - 43px)}}
+/* o claro: parede em lavanda, sol entre colunas e a mesma estátua, no mesmo ponto, em pedra natural. O texto repete as medidas do texto da noite, para só a luz mudar */
+.h7-box .manha{--ink:#17132E;--ink2:#443D60;--acc:#4A2FC4;--btn:#17132E;--btn-ink:#fff;position:absolute;inset:0;z-index:8;visibility:hidden;overflow:hidden;color:var(--ink);background:linear-gradient(180deg,#DDD8EC 0,#D3CCE5 62%,#CAC2DF 100%)}.h7-box .manha.passa{background:none}
+.h7-box .manha .sol{position:absolute;inset:0;width:100%;height:100%;display:block}
+/* o desfecho: o ouro que fecha as rachaduras, e o reflexo de sol que passa pela frase e pelo botão */
+.h7-box .manha .ouro{position:absolute;left:0;top:0;display:none;pointer-events:none}
+#h7-box .manha h2 .reflexo{position:absolute;inset:0;padding:inherit;font:inherit;letter-spacing:inherit;color:transparent;text-shadow:none;pointer-events:none;visibility:hidden;background:linear-gradient(105deg,transparent 40%,#B0741F 46%,#EDB548 50%,#B0741F 54%,transparent 60%) 125% 0/280% 100% no-repeat;-webkit-background-clip:text;background-clip:text}
+#h7-box .manha.fecho h2 .reflexo{animation:bx-reluz 1.8s cubic-bezier(.4,.1,.5,.95) both}@keyframes bx-reluz{0%{visibility:visible;background-position:125% 0}99%{visibility:visible}100%{visibility:hidden;background-position:-25% 0}}
+.h7-box .manha.fecho .btn::after{animation:bx-reflete 1.1s .75s cubic-bezier(.45,.05,.4,1)}@keyframes bx-reflete{0%{translate:-70% 0}100%{translate:70% 0}}
+.h7-box .manha .mt{position:absolute;z-index:1;left:var(--m);top:0;width:min(45%,600px);height:min(100svh,940px);display:flex;flex-direction:column;justify-content:flex-start;padding-top:calc(var(--h1t) - 43px);align-items:flex-start}
+/* uma sombra só, macia: encurta conforme o sol sobe */
+#h7-box .manha h2{color:var(--ink);text-shadow:calc(var(--sol,.12)*var(--sx,1)*24px) calc(var(--sol,.12)*22px) calc(2px + var(--sol,.12)*20px) rgba(70,52,128,.24)}
+#h7-box .manha h2>span{display:block}#h7-box .manha h2 i{position:relative;display:block;width:max-content;margin:-.1em -.5em -.6em -.15em;padding:.1em .5em .6em .15em;color:var(--acc)}
+.h7-box .manha p:not(.olho){margin:20px 0 0;font-size:clamp(16px,1.28vw,19px);line-height:1.6;color:var(--ink2)}
+/* o botão pega um reflexo de sol quando o mouse chega */
+.h7-box .manha .btn{position:relative;margin-top:30px;overflow:hidden;box-shadow:0 14px 34px -14px rgba(48,32,110,.55)}#h7-box .manha .btn:hover{background:#231C48}.h7-box .manha .btn::after{content:"";position:absolute;inset:-40% -30%;pointer-events:none;background:linear-gradient(112deg,transparent 44%,rgba(255,240,214,.42) 50%,transparent 56%);translate:-70% 0}.h7-box .manha .btn:hover::after{translate:70% 0;transition:translate .85s var(--curva)}
+@media(min-aspect-ratio:9/10){.h7-box .manha .mt{left:calc(max(0px,50vw - 880px) + var(--m))}}
+@media(max-aspect-ratio:9/10){.h7-box .manha .mt{right:var(--m);width:auto;height:100%;justify-content:flex-end;padding-top:0;padding-bottom:58px}.h7-box .manha .btn{width:100%;max-width:440px;height:54px;justify-content:space-between;margin-top:20px}}
+.h7-box .l1 .pa:last-child{display:table}
+/* antes de a cena montar, o texto já nasce como na noite, para nada piscar. Sem a cena (falha de rede ou sem JavaScript), a hero vira uma tela comum, toda legível */
+#h7-box .hero:not(.montada){background:linear-gradient(180deg,#07070D 30%,#0D0A2C 100%)}
+#h7-box .hero:not(.montada) h1{color:#76718F;padding-bottom:.1389em}#h7-box .hero:not(.montada) h1 i{color:#5E5490}#h7-box .hero:not(.montada) .frases .b{opacity:0}
+#h7-box .hero:not(.montada) .txt .btn{background:rgba(237,233,250,.11);color:#EDEDF3;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}#h7-box .hero:not(.montada) .txt .btn span{background:rgba(237,233,250,.16);color:#EDEDF3}
+.h7-box .parada+.percurso{display:none}#h7-box .hero.parada h1{color:#fff}#h7-box .hero.parada h1 i{color:#C4B2FF}#h7-box .hero.parada .txt .btn{background:#EDEDF3;color:#07070D;box-shadow:none}#h7-box .hero.parada .txt .btn span{background:#07070D;color:#EDEDF3}
+@media(scripting:none){.h7-box .percurso{display:none}#h7-box .hero h1{color:#fff!important}#h7-box .hero h1 i{color:#C4B2FF!important}}

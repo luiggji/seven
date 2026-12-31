@@ -137,3 +137,15 @@ Valem no lugar das regras de hero das revisões anteriores para estas três pág
 - Hub "Tudo o que a Seven entrega": a animação da Horélia fica, mas cada produto tem a sua cara (paleta da tela, cor de destaque, borda do desenho). Mentoria com a foto da Ellen em pixels e o título na letra dela; o 7Box com o 7 do símbolo da Seven, sólido e amarelo.
 - Presença: barra "Nesta página" presa embaixo do cabeçalho, com a seção atual marcada; os preços vêm antes do Raio-X de orçamento.
 - Páginas de política de privacidade (com cookies) e termos de uso, com os dados da empresa marcados "a preencher" em destaque até alguém preencher `EMPRESA`. Links no rodapé e no aviso de cookies; "Preferências de cookies" reabre o aviso.
+
+## Hero do 7Box: a Justiça (30/12/2026, Luiggi)
+- A página do 7Box abre com a estátua da Justiça vendada, no escuro, e a frase "Pare de operar no escuro. *Opere no claro.*". O clique ou a rolagem soltam a venda; a luz sai dos dois olhos e acende o texto inteiro de uma vez, sem ler linha por linha; o farol largo fica aceso sobre ele. Daí em diante a rolagem conduz, sem disparar sozinha: o farol esquenta, a frase troca dentro da luz e o facho se abre em leque a partir dos olhos, até a noite sumir. A estátua, o texto e o botão ficam no mesmo lugar ("Agora o seu escritório *opera no claro.*").
+- Câmera, luz, frase e cabeçalho andam no mesmo ponteiro da rolagem: a aproximação começa no primeiro movimento e nunca vira uma etapa separada, nem num arremesso da roda. O cabeçalho clareia por onde a luz passa.
+- A virada anda junto com a rolagem, na ida e na volta, e para onde a pessoa parar: o leque fecha no farol roxo e, no topo, a luz recolhe para os olhos e a venda sobe. Nunca misturar as duas frases na tela.
+- A passagem do escuro para o claro é direta: nada de lista, módulos ou outra animação no meio (o Luiggi testou e dispensou).
+- Continua sendo só uma porta de entrada: sem logo do 7Box na cena, sem painel e sem preço. Substitui a hero antiga e o quadro dos módulos.
+- Um farol só, que nasce dentro dos olhos. Nada de íris com bolinha, de olho arregalado ou de estátua branca de olho azul no final.
+- Fundo sem quadriculado, mouse sutil, a mesma venda na ida e na volta, a estátua nunca atrás do cabeçalho. Mesma moldura e mesmo tamanho de título das outras heroes.
+- O dia vive só dentro da hero: quando ela sai de tela, o pé escurece até o fundo do site, e a faixa "Continue pela Seven" segue escura, como nas outras páginas (V20).
+- O título começa na mesma altura das outras heroes (`--h1t`), e o texto do dia ocupa exatamente o lugar do texto da noite.
+- **Desfecho (31/12/2026):** com o dia assentado, as rachaduras que brilhavam em roxo no escuro se fecham em ouro, como no kintsugi. O ouro nasce no canto do olho, onde nascia o farol, desce pelo rosto, passa por baixo do lenço e se espalha pelo peito. Depois um reflexo de sol passa pela frase, pelo botão e pelo ouro. Em repouso, só um brilho leve no ouro, de tempos em tempos. Ouro só na pedra e nesse reflexo: não vira cor de botão nem de texto.

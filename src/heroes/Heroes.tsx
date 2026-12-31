@@ -1,8 +1,9 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import './heroes.css'
+import './box.css'
 
-/* As três heroes animadas do Seven: início (a petição que se dobra no 7), Tecnologia (o Seven escreve a peça e deixa a caneta na folha)
-   e Presença (a busca que levanta a cidade).
+/* As heroes animadas do Seven: início (a petição que se dobra no 7), Tecnologia (o Seven escreve a peça e deixa a caneta na folha),
+   Presença (a busca que levanta a cidade) e 7Box (a Justiça que tira a venda e ilumina o texto, no fim do arquivo).
    O React cuida só da coluna de texto (título, parágrafo e botões, que cada página passa como filhos). A animação é um módulo à parte,
    sem React (sete.ts, tec.ts e pres.ts), que só é baixado quando a hero aparece e se desmonta sozinho ao sair da página.
    Os arquivos (vídeo, quadros e imagens) ficam em public/assets/heroes/. O visual fica todo em heroes.css, dentro de .h7. */
@@ -54,4 +55,33 @@ export function HeroEstagiario({ titulo, children }: Props) {
 /** Hero de Presença digital. */
 export function HeroPresenca({ titulo, children }: Props) {
   return <Palco id="h7-pres" titulo={titulo} motor={motorPresenca}>{children}</Palco>
+}
+
+/** Avisa o cabeçalho (App) sobre o fundo que está atrás dele na página do 7Box. */
+const avisaTom = (t?: 'light' | 'dark') => dispatchEvent(new CustomEvent('seven:tom', { detail: t }))
+
+type PropsBox = Props & {
+  /** o texto do dia, na mesma ordem do texto da noite: rótulo, h2 (<span>duas linhas</span> <i>segunda voz</i>), parágrafo e botão. Cada peça fica em cima da sua par */
+  final: ReactNode
+}
+
+/** Hero do 7Box. É mais alta que a tela: a cena fica presa enquanto a página rola (o título aceso e, com mais um gesto, o dia).
+ *  O título precisa ser "… <i>Opere no claro.</i>": essa segunda frase é escrita pela luz e tem as letras desenhadas em box-letras.ts. */
+export function HeroBox({ titulo, final, children }: PropsBox) {
+  const sec = useRef<HTMLElement>(null)
+  useEffect(() => {
+    let desmonta: (() => void) | undefined, vivo = true
+    import('./box').then(m => { if (vivo && sec.current) desmonta = m.hero(sec.current, PASTA, avisaTom) })
+      .catch(e => { console.warn(e); sec.current?.querySelector('.hero')?.classList.add('parada') })   // sem a cena, fica o texto, aceso
+    return () => { vivo = false; desmonta?.() }
+  }, [])
+  return (
+    <section ref={sec} id="h7-box" className="h7 h7-box" aria-labelledby={titulo}>
+      <div className="hero">
+        <div className="txt">{children}</div>
+        <div className="manha"><div className="mt">{final}</div></div>
+      </div>
+      <div className="percurso" aria-hidden="true" />
+    </section>
+  )
 }
