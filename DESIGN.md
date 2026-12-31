@@ -147,4 +147,5 @@ Valem no lugar das regras de hero das revisões anteriores para estas três pág
 - Um farol só, que nasce dentro dos olhos. Nada de íris com bolinha, de olho arregalado ou de estátua branca de olho azul no final.
 - Fundo sem quadriculado, mouse sutil, a mesma venda na ida e na volta, a estátua nunca atrás do cabeçalho. Mesma moldura e mesmo tamanho de título das outras heroes.
 - O dia vive só dentro da hero: quando ela sai de tela, o pé escurece até o fundo do site, e a faixa "Continue pela Seven" segue escura, como nas outras páginas (V20).
-- O título fica centralizado na altura da hero, como na prévia aprovada, e não em `--h1t`: o texto da noite e o do dia ocupam o mesmo lugar. Para alinhar com as outras heroes, é a primeira regra `@media` de `box.css`, mudando junto `.manha .mt`.
+- O título começa na mesma altura das outras heroes (`--h1t`), e o texto do dia ocupa exatamente o lugar do texto da noite.
+- **Desfecho (31/12/2026):** com o dia assentado, as rachaduras que brilhavam em roxo no escuro se fecham em ouro, como no kintsugi. O ouro nasce no canto do olho, onde nascia o farol, desce pelo rosto, passa por baixo do lenço e se espalha pelo peito. Depois um reflexo de sol passa pela frase, pelo botão e pelo ouro. Em repouso, só um brilho leve no ouro, de tempos em tempos. Ouro só na pedra e nesse reflexo: não vira cor de botão nem de texto.
