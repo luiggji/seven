@@ -20,7 +20,8 @@ export function jsonLd(base: string, r: Route = '') {
   const fq = r === 'educacao' || r === '7box' || r === 'tecnologia' || r === 'presenca' ? FAQS[r] : FAQ
   const faq = { '@type': 'FAQPage', '@id': base + (r ? r + '/' : '') + '#perguntas', mainEntity: fq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }
   const site = { '@type': 'WebSite', '@id': base + '#site', url: base, name: 'Seven', inLanguage: 'pt-BR', publisher: { '@id': base + '#org' } }
-  return JSON.stringify({ '@context': 'https://schema.org', '@graph': [site, org, ellen, luiggi, catalog, faq] }).replace(/</g, '\\u003c')
+  const legal = r === 'privacidade' || r === 'termos'
+  return JSON.stringify({ '@context': 'https://schema.org', '@graph': legal ? [site, org] : [site, org, ellen, luiggi, catalog, faq] }).replace(/</g, '\\u003c')
 }
 
 // Resumo em texto para assistentes de IA (llms.txt)

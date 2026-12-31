@@ -58,7 +58,7 @@ function TelaFicha() {
       <div className="px-4 pt-3">
         <p className="text-[14px] font-medium leading-tight">Seu Escritório Advocacia</p>
         <p className="mt-0.5 text-[10px] text-[#5F6368]">Advogada de família e inventário</p>
-        <p className="mt-1.5 flex items-center gap-1 text-[10px]"><Clock className="size-3 text-[#188038]" /><span className="text-[#188038]">Aberto agora</span><span className="text-[#5F6368]">, fecha às 18h</span></p>
+        <p className="mt-1.5 flex items-center gap-1 text-[10px]"><Clock className="size-3 text-[#188038]" /><span><span className="text-[#188038]">Aberto agora</span><span className="text-[#5F6368]">, fecha às 18h</span></span></p>
         <div className="mt-3 grid grid-cols-4 gap-1.5">
           {[[Phone, 'Ligar'], [Navigation, 'Rotas'], [Globe, 'Site'], [MessageCircle, 'WhatsApp']].map(([I, t], j) => { const Ic = I as typeof Phone; return (
             <span key={String(t)} className="grid justify-items-center gap-1 text-[9px] text-[#3A2BB0]"><span className={`grid size-8 place-items-center rounded-full ${j === 2 ? 'bg-[#4A32C8] text-white' : 'bg-[#ECE8FF]'}`}><Ic className="size-3.5" /></span>{String(t)}</span>
@@ -177,7 +177,7 @@ export function AnatomiaFicha() {
     )
   }
   return (
-    <Section id="anatomia" label="O que a gente arruma" tone="claro">
+    <Section id="anatomia" label="O que a gente arruma">
       <SH k="O que a gente arruma" title={<>A ficha do Google, <span className="serif text-acc">peça por peça.</span></>} lead="Cada parte da ficha responde uma pergunta de quem procura. A Seven preenche, confere e liga tudo ao seu site e ao WhatsApp." />
       <div ref={view} className="relative mt-14 grid items-center gap-8 [&>*]:min-w-0 lg:grid-cols-[1fr_minmax(0,380px)_1fr] lg:gap-14" onMouseLeave={() => setPin(false)}>
         <svg aria-hidden="true" className="pointer-events-none absolute inset-0 hidden size-full overflow-visible lg:block" viewBox={`0 0 ${box.w || 1} ${box.h || 1}`}>
@@ -201,7 +201,7 @@ export function AnatomiaFicha() {
               {[[Phone, 'Ligar'], [Navigation, 'Rotas'], [Globe, 'Site'], [MessageCircle, 'WhatsApp']].map(([I, t]) => { const Ic = I as typeof Phone; return <span key={String(t)} className="grid justify-items-center gap-1 text-[10.5px] text-[#3A2BB0]"><span className="grid size-9 place-items-center rounded-full bg-[#ECE8FF]"><Ic className="size-4" /></span>{String(t)}</span> })}
             </div>
             <div {...marca('hora', 2)} className="parte -mx-2 mt-2 grid gap-1.5 border-t border-[#ECECF2] px-2 pb-1 pt-3 text-[12px] text-[#3C4043]">
-              <p className="flex items-center gap-2"><Clock className="size-3.5 text-[#188038]" /><span className="text-[#188038]">Aberto agora</span>, fecha às 18h</p>
+              <p className="flex items-center gap-2"><Clock className="size-3.5 text-[#188038]" /><span><span className="text-[#188038]">Aberto agora</span>, fecha às 18h</span></p>
               <p className="flex items-center gap-2"><MapPin className="size-3.5 text-[#5F6368]" />Rua do Escritório, 100, Centro</p>
             </div>
             <div {...marca('site', 4)} className="parte -mx-2 mt-1 flex items-center gap-2 px-2 py-1.5 text-[12px] text-[#3A2BB0]"><Globe className="size-3.5" />seuescritorio.com.br/familia</div>
@@ -279,5 +279,28 @@ export function SitePorArea() {
       </div>
       <p className="mt-6 text-[12.5px] text-mut">Exemplo ilustrativo. As áreas e as perguntas de cada página saem das buscas reais da sua cidade.</p>
     </Section>
+  )
+}
+
+/* ───────── a barra "nesta página": fica presa embaixo do cabeçalho depois da hero e marca onde a pessoa está ───────── */
+export function NestaPagina({ base, itens }: { base: string; itens: [string, string][] }) {
+  const [on, setOn] = useState(itens[0][0])
+  const bar = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) setOn(e.target.id) }), { rootMargin: '-40% 0px -55% 0px' })
+    itens.forEach(([id]) => { const el = document.getElementById(id); if (el) io.observe(el) })
+    return () => io.disconnect()
+  }, [itens])
+  // a pílula ativa fica sempre à vista na barra (no celular a barra rola de lado)
+  useEffect(() => { bar.current?.querySelector<HTMLElement>(`[data-id="${on}"]`)?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }) }, [on])
+  return (
+    <nav aria-label="Nesta página" className="sticky top-[72px] z-30 border-b border-line bg-bg/75 backdrop-blur-xl">
+      <div ref={bar} className="frame flex items-center gap-1 overflow-x-auto py-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <span className="mr-2 hidden shrink-0 text-[12.5px] text-mut md:inline">Nesta página</span>
+        {itens.map(([id, t]) => (
+          <a key={id} data-id={id} href={`#/${base}/${id}`} aria-current={on === id ? 'true' : undefined} className={`shrink-0 rounded-full px-3.5 py-1.5 text-[13.5px] transition-colors duration-300 ${on === id ? 'bg-card text-ink shadow-[0_0_0_1px_var(--line2)]' : 'text-ink2 hover:text-ink'}`}>{t}</a>
+        ))}
+      </div>
+    </nav>
   )
 }

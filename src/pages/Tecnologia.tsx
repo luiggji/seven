@@ -69,7 +69,7 @@ function Semana() {
   })
   const status = conv >= 5 ? 'Pronto: as peças da semana estão esperando a sua revisão' : STATUS[conv]
   return (
-    <Section id="semana" label="A sua semana" tone="claro">
+    <Section id="semana" label="A sua semana">
       <div ref={view} className="grid gap-10 lg:grid-cols-[.8fr_1.2fr] lg:items-center">
         <div>
           <SH className="md:grid-cols-1" k="O que muda" title={<>A redação vira <span className="serif text-acc">revisão.</span></>} lead="O estagiário faz o primeiro rascunho. O tempo que ia para escrever volta para atender, captar e advogar." />
@@ -265,7 +265,7 @@ function Montar() {
   ]
   const anchors = pinRefs.current.map(r => (el: HTMLSpanElement | null) => { r.current = el })
   return (
-    <Section id="montar" label="Monte o seu Estagiário de IA" tone="azul">
+    <Section id="montar" label="Monte o seu Estagiário de IA">
       <SH k="Monte o seu" title={<>Escolha as áreas. <span className="serif text-acc">Ele liga na hora.</span></>} lead={`Cada área a mais soma ${brl(IA.extra)} na implantação e ${brl(IA.mExtra)} na manutenção.`} />
       <div className="mt-14 grid gap-3 lg:grid-cols-[1.45fr_.55fr]">
         <motion.div ref={stage} {...reveal()} className="stage stage-c relative overflow-hidden rounded-[30px] border border-line">
@@ -566,7 +566,7 @@ export function TecnologiaPage() {
       <ModeloMinuta />
       <Montar />
       <SobMedida />
-      <OrcChamada f="tc" id="orcamento" tone="claro" />
+      <OrcChamada f="tc" id="orcamento" />
       <Chamada />
       <Faq group="tecnologia" k="Tecnologia, perguntas" title={<>O que perguntam <span className="serif text-acc">sobre IA.</span></>} />
       <OtherFronts current="tc" />

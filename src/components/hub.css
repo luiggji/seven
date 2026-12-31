@@ -112,3 +112,21 @@
 @media (prefers-reduced-motion: reduce) {
   .cx-plug.is-in, .cx-plug.is-in::after, .cx-dk span::before, .cx-n.is-on .cx-port::after { animation: none; }
 }
+
+/* V20: cada produto com a sua cor. --cx-a (destaque) troca devagar quando o produto muda */
+@property --cx-a { syntax: '<color>'; inherits: true; initial-value: #B4A7FF; }
+.cx { transition: --cx-a .9s var(--cx-ease); }
+.cx-n.is-on { text-shadow: 0 0 26px color-mix(in srgb, var(--cx-a) 55%, transparent); }
+.cx-n.is-on small, .cx-f { color: var(--cx-a); }
+.cx-n.is-on .cx-port { border-color: #fff; background: var(--cx-a); box-shadow: 0 0 0 5px color-mix(in srgb, var(--cx-a) 16%, transparent), 0 0 16px color-mix(in srgb, var(--cx-a) 90%, transparent); }
+.cx-card { box-shadow: 0 0 0 1px color-mix(in srgb, var(--cx-a) 26%, transparent), 0 0 0 7px rgba(205, 196, 255, .025), 0 50px 100px -46px rgba(0, 0, 0, .95), 0 0 90px -30px color-mix(in srgb, var(--cx-a) 60%, transparent); background: linear-gradient(180deg, color-mix(in srgb, var(--cx-a) 12%, #12102E) 0%, #0D0B22 100%); }
+.cx-card::before { background: linear-gradient(180deg, color-mix(in srgb, var(--cx-a) 60%, transparent), transparent 38%, transparent 70%, color-mix(in srgb, var(--cx-a) 35%, transparent)); }
+.cx-chip i { background: linear-gradient(180deg, color-mix(in srgb, var(--cx-a) 70%, #fff), color-mix(in srgb, var(--cx-a) 70%, #000)); box-shadow: 0 0 12px color-mix(in srgb, var(--cx-a) 60%, transparent); }
+.cx-chip b::after { background: var(--cx-a); }
+.cx-bar i { background: linear-gradient(90deg, color-mix(in srgb, var(--cx-a) 45%, #000), var(--cx-a)); }
+.cx-plug::after { background: var(--cx-a); box-shadow: 0 0 8px 2px color-mix(in srgb, var(--cx-a) 75%, transparent); }
+.cx-w.is-on { stroke: color-mix(in srgb, var(--cx-a) 70%, #fff); }
+.cx-wh.is-on { stroke: color-mix(in srgb, var(--cx-a) 18%, transparent); }
+.cx-dk span::before { background: var(--cx-a); box-shadow: 0 0 8px var(--cx-a); }
+/* a Educação usa a letra da Ellen no título do cartão */
+.cx-card[data-f=ed] .cx-t { font-family: var(--font-ellen); font-style: italic; font-weight: 500; letter-spacing: -.01em; }

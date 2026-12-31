@@ -277,3 +277,8 @@
 /* V19: o título de todas as heroes começa na mesma altura (--h1t no index.css); --pre é a linha de cima (olho ou descritor) */
 @media(min-aspect-ratio:9/10){.h7 .txt{justify-content:flex-start;padding-top:calc(var(--h1t) - var(--pre,43px))}.h7 #inicio .txt{--pre:48px}}
 .h7 #h7-tec .resp{align-self:flex-start;padding:4px 14px 4px 12px;border-radius:99px;background:rgba(13,11,38,.66);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+/* V20: só a caixa com a mensagem (sem o balão de resposta e sem as sugestões), mais baixa e no meio,
+   longe da assinatura do papel */
+.h7 #h7-tec .conv{left:50%;bottom:clamp(14px,2.6vh,30px);width:min(600px,calc(100% - 2*var(--m)))}
+.h7 #h7-tec .resp,.h7 #h7-tec .chips{display:none}
+@media(max-aspect-ratio:9/10){.h7 #h7-tec .conv{left:var(--m);right:var(--m);bottom:14px;transform:none;width:auto}}

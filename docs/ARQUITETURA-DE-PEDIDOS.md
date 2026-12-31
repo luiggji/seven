@@ -175,7 +175,8 @@ Regras de tom (as mesmas da venda da Ellen): toda mensagem termina numa pergunta
 - [ ] WhatsApp Business: etiquetas e as cinco respostas rápidas acima
 - [ ] InfinitePay da Seven: Gestão de Cobranças com Pix e cartão, regra dos juros decidida, forma da mensalidade decidida
 - [ ] Modelo de contrato ou termo de serviço para mandar junto da cobrança
-- [ ] Política de privacidade e termos de uso no site (dizem que os dados vão pelo WhatsApp e quem recebe)
+- [x] Política de privacidade e termos de uso no site (`#/privacidade` e `#/termos`, em `src/pages/Legal.tsx`)
+- [ ] Preencher razão social, CNPJ, endereço, e-mail de privacidade, encarregado e foro (`EMPRESA` em `catalog.ts` ou variáveis `VITE_EMPRESA_*` na Vercel) e revisão jurídica da Ellen
 - [ ] CNPJ da Seven no rodapé
 - [ ] Projeto na Vercel com o domínio
 - [ ] Teste de ponta a ponta no celular: sacola, WhatsApp, cobrança de R$ 1 e devolução

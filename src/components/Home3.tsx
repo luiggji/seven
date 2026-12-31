@@ -17,7 +17,7 @@ export function Como() {
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start 75%', 'end 55%'] })
   const w = useSpring(useTransform(scrollYProgress, [0, 1], [0, 1]), { stiffness: 120, damping: 30 })
   return (
-    <Section id="como" label="Como trabalhamos" tone="claro">
+    <Section id="como" label="Como trabalhamos">
       <SH k="Como trabalhamos" title={<>Do primeiro clique <span className="serif text-acc">à entrega.</span></>} lead="Quatro etapas, sempre na mesma ordem. Sem surpresa no preço e sem pedir o que não vamos usar." />
       <div ref={ref} className="relative mt-16">
         <div className="absolute left-0 right-0 top-[22px] hidden h-px bg-line md:block" aria-hidden="true" />
@@ -93,7 +93,11 @@ export function Footer({ onRaioX }: { onRaioX: () => void }) {
         </div>
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line py-5 text-[13.5px] text-ink2">
           <span>© 2026 Seven, aceleradora de negócios jurídicos, desde 2025</span>
-          <span>Pix ou cartão em até 12x</span>
+          <span className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            <a href="#/privacidade" className="hover:text-ink">Privacidade</a>
+            <a href="#/termos" className="hover:text-ink">Termos de uso</a>
+            <button type="button" onClick={() => dispatchEvent(new CustomEvent('seven:cookies'))} className="hover:text-ink">Preferências de cookies</button>
+          </span>
         </div>
         <FooterWordmark />
       </div>

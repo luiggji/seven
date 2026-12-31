@@ -5,7 +5,10 @@
 // O fundo (o globo com estrelas) é o da Seven e fica no componente; aqui só os fios, a tela e o cartão.
 import { gsap as G } from 'gsap'
 
-export type HubItem = { t: string; d: string; s: string; c: string; side: 0 | 1 }
+// cada produto tem a sua cara (V20): a paleta da tela de pixels (do escuro ao claro), a cor da borda do desenho,
+// a cor de destaque do cartão e, na Mentoria, a foto da Ellen virando pixels
+export type RGB = [number, number, number]
+export type HubItem = { t: string; d: string; s: string; c: string; side: 0 | 1; f: string; fk: string; a: string; p: [RGB, RGB, RGB]; e: RGB; img?: string; solid?: boolean }
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v))
@@ -33,8 +36,12 @@ const SH: Record<string, (o: Ctx) => void> = {
     cut(o, () => { circ(o, -2, -1, 3.5); o.fillRect(22, -16, 6, 30) })
     rr(o, -28, 30, 14, 8, 2); rr(o, 14, 30, 14, 8, 2)
   },
-  // o 7 do 7Box
-  '7box': (o) => { poly(o, [-28, -30, 30, -30, 30, -17, 4, 34, -12, 34, 13, -17, -28, -17]) },
+  // o 7 do Seven, o mesmo símbolo do logo
+  '7box': (o) => {
+    o.save(); o.scale(0.4, 0.4); o.translate(-100, -102)
+    ;[[3, 69, 51, 15, 198, 3, 136, 48], [56, 124, 136, 50, 131, 124, 53, 198], [136, 48, 198, 4, 177, 79, 131, 124]].forEach(q => poly(o, q))
+    o.restore()
+  },
   // as barras que sobem
   intel: (o) => {
     rr(o, -36, 10, 14, 24, 3); rr(o, -16, -2, 14, 36, 3); rr(o, 4, -16, 14, 50, 3); rr(o, 24, -30, 14, 64, 3)
@@ -86,20 +93,52 @@ export function initHub(sec: HTMLElement, items: HubItem[]) {
   const offc = document.createElement('canvas'); offc.width = COLS * 8; offc.height = ROWS * 8
   const o = offc.getContext('2d', { willReadFrequently: true })!
   const rnd = mulberry(7311)
-  const jit = new Float32Array(N), gap = new Uint8Array(N), fade = new Float32Array(N), FIELD = new Float32Array(N * 3)
-  // do índigo ao azul: a mesma passagem do preto para o azul das seções
-  const C1 = [58, 40, 168], C2 = [128, 104, 255], C3 = [116, 168, 255]
+  const jit = new Float32Array(N), gap = new Uint8Array(N), fade = new Float32Array(N)
   for (let r = 0; r < ROWS; r += 1) for (let c = 0; c < COLS; c += 1) {
     const i = r * COLS + c
     jit[i] = 0.78 + rnd() * 0.22; gap[i] = rnd() < 0.035 ? 1 : 0
     fade[i] = clamp((ROWS - 1 - r) / (ROWS * 0.4), 0, 1)
-    const t = clamp((c / (COLS - 1)) * 0.62 + (1 - r / (ROWS - 1)) * 0.38, 0, 1)
-    const a = t < 0.5 ? C1 : C2, b = t < 0.5 ? C2 : C3, u = t < 0.5 ? t / 0.5 : (t - 0.5) / 0.5
-    const k = jit[i] * (0.22 + 0.78 * fade[i]) * (gap[i] ? 0.2 : 0.95)
-    for (let q = 0; q < 3; q += 1) FIELD[i * 3 + q] = lerp(a[q], b[q], u) * k
   }
+  const grad3 = (P: [RGB, RGB, RGB], t: number, q: number) => { const a = t < 0.5 ? P[0] : P[1], b = t < 0.5 ? P[1] : P[2], u = t < 0.5 ? t / 0.5 : (t - 0.5) / 0.5; return lerp(a[q], b[q], u) }
+  const fields = new Map<HubItem, Float32Array>()
+  const fieldOf = (it: HubItem) => {
+    let F = fields.get(it)
+    if (F) return F
+    F = new Float32Array(N * 3)
+    for (let i = 0; i < N; i += 1) {
+      const c = i % COLS, r = (i / COLS) | 0
+      const t = clamp((c / (COLS - 1)) * 0.62 + (1 - r / (ROWS - 1)) * 0.38, 0, 1)
+      const k = jit[i] * (0.22 + 0.78 * fade[i]) * (gap[i] ? 0.2 : 0.95)
+      for (let q = 0; q < 3; q += 1) F[i * 3 + q] = grad3(it.p, t, q) * k
+    }
+    fields.set(it, F); return F
+  }
+  let pal: HubItem = ITEMS[0], FIELD = fieldOf(pal)
+  // fotos que viram pixels (Mentoria): carregam uma vez; quando chegam, a tela se refaz se o produto ainda estiver aberto
+  const imgs: Record<string, HTMLImageElement> = {}
+  ITEMS.forEach(it => { if (!it.img) return; const im = new Image(); im.src = it.img; im.onload = () => { if (pal === it && types) setShape(it.s, it.side, true) }; imgs[it.s] = im })
+  const imgCol = new Float32Array(N * 3)
   const mask = (key: string) => {
     o.setTransform(1, 0, 0, 1, 0, 0); o.clearRect(0, 0, offc.width, offc.height)
+    const im = imgs[key]
+    if (im && im.complete && im.naturalWidth) {
+      // a foto em duas cores da paleta: cada quadradinho pega a luz média do pedaço da foto
+      const s2 = Math.max(offc.width / im.naturalWidth, (offc.height * 0.86) / im.naturalHeight)
+      const w2 = im.naturalWidth * s2, h2 = im.naturalHeight * s2
+      o.drawImage(im, (offc.width - w2) / 2, 0, w2, h2)
+      const px = o.getImageData(0, 0, offc.width, offc.height).data
+      const ty = new Uint8Array(N)
+      for (let r = 0; r < ROWS; r += 1) for (let c = 0; c < COLS; c += 1) {
+        let L = 0, A = 0
+        for (let y = 0; y < 8; y += 1) for (let x = 0; x < 8; x += 1) { const k = ((r * 8 + y) * offc.width + c * 8 + x) * 4; const al = px[k + 3] / 255; A += al; L += ((px[k] * 0.3 + px[k + 1] * 0.55 + px[k + 2] * 0.15) / 255) * al }
+        const i = r * COLS + c
+        if (A / 64 < 0.5) continue
+        const l = clamp(L / A, 0, 1), t = clamp((l - 0.08) * 1.25, 0, 1)
+        ty[i] = 3
+        for (let q = 0; q < 3; q += 1) imgCol[i * 3 + q] = lerp(grad3(pal.p, t, q) * 0.55, pal.e[q], Math.pow(t, 2.2)) * (0.6 + 0.4 * fade[i] + 0.12)
+      }
+      return ty
+    }
     const u = offc.width / 98
     o.setTransform(u, 0, 0, u, offc.width / 2, offc.height * 0.37)
     o.fillStyle = '#fff'
@@ -122,26 +161,28 @@ export function initHub(sec: HTMLElement, items: HubItem[]) {
   }
   const colOf = (i: number, ty: number, out: Float32Array, at: number) => {
     if (ty === 0) { out[at] = FIELD[i * 3]; out[at + 1] = FIELD[i * 3 + 1]; out[at + 2] = FIELD[i * 3 + 2]; return }
-    if (ty === 1) { out[at] = 12; out[at + 1] = 10; out[at + 2] = 30; return }
+    if (ty === 3) { out[at] = imgCol[i * 3]; out[at + 1] = imgCol[i * 3 + 1]; out[at + 2] = imgCol[i * 3 + 2]; return }
+    if (ty === 1 && pal.solid) { const k = 0.62 + jit[i] * 0.2; out[at] = pal.e[0] * k; out[at + 1] = pal.e[1] * k; out[at + 2] = pal.e[2] * k; return }
+    if (ty === 1) { const d = pal.p[0]; out[at] = d[0] * 0.18; out[at + 1] = d[1] * 0.18; out[at + 2] = d[2] * 0.18; return }
     const k = (0.72 + jit[i] * 0.28) * (0.35 + 0.65 * fade[i])
-    out[at] = 236 * k; out[at + 1] = 232 * k; out[at + 2] = 255 * k
+    out[at] = pal.e[0] * k; out[at + 1] = pal.e[1] * k; out[at + 2] = pal.e[2] * k
   }
   const cur = new Float32Array(N * 3), from = new Float32Array(N * 3), to = new Float32Array(N * 3)
   const st = new Float32Array(N).fill(-1), tw = new Float32Array(N)
   const spot = { x: -10, y: -10, a: 0 }
-  let types: Uint8Array | null = null, waveT = -1e6, waveDir = 0
+  let types: Uint8Array | null = null, waveT = -1e6, waveDir = 0, lastPal: HubItem | null = null
   const FLIP = 320
   const setShape = (key: string, dir: number, instant?: boolean) => {
     const nt = mask(key), now = performance.now()
     for (let i = 0; i < N; i += 1) {
       colOf(i, nt[i], to, i * 3)
       if (instant || !types) { cur[i * 3] = to[i * 3]; cur[i * 3 + 1] = to[i * 3 + 1]; cur[i * 3 + 2] = to[i * 3 + 2]; st[i] = -1; continue }
-      if (nt[i] === types[i] && st[i] < 0) continue
+      if (nt[i] === types[i] && st[i] < 0 && pal === lastPal) continue
       from[i * 3] = cur[i * 3]; from[i * 3 + 1] = cur[i * 3 + 1]; from[i * 3 + 2] = cur[i * 3 + 2]
       const c = i % COLS, r = (i / COLS) | 0, x = dir ? COLS - 1 - c : c
       st[i] = now + 120 + x * 26 + r * 5 + rnd() * 110
     }
-    types = nt; waveT = now + 60; waveDir = dir
+    types = nt; lastPal = pal; waveT = now + 60; waveDir = dir
   }
   let W = 0, H = 0, dpr = 1
   const sizeScreen = () => { const r = cv.getBoundingClientRect(); dpr = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr) }
@@ -195,13 +236,14 @@ export function initHub(sec: HTMLElement, items: HubItem[]) {
   type Slot = { gr: SVGElement; el: SVGElement; gl: SVGElement; run: Run | null }
   type Track = { src: SVGGeometryElement; L: number; slots: Slot[] }
   let bid = 0
+  const stops: SVGElement[] = []
   const tracks: Track[] = []
   const track = (src: SVGGeometryElement, slots = 2) => {
     const t: Track = { src, L: 0, slots: [] }
     for (let k = 0; k < slots; k += 1) {
       bid += 1; const id = `cx-b${bid}`
       const gr = mk('linearGradient', { id, gradientUnits: 'userSpaceOnUse' }, defs)
-      ;([['0', '#3A28A8', '0'], ['.5', '#7C5CFF', '.5'], ['.88', '#D6CCFF', '1'], ['1', '#FFFFFF', '1']] as const).forEach(([o2, c, op]) => mk('stop', { offset: o2, 'stop-color': c, 'stop-opacity': op }, gr))
+      ;([['0', '#3A28A8', '0'], ['.5', '#7C5CFF', '.5'], ['.88', '#D6CCFF', '1'], ['1', '#FFFFFF', '1']] as const).forEach(([o2, c, op]) => { const st = mk('stop', { offset: o2, 'stop-color': c, 'stop-opacity': op }, gr); if (o2 !== '1') stops.push(st) })
       const gl = mk('path', { class: 'cx-beam cx-beam-g', stroke: `url(#${id})` })
       const el = mk('path', { class: 'cx-beam', stroke: `url(#${id})` })
       t.slots.push({ gr, el, gl, run: null })
@@ -356,10 +398,19 @@ export function initHub(sec: HTMLElement, items: HubItem[]) {
       } })
     }
   }
+  const hex = (c: RGB) => `rgb(${c[0]},${c[1]},${c[2]})`
+  // a cor do produto no cartão, nos nomes, nos fios e nos feixes
+  const paint = (it: HubItem) => {
+    box.style.setProperty('--cx-a', it.a)
+    card.dataset.f = it.fk
+    const fEl = card.querySelector('.cx-f'); if (fEl) fEl.textContent = it.f
+    for (let k = 0; k < stops.length; k += 3) { stops[k].setAttribute('stop-color', hex(it.p[0])); stops[k + 1]?.setAttribute('stop-color', it.a); stops[k + 2]?.setAttribute('stop-color', hex(it.e)) }
+  }
   const setGo = (i: number) => { const b = names[i]; if (goEl) { goEl.href = b.dataset.href || '#'; goEl.target = b.dataset.ext ? '_blank' : ''; goEl.rel = b.dataset.ext ? 'noopener' : ''; goEl.setAttribute('aria-label', `Conhecer ${ITEMS[i].t}`) } }
   const select = (i: number, instant?: boolean) => {
     if (i === curI) return
     const it = ITEMS[i]; curI = i
+    pal = it; FIELD = fieldOf(it); paint(it)
     names.forEach((b, k) => { b.classList.toggle('is-on', k === i); b.setAttribute('aria-pressed', k === i ? 'true' : 'false') })
     wires.forEach((w, k) => w.classList.toggle('is-on', k === i))
     halos.forEach((w, k) => w.classList.toggle('is-on', k === i))

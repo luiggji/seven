@@ -31,6 +31,16 @@ export const SEVEN = {
   waFoto: 'assets/ellen-avatar.webp',
   email: env.VITE_SEVEN_EMAIL || '',
 }
+// Dados da empresa para a política de privacidade e os termos de uso. Vazio, a página mostra "a preencher" em destaque,
+// para ninguém esquecer antes do lançamento. Pode vir das variáveis VITE_EMPRESA_* na Vercel.
+export const EMPRESA = {
+  razao: env.VITE_EMPRESA_RAZAO || '',
+  cnpj: env.VITE_EMPRESA_CNPJ || '',
+  endereco: env.VITE_EMPRESA_ENDERECO || '',
+  privacidade: env.VITE_EMPRESA_EMAIL_PRIVACIDADE || '',
+  encarregado: env.VITE_EMPRESA_ENCARREGADO || '',
+  foro: env.VITE_EMPRESA_FORO || '',
+}
 export const metodos = () => 'Pix ou cartão em até 12x'
 export const LANC = { pct: 40, ate: new Date('2027-02-28T23:59:59-03:00') }
 export const CUPONS: Record<string, { pct: number; ate?: string }> = {}

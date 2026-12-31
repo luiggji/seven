@@ -129,3 +129,11 @@ Valem no lugar das regras de hero das revisões anteriores para estas três pág
 - **Presença:** "O caminho de quem procura" virou o celular passando pelos quatro toques (busca, ficha, página da área, WhatsApp). "O que a gente arruma" é a ficha do Google com as partes apontadas por linhas, uma de cada vez. "Site por área" mostra a busca e a página certa abrindo no navegador. Na Identidade, o lado sem marca é um modelo pronto e claro; o lado com marca tem luz, textura e o monograma ao fundo.
 - **Tecnologia:** o "Monte o seu" anda sozinho (liga uma área por vez e o preço acompanha) até a pessoa clicar. O banner do aplicativo mostra o app se montando, uma parte de cada vez, com o nome do escritório no topo.
 - Sem avaliação, nota ou número inventado nas ilustrações; escritórios e pessoas fictícios.
+
+## V20 (31/12/2026, revisão do Luiggi)
+- A divisão em ilhas claras e faixas azuis da V19 saiu: o Luiggi não gostou. O site volta a ser escuro e contínuo, sem troca de tema. Não dividir o site trocando a cor de fundo de cada seção.
+- Hero da Tecnologia: só a caixa de pedido com a mensagem (sem o balão "Seven escrevendo" e sem as sugestões), no meio e embaixo, longe da assinatura do papel.
+- Banners das frentes: o mesmo estilo do chip da Tecnologia, que foi aprovado. Um objeto isométrico de vidro roxo no meio, que sobe e acende no hover: a caixa do 7Box (a tampa abre, sai luz e sobem plaquinhas) e o alfinete 3D da Presença de pé no mapa da cidade, com o caminho até ele.
+- Hub "Tudo o que a Seven entrega": a animação da Horélia fica, mas cada produto tem a sua cara (paleta da tela, cor de destaque, borda do desenho). Mentoria com a foto da Ellen em pixels e o título na letra dela; o 7Box com o 7 do símbolo da Seven, sólido e amarelo.
+- Presença: barra "Nesta página" presa embaixo do cabeçalho, com a seção atual marcada; os preços vêm antes do Raio-X de orçamento.
+- Páginas de política de privacidade (com cookies) e termos de uso, com os dados da empresa marcados "a preencher" em destaque até alguém preencher `EMPRESA`. Links no rodapé e no aviso de cookies; "Preferências de cookies" reabre o aviso.
