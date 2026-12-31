@@ -1,11 +1,10 @@
 import { motion } from 'motion/react'
 import { DatabaseBackup, PenLine, RefreshCw, Server, ShieldCheck } from 'lucide-react'
 import { Section, SH, reveal } from '@/components/ui/kit'
-import { OrcChamada } from '@/components/Orcamento'
 import { Faq } from '@/components/Faq'
 import { OtherFronts } from '@/components/fronts'
 import { Identidade, OAB } from '@/components/presenca'
-import { AnatomiaFicha, CaminhoCelular, NestaPagina, SitePorArea } from '@/components/presenca2'
+import { AnatomiaFicha, CaminhoCelular, DoPedidoAoAr, NestaPagina, SitePorArea } from '@/components/presenca2'
 import { Precos } from '@/components/Shop'
 import { href } from '@/lib/router'
 import { PK, brl } from '@/data/catalog'
@@ -65,7 +64,7 @@ function Mensalidade() {
   )
 }
 
-const NAV: [string, string][] = [['caminho', 'O caminho'], ['anatomia', 'Google'], ['paginas', 'Site por área'], ['identidade', 'Marca'], ['pacotes', 'Preços'], ['orcamento', 'Orçamento'], ['mensalidade', 'Mensalidade'], ['perguntas', 'Perguntas']]
+const NAV: [string, string][] = [['caminho', 'O caminho'], ['anatomia', 'Google'], ['paginas', 'Site por área'], ['identidade', 'Marca'], ['pacotes', 'Preços'], ['entrega', 'Do pedido ao ar'], ['mensalidade', 'Mensalidade'], ['perguntas', 'Perguntas']]
 
 export function PresencaPage() {
   return (
@@ -76,9 +75,9 @@ export function PresencaPage() {
       <AnatomiaFicha />
       <SitePorArea />
       <Identidade />
-      {/* os preços vêm antes do orçamento: quem já sabe o que quer contrata; quem não sabe, calcula logo abaixo */}
+      {/* V21: os preços e, logo depois, o que acontece depois do pedido; o orçamento do site fica dentro dessa seção */}
       <Precos only={['pres', 'sites', 'marca']} id="pacotes" k="Pacotes de presença digital" title={<>Do Google ao site, <span className="serif text-acc">com preço na tela.</span></>} />
-      <OrcChamada f="pr" id="orcamento" />
+      <DoPedidoAoAr />
       <Mensalidade />
       <OAB />
       <Faq group="presenca" k="Presença digital, perguntas" title={<>Antes de <span className="serif text-acc">aparecer.</span></>} />

@@ -26,7 +26,7 @@ export function CookieBar() {
         <motion.div role="region" aria-label="Aviso de cookies" initial={{ opacity: 0, y: 24, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 16 }} transition={{ duration: 0.55, ease: EASE }}
           className="fixed inset-x-3 bottom-3 z-[60] mx-auto max-w-[380px] rounded-[20px] border border-line2 bg-card/95 p-4 text-ink shadow-[0_24px_60px_-24px_rgba(10,6,30,.45)] backdrop-blur-xl md:inset-x-auto md:bottom-5 md:left-5 md:mx-0">
           <p className="flex items-center gap-2 text-[14px] font-medium text-ink"><Cookie className="size-4 shrink-0 text-acc" />Cookies, só com a sua permissão</p>
-          <p className="mt-1.5 text-[13px] leading-snug text-ink2">Os essenciais fazem o site funcionar. Os de medição contam visitas de forma agregada, se você aceitar. <a href="#/privacidade/cookies" className="text-ink underline decoration-line2 underline-offset-2">Saiba mais</a></p>
+          <p className="mt-1.5 text-[13px] leading-snug text-ink2">Os essenciais fazem o site funcionar. Os de medição contam visitas de forma agregada, se você aceitar. <a href="#/cookies" className="text-ink underline decoration-line2 underline-offset-2">Saiba mais</a></p>
           <div className="mt-3 grid grid-cols-2 gap-2">
             <button type="button" onClick={() => choose('essential')} className="h-9 rounded-full border border-line2 px-3 text-[13px] font-medium text-ink transition hover:bg-bg">Só os essenciais</button>
             <button type="button" onClick={() => choose('all')} className="btn-ink h-9 rounded-full px-3 text-[13px] font-medium transition active:scale-[.97]">Aceitar</button>

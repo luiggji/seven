@@ -1,3 +1,4 @@
+import { useId } from 'react'
 // Ícones próprios de cada item do menu Soluções, desenhados para cada frente (nada de ícone genérico).
 // Cada frente tem o seu azulejo: Educação em vinho e rosado, 7Box no roxo do 7Box, com o lilás e o amarelo da marca,
 // Tecnologia em violeta e Presença em tinta com lilás.
@@ -55,6 +56,17 @@ export const GLYPH: Record<string, (p: Paint) => ReactNode> = {
 
 // as marcas das frentes, para cada uma ser reconhecida de longe: o rosto da Ellen na Educação, o 7 do 7Box,
 // um chip com o símbolo da Seven na Tecnologia e o alfinete do mapa na Presença
+// o pino da Presença: id do gradiente único por cópia (um id repetido dentro de um menu escondido apagava o ícone)
+function PinMark({ big }: { big: boolean }) {
+  const id = 'prmk' + useId().replace(/:/g, '')
+  return (
+    <svg viewBox="0 0 24 24" className={big ? 'size-[26px]' : 'size-[21px]'} aria-hidden="true">
+      <defs><linearGradient id={id} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#C9BEFF" /><stop offset="1" stopColor="#7C5CFF" /></linearGradient></defs>
+      <path d="M12 22s-7-5.8-7-11.2a7 7 0 0 1 14 0C19 16.2 12 22 12 22z" fill={`url(#${id})`} />
+      <circle cx="12" cy="10.6" r="2.7" fill="#15102F" />
+    </svg>
+  )
+}
 const FRONT_MARK: Record<string, (big: boolean) => ReactNode> = {
   box7: big => <BoxMark className={big ? 'size-[26px]' : 'size-[21px]'} />,
   tc: big => (
@@ -66,13 +78,7 @@ const FRONT_MARK: Record<string, (big: boolean) => ReactNode> = {
       <img src="assets/seven-symbol.webp" alt="" className="relative w-[46%]" />
     </span>
   ),
-  pr: big => (
-    <svg viewBox="0 0 24 24" className={big ? 'size-[26px]' : 'size-[21px]'} aria-hidden="true">
-      <defs><linearGradient id="prmk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#C9BEFF" /><stop offset="1" stopColor="#7C5CFF" /></linearGradient></defs>
-      <path d="M12 22s-7-5.8-7-11.2a7 7 0 0 1 14 0C19 16.2 12 22 12 22z" fill="url(#prmk)" />
-      <circle cx="12" cy="10.6" r="2.7" fill="#15102F" />
-    </svg>
-  ),
+  pr: big => <PinMark big={big} />,
 }
 export function MenuIcon({ id, k, size = 'md' }: { id: string; k: Door; size?: 'sm' | 'md' }) {
   const t = TILE[k], mark = FRONT_MARK[id], draw = GLYPH[id] ?? GLYPH[k]

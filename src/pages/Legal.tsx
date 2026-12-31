@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { EMPRESA, SEVEN } from '@/data/catalog'
 
-/* Política de privacidade e termos de uso (V20). Texto em linguagem simples, com a base legal ao lado.
+/* Política de privacidade, termos de uso (V20) e política de cookies (V21). Texto em linguagem simples, com a base legal ao lado.
    Os dados da empresa vêm de EMPRESA (catalog.ts); vazios, aparecem como "a preencher" em destaque.
    Revisão jurídica da Ellen antes do lançamento. */
 
@@ -72,12 +72,7 @@ const PRIVACIDADE: Sec[] = [
     <p>Escreva para <Email />. Respondemos em até 15 dias. Se não ficar satisfeito, você também pode reclamar na Autoridade Nacional de Proteção de Dados (ANPD).</p>
   </> },
   { id: 'cookies', t: 'Cookies e o que fica no seu navegador', c: <>
-    <p>O site usa o armazenamento do seu navegador para funcionar e, só se você aceitar, cookies de medição.</p>
-    <div className="lg-tab">
-      <p><b>Essenciais</b><span>A sua escolha sobre cookies, as respostas do Raio-X, a sacola e os últimos pedidos enviados. Sem eles, o site esquece o que você fez a cada página.</span></p>
-      <p><b>Medição</b><span>Contagem de visitas e de cliques nos botões, de forma agregada. Só depois do seu aceite.</span></p>
-    </div>
-    <p>Para mudar a sua escolha, use <button type="button" className="text-ink underline decoration-line2 underline-offset-4" onClick={() => dispatchEvent(new CustomEvent('seven:cookies'))}>Preferências de cookies</button>, que também fica no rodapé. Para apagar tudo, limpe os dados do site nas configurações do navegador.</p>
+    <p>O site guarda no seu navegador o mínimo para funcionar e, só se você aceitar, mede visitas de forma agregada. A lista completa, com o nome de cada item e por quanto tempo fica, está na <a className="text-ink underline decoration-line2 underline-offset-4" href="#/cookies">política de cookies</a>.</p>
   </> },
   { id: 'seguranca', t: 'Segurança', c: <>
     <p>O site funciona só com conexão segura (HTTPS), e o acesso às conversas fica restrito à equipe que atende. Se acontecer um incidente de segurança que possa trazer risco a você, avisaremos você e a ANPD, como pede a LGPD (art. 48).</p>
@@ -146,7 +141,42 @@ const TERMOS: Sec[] = [
   { id: 'foro', t: 'Lei e foro', c: <p>Estes termos seguem a lei brasileira. Nas relações de consumo, vale o foro do domicílio do consumidor. Nos demais casos, o foro da comarca de <F v={EMPRESA.foro} o="cidade e estado" />.</p> },
 ]
 
-function Doc({ k, title, lead, secs }: { k: string; title: string; lead: string; secs: Sec[] }) {
+const Pref = () => <button type="button" className="text-ink underline decoration-line2 underline-offset-4" onClick={() => dispatchEvent(new CustomEvent('seven:cookies'))}>Preferências de cookies</button>
+const Item = ({ n, o, t }: { n: string; o: string; t: string }) => <p><b>{o}</b><span>{t}<code className="mt-1.5 block text-[12px] text-mut">{n}</code></span></p>
+
+const COOKIES: Sec[] = [
+  { id: 'resumo', t: 'O resumo', c: <>
+    <p>O site guarda no seu navegador só o que precisa para lembrar o que você fez: a sua escolha sobre cookies, as respostas do Raio-X, a sacola e os pedidos que você enviou. Nada disso sai do seu aparelho.</p>
+    <p>Medição de visitas é opcional e só funciona depois que você clica em Aceitar. Você muda a escolha quando quiser em <Pref />, no rodapé de todas as páginas.</p>
+  </> },
+  { id: 'o-que-sao', t: 'O que são cookies e armazenamento local', c: <>
+    <p>Cookies e armazenamento local são pequenos arquivos que um site guarda no seu navegador para lembrar informações entre uma página e outra, ou entre uma visita e outra. O site da Seven usa principalmente o armazenamento local (localStorage e sessionStorage), que fica no seu aparelho e não é enviado a cada visita, como acontece com os cookies.</p>
+  </> },
+  { id: 'essenciais', t: 'Essenciais: sempre ativos', c: <>
+    <p>Sem estes itens o site esquece o que você fez a cada clique. Eles não identificam você para ninguém e não são compartilhados.</p>
+    <div className="lg-tab">
+      <Item n="seven-cookies" o="Sua escolha" t="Guarda se você aceitou a medição ou ficou só com os essenciais, para não perguntar de novo. Fica até você mudar a escolha ou limpar o navegador." />
+      <Item n="seven-raiox" o="Raio-X" t="Guarda as respostas do Raio-X para mostrar o resultado e não pedir tudo outra vez. Fica até você refazer o Raio-X ou limpar o navegador." />
+      <Item n="seven-rx-txt" o="Anotação do resultado" t="Guarda o texto que você escreve no resultado do Raio-X, se escrever. Fica até você apagar." />
+      <Item n="seven-pedido" o="Sacola" t="Guarda os itens que você colocou na sacola, para eles continuarem lá se você trocar de página. Fica até você esvaziar a sacola." />
+      <Item n="seven-pedidos e seven-orc-leads" o="Pedidos enviados" t="Guardam os últimos pedidos e orçamentos que você mandou pelo WhatsApp, com o código de cada um, para você consultar depois. No máximo os últimos 10 pedidos e 20 orçamentos." />
+      <Item n="seven-orc" o="Orçamento em andamento" t="Leva o resumo do orçamento para a página de contato. Some quando você fecha a aba." />
+    </div>
+  </> },
+  { id: 'medicao', t: 'Medição: só com o seu aceite', c: <>
+    <p>Se você clicar em Aceitar, o site pode contar visitas e cliques nos botões de forma agregada, para saber quais páginas ajudam e quais confundem. Se você escolher Só os essenciais, nada é medido.</p>
+    <p>Hoje o site não tem nenhuma ferramenta de medição instalada. Quando uma for ligada, ela entra nesta lista com o nome, a empresa responsável e o tempo de guarda, e só funciona para quem aceitou.</p>
+  </> },
+  { id: 'terceiros', t: 'Sites de terceiros', c: <>
+    <p>Quando você clica para enviar um pedido pelo WhatsApp, abrir o 7Box ou pagar pela InfinitePay, sai do site da Seven. A partir daí valem as regras de cookies e privacidade de cada um desses serviços.</p>
+  </> },
+  { id: 'escolha', t: 'Como mudar ou apagar', c: <>
+    <p>Para mudar a sua escolha, use <Pref />. Para apagar tudo o que o site guardou, limpe os dados do site nas configurações do seu navegador. A sacola, o Raio-X e os pedidos salvos somem junto.</p>
+  </> },
+  { id: 'contato', t: 'Dúvidas', c: <p>Escreva para <Email />. O tratamento de dados pessoais está explicado na <a className="text-ink underline decoration-line2 underline-offset-4" href="#/privacidade">política de privacidade</a>.</p> },
+]
+
+function Doc({ r, k, title, lead, secs }: { r: string; k: string; title: string; lead: string; secs: Sec[] }) {
   const [on, setOn] = useState(secs[0].id)
   useEffect(() => {
     const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) setOn(e.target.id) }), { rootMargin: '-30% 0px -60% 0px' })
@@ -163,7 +193,7 @@ function Doc({ k, title, lead, secs }: { k: string; title: string; lead: string;
         <div className="mt-14 grid gap-12 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-16">
           <nav aria-label="Nesta página" className="hidden lg:block">
             <ol className="sticky top-28 grid gap-0.5 border-l border-line">
-              {secs.map(s => <li key={s.id}><a href={`#/${k === 'Termos de uso' ? 'termos' : 'privacidade'}/${s.id}`} className={`-ml-px block border-l py-1.5 pl-4 text-[13.5px] transition-colors ${on === s.id ? 'border-acc text-ink' : 'border-transparent text-mut hover:text-ink2'}`}>{s.t}</a></li>)}
+              {secs.map(s => <li key={s.id}><a href={`#/${r}/${s.id}`} className={`-ml-px block border-l py-1.5 pl-4 text-[13.5px] transition-colors ${on === s.id ? 'border-acc text-ink' : 'border-transparent text-mut hover:text-ink2'}`}>{s.t}</a></li>)}
             </ol>
           </nav>
           <div className="lg-doc max-w-[68ch]">
@@ -176,8 +206,11 @@ function Doc({ k, title, lead, secs }: { k: string; title: string; lead: string;
 }
 
 export function PrivacidadePage() {
-  return <Doc k="Política de privacidade" title="Os seus dados, com clareza." lead="Quais dados a Seven trata, para quê, com quem compartilha, por quanto tempo guarda e como você exerce os seus direitos." secs={PRIVACIDADE} />
+  return <Doc r="privacidade" k="Política de privacidade" title="Os seus dados, com clareza." lead="Quais dados a Seven trata, para quê, com quem compartilha, por quanto tempo guarda e como você exerce os seus direitos." secs={PRIVACIDADE} />
 }
 export function TermosPage() {
-  return <Doc k="Termos de uso" title="Como a Seven funciona, por escrito." lead="Preços, pedidos pelo WhatsApp, pagamentos, arrependimento e o que cabe a cada lado, sem letra miúda." secs={TERMOS} />
+  return <Doc r="termos" k="Termos de uso" title="Como a Seven funciona, por escrito." lead="Preços, pedidos pelo WhatsApp, pagamentos, arrependimento e o que cabe a cada lado, sem letra miúda." secs={TERMOS} />
+}
+export function CookiesPage() {
+  return <Doc r="cookies" k="Política de cookies" title="O que fica no seu navegador." lead="Cada item que o site guarda no seu aparelho, para que serve e por quanto tempo fica. A medição de visitas só acontece com o seu aceite." secs={COOKIES} />
 }

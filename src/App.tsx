@@ -13,7 +13,7 @@ import { HomePage } from '@/pages/Home'
 import { SeteBoxPage } from '@/pages/SeteBox'
 import { EducacaoPage, PresencaPage, TecnologiaPage } from '@/pages/Fronts'
 import { ContatoPage } from '@/pages/Contato'
-import { PrivacidadePage, TermosPage } from '@/pages/Legal'
+import { CookiesPage, PrivacidadePage, TermosPage } from '@/pages/Legal'
 import { CookieBar } from '@/components/Cookies'
 import { OrcLayer } from '@/components/Orcamento'
 import { META, readRoute, useRoute, type Route } from '@/lib/router'
@@ -134,6 +134,7 @@ export default function App({ initialRoute = '' as Route }: { initialRoute?: Rou
             {route === 'precos' && <PrecosPage />}
             {route === 'privacidade' && <PrivacidadePage />}
             {route === 'termos' && <TermosPage />}
+            {route === 'cookies' && <CookiesPage />}
             {route === 'contato' && <ContatoPage done={done} />}
           </motion.div>
         </AnimatePresence>

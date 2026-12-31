@@ -96,6 +96,7 @@ export function Footer({ onRaioX }: { onRaioX: () => void }) {
           <span className="flex flex-wrap items-center gap-x-5 gap-y-2">
             <a href="#/privacidade" className="hover:text-ink">Privacidade</a>
             <a href="#/termos" className="hover:text-ink">Termos de uso</a>
+            <a href="#/cookies" className="hover:text-ink">Cookies</a>
             <button type="button" onClick={() => dispatchEvent(new CustomEvent('seven:cookies'))} className="hover:text-ink">Preferências de cookies</button>
           </span>
         </div>
