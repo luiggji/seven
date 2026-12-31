@@ -28,6 +28,7 @@ export default function App({ initialRoute = '' as Route }: { initialRoute?: Rou
   const [done, setDone] = useState<number[][] | null>(null)
   const [phase, setPhase] = useState<Phase>(initialRoute ? 'site' : 'quiz')
   const [mode, setMode] = useState<'light' | 'dark'>('dark')
+  const [tomBox, setTomBox] = useState<'light' | 'dark' | undefined>('dark')
   const lenis = useRef<Lenis | null>(null)
 
   useIso(() => {
@@ -93,6 +94,14 @@ export default function App({ initialRoute = '' as Route }: { initialRoute?: Rou
     return () => { cancelAnimationFrame(id); lenis.current?.destroy(); lenis.current = null; document.removeEventListener('click', click); removeEventListener('hashchange', sub) }
   }, [])
 
+  useEffect(() => {
+    const f = (e: Event) => setTomBox((e as CustomEvent<'light' | 'dark' | undefined>).detail ?? undefined)
+    addEventListener('seven:tom', f)
+    return () => removeEventListener('seven:tom', f)
+  }, [])
+  // ao abrir a página, o cabeçalho já começa no tom da noite, antes de a cena carregar
+  useEffect(() => { if (route === '7box') setTomBox('dark') }, [route])
+
   const onDone = useCallback((a: number[][]) => {
     setDone(a); setAnswers(a); setPhase('result')
     try { localStorage.setItem(KEY, JSON.stringify(a)) } catch { /* sem armazenamento */ }
@@ -117,8 +126,9 @@ export default function App({ initialRoute = '' as Route }: { initialRoute?: Rou
 
   const R = useMemo(() => (done ? rx(done) : null), [done])
   const chip = phase === 'site' ? R : null
-  const tone = route === '' || route === 'presenca' || route === 'tecnologia' ? 'dark' : undefined
-  const lock = route === '7box' || route === 'presenca'
+  // no 7Box a cena vai do escuro ao dia: a hero diz qual cabeçalho combina com o que está atrás dele (undefined depois que ela sai da tela)
+  const tone = route === '7box' ? tomBox : route === '' || route === 'presenca' || route === 'tecnologia' ? 'dark' : undefined
+  const lock = route === '7box' ? tomBox !== undefined : route === 'presenca'
 
   return (
     <LayoutGroup>

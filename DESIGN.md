@@ -119,3 +119,13 @@ Valem no lugar das regras de hero das revisões anteriores para estas três pág
 - Pedidos: o WhatsApp de pedidos, o nome e a foto de quem atende ficam num lugar só (`SEVEN` em `catalog.ts`, ou variáveis na Vercel). Por enquanto é o WhatsApp da Ellen Conrado, e o site avisa isso antes de enviar. Nunca os números do escritório de advocacia.
 - Raio-X de orçamento: o botão principal agora é "Enviar pelo WhatsApp", com código ORC e o mesmo molde da mensagem do pedido. O texto falso "o resumo chega para a equipe na hora" saiu.
 - Preços: seção "Como comprar" com os dois caminhos (sacola e Raio-X), passo a passo. A arquitetura completa e as respostas rápidas da equipe estão em `docs/ARQUITETURA-DE-PEDIDOS.md`.
+
+## Hero do 7Box: a Justiça (30/12/2026, Luiggi)
+- A página do 7Box abre com a estátua da Justiça vendada, no escuro, e a frase "Pare de operar no escuro. *Opere no claro.*". O clique ou a rolagem soltam a venda; a luz sai dos dois olhos e acende o texto inteiro de uma vez, sem ler linha por linha; o farol largo fica aceso sobre ele. Daí em diante a rolagem conduz, sem disparar sozinha: o farol esquenta, a frase troca dentro da luz e o facho se abre em leque a partir dos olhos, até a noite sumir. A estátua, o texto e o botão ficam no mesmo lugar ("Agora o seu escritório *opera no claro.*").
+- Câmera, luz, frase e cabeçalho andam no mesmo ponteiro da rolagem: a aproximação começa no primeiro movimento e nunca vira uma etapa separada, nem num arremesso da roda. O cabeçalho clareia por onde a luz passa.
+- A virada anda junto com a rolagem, na ida e na volta, e para onde a pessoa parar: o leque fecha no farol roxo e, no topo, a luz recolhe para os olhos e a venda sobe. Nunca misturar as duas frases na tela.
+- A passagem do escuro para o claro é direta: nada de lista, módulos ou outra animação no meio (o Luiggi testou e dispensou).
+- Continua sendo só uma porta de entrada: sem logo do 7Box na cena, sem painel e sem preço. Substitui a hero antiga e o quadro dos módulos.
+- Um farol só, que nasce dentro dos olhos. Nada de íris com bolinha, de olho arregalado ou de estátua branca de olho azul no final.
+- Fundo sem quadriculado, mouse sutil, a mesma venda na ida e na volta, a estátua nunca atrás do cabeçalho. Mesma moldura e mesmo tamanho de título das outras heroes.
+- A noite é igual nos dois temas do site. A faixa seguinte ("Continue pela Seven") fica clara nos dois.
